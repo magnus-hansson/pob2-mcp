@@ -353,7 +353,8 @@
           { "node": 60735, "text": "Rarity: Rare\nBlood Facet\nRuby\n10% increased Magnitude of Bleeding you inflict\n10% increased Attack Damage\n7% increased Bleeding Duration" }
         ],
         "toggles": [],
-        "useSecondWeaponSet": false
+        "useSecondWeaponSet": false,
+        "anoint": { "notable": "Blood Tearing", "reason": "15% increased Magnitude of Bleeding you inflict and 25% increased Physical Damage, on Rake's bleed and the walls' alike: measured on b, Rake 164,538 to 179,685 against map monsters (+9%) and PoB's boss figure 276,554 to 297,165, with EHP unchanged; it sits 14 points from the tree (past two jewel sockets and two spell-critical small passives), so the amulet takes it with no path" }
       },
       "skills": {
         "groups": [
@@ -593,7 +594,8 @@
           { "node": 60735, "text": "Rarity: Rare\nBlood Facet\nRuby\n15% increased Magnitude of Bleeding you inflict\n15% increased Attack Damage\n10% increased Bleeding Duration\n15% increased Warcry Cooldown Recovery Rate" }
         ],
         "toggles": [],
-        "useSecondWeaponSet": false
+        "useSecondWeaponSet": false,
+        "anoint": { "notable": "Blood Tearing", "reason": "15% increased Magnitude of Bleeding you inflict and 25% increased Physical Damage, on Rake's bleed and the walls' alike: measured on n, Rake 335,029 to 363,901 against map monsters (+9%) and PoB's boss figure 468,725 to 502,575, with EHP unchanged, which carries the boss estimate (boss_n) over the 250,000 floor; it sits 14 points from the tree (past two jewel sockets and two spell-critical small passives), so the amulet takes it with no path" }
       },
       "skills": {
         "groups": [

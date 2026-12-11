@@ -880,6 +880,15 @@ its check didn't hold at M-29 (D-512).
     them at its next refresh. Its retirement test, `tests/integration/pg117.test.ts`, fails once PoB guards the lists
     itself.
   - **Upstream:** not reported.
+- **PG-118, the 1.0 tree carries no anoint recipes.** data, confirmed in code (PoB 0.25).
+  - **Where:** `TreeData/1_0/tree.lua` has no `recipe` on any node; `0_5`'s has 875. PoB's own anoint list
+    (`Classes/NotableDBControl.lua`) lists only notables with a recipe, so it is empty on the 1.0 tree.
+  - **Effect:** no notable says which three Distilled Emotions anoint it, so the compile's anoint check (D-358)
+    would refuse every anointed plan.
+  - **Workaround:** `pob-api/API/Compile.lua`'s `check_anoint` asks for a recipe only on a tree where some notable
+    carries one. On the 1.0 tree an anoint of a notable the tree has is measured (`Allocates <notable>` on the amulet),
+    and its record's `recipe` and `emotions` are empty, so nothing prices the emotions.
+  - **Upstream:** not reported.
 
 ## Data: missing, out of range, or stale
 

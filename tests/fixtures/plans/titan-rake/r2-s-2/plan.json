@@ -252,7 +252,8 @@
           { "node": 26725, "text": "Rarity: Rare\nGore Spark\nDiamond\n10% increased Magnitude of Ailments you inflict\n10% increased Magnitude of Bleeding you inflict\nDamaging Ailments deal damage 5% faster" }
         ],
         "toggles": [],
-        "useSecondWeaponSet": false
+        "useSecondWeaponSet": false,
+        "anoint": { "notable": "Thaumaturgic Generator", "reason": "Thaumaturgical Dynamism, the walls' Endurance Charge supply in the boss fight: a random charge every 5 s, weighted by the socketed skill gems' attribute requirements, each doubled by Serpent's Egg. PoB applies none of the line (unparsed), so b and n measured the same with it (Rake 94,828 and 170,138 against map monsters, EHP 16,946 and 17,585); it sits on no tree path (distance none from the Warrior start), so only the anoint grants it" }
       },
       "skills": {
         "groups": [
@@ -413,7 +414,8 @@
           { "node": 26725, "text": "Rarity: Rare\nDread Spark\nDiamond\n15% increased Magnitude of Ailments you inflict\n15% increased Magnitude of Bleeding you inflict\nDamaging Ailments deal damage 7% faster\n4% increased Attack Speed" }
         ],
         "toggles": [],
-        "useSecondWeaponSet": false
+        "useSecondWeaponSet": false,
+        "anoint": { "notable": "Thaumaturgic Generator", "reason": "Thaumaturgical Dynamism, the walls' Endurance Charge supply in the boss fight: a random charge every 5 s, weighted by the socketed skill gems' attribute requirements, each doubled by Serpent's Egg. PoB applies none of the line (unparsed), so b and n measured the same with it (Rake 94,828 and 170,138 against map monsters, EHP 16,946 and 17,585); it sits on no tree path (distance none from the Warrior start), so only the anoint grants it" }
       },
       "skills": {
         "groups": [

@@ -1330,8 +1330,23 @@ local function emotion_names(recipe)
   return out
 end
 
+-- PG-118: whether any notable of the tree carries a recipe. PoB 0.25's 1_0 tree (PoE2 1.0) carries none, so a
+-- notable's missing recipe says nothing there, and an anoint is checked without one.
+local recipesOf = setmetatable({}, { __mode = 'k' })
+local function tree_has_recipes(tree)
+  if recipesOf[tree] == nil then
+    local any = false
+    for _, node in pairs(tree.nodes or {}) do
+      if type(node) == 'table' and type(node.recipe) == 'table' and #node.recipe > 0 then any = true break end
+    end
+    recipesOf[tree] = any
+  end
+  return recipesOf[tree]
+end
+
 -- The anoint's defects for one stage (`st.anoint` names the notable), and what the record gives of a valid
--- one: the notable's PoB name and node, its recipe and the emotions' item names. nil without a valid anoint.
+-- one: the notable's PoB name and node, its recipe and the emotions' item names (both empty on a tree that carries
+-- no recipes, PG-118). nil without a valid anoint.
 local function check_anoint(tree, st, defect)
   local wanted = st.anoint
   if wanted == nil then return nil end
@@ -1349,7 +1364,8 @@ local function check_anoint(tree, st, defect)
   end
   local recipe = {}
   for i, word in ipairs(list(node.recipe)) do recipe[i] = tostring(word) end
-  if #recipe ~= 3 then
+  local needsRecipe = tree_has_recipes(tree)
+  if needsRecipe and #recipe ~= 3 then
     defect(('items.anoint: notable "%s" (node %d) has no recipe of three Distilled Emotions, so no amulet can be anointed '
       .. 'with it'):format(tostring(node.dn), node.id))
   end
@@ -1361,7 +1377,7 @@ local function check_anoint(tree, st, defect)
     defect(('items.anoint: notable "%s" (node %d) is already allocated on the stage\'s tree, so the anoint would add '
       .. 'nothing'):format(tostring(node.dn), node.id))
   end
-  if not hasAmulet or #recipe ~= 3 or allocated then return nil end
+  if not hasAmulet or (needsRecipe and #recipe ~= 3) or allocated then return nil end
   return { stage = tostring(st.id), notable = tostring(node.dn), node = node.id, recipe = recipe,
     emotions = emotion_names(recipe) }
 end
