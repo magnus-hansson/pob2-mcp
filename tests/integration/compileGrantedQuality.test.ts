@@ -21,7 +21,10 @@
  * `tests/fixtures/pipeline/run-a14/builds/r1-a-2/plan.json`; `tests/fixtures/plans/schema11/` holds what each gave at the
  * integration head before WU-154 (`b475db9`): the Lich plan's compile record, less the fields that change on every
  * compile (`compiledAt`, `importCode`, `timing`, `pobFile`, each stage's `elapsedMs`), and the pipeline plan's 26
- * defects (a mock plan that never compiled).
+ * defects (a mock plan that never compiled). The Lich record was re-frozen at the move to PoB 0.25 and the 1.0 tree,
+ * each field it held taken from that compile: the plan's tree moved (its sha1), the engine and the version notes name
+ * 0.25, and PoB 0.25's own outputs moved (its leech outputs, `ReqIntString` and `WardRechargeDelay` gone, two config
+ * placeholders 20 and 15 → 10, `doomBlastSource` gone); the stage's measured figures are as before.
  */
 import fs from 'fs';
 import path from 'path';

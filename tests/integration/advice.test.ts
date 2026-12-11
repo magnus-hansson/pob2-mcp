@@ -199,14 +199,15 @@ engineDescribe('AC-A3, AC-A4, AC-A5 (WU-18): the advice tools on the golden buil
   }, T);
   afterAll(async () => f?.close(), 30_000);
 
-  it('AC-A3: analyze_defenses with no build_name reports EHP 11,833, PDR, evade, deflect, block, resists with their gaps and each max hit vs the enemy hit', async () => {
+  it('AC-A3: analyze_defenses with no build_name reports EHP 11,798, PDR, evade, deflect, block, resists with their gaps and each max hit vs the enemy hit', async () => {
     const out = await f.call('analyze_defenses', {});
     expect(out.isError).toBe(false);
     const { value: s } = await f.session.run({ tool: 'test:stats', kind: 'read' }, (ctx) => ctx.client.getStats());
     const fmt = (v: unknown) => Number(v).toLocaleString('en-US', { maximumFractionDigits: Number.isInteger(Number(v)) ? 0 : 1 });
 
     expect(out.text).toContain('=== Defence Analysis: grenadator.xml (level 90) ===');
-    expect(out.text).toContain('Effective Hit Pool (TotalEHP): 11,833');
+    // PoB 0.25's figure for the golden build (v0.23.1 gave 11,833).
+    expect(out.text).toContain('Effective Hit Pool (TotalEHP): 11,798');
     expect(out.text).toContain(`Physical damage reduction: ${fmt(s.PhysicalDamageReduction)}%`);
     expect(out.text).toContain(`Evade chance: ${fmt(s.EvadeChance)}%`);
     expect(out.text).toContain(`Deflect chance: ${fmt(s.DeflectChance)}%`);

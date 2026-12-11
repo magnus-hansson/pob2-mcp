@@ -2,7 +2,7 @@
  * AC-P95 (WU-139, amendment 14 §18, D-492, PG-103; engine, Lua-direct): the bridge's parse fix for Crystalline
  * Phylactery.
  *
- * PoB's tree at the pin gives node 17788 (the Lich's jewel socket, and its Abyssal Lich copy) the line "100% increased
+ * PoB's trees at the pin give node 17788 (the Lich's jewel socket, and on 0_5 its Abyssal Lich copy) the line "100% increased
  * Effect of bonuses gained from Socketed Jewel", which PoB parses only partly (`Data/ModCache.lua`:1356), so a jewel
  * there counts once. `pob-api/API/ParseFixes.lua`, applied by `bootstrap.lua`, sets the line's parse-cache entry to
  * `SocketedJewelEffect INC 100` and re-processes the node and its switch copies.
@@ -115,11 +115,11 @@ engineDescribe("AC-P95 (WU-139): the bridge's parse fix for Crystalline Phylacte
   );
 
   it(
-    'the fix re-processes 17788 and each of its switch copies (the Abyssal Lich\'s among them): each reads SocketedJewelEffect INC 100 and no remainder',
+    'the fix re-processes 17788 and each of its switch copies, on the newest tree (1_0: none) and on 0_5 (the fixtures\' tree: the Abyssal Lich\'s): each reads SocketedJewelEffect INC 100 and no remainder',
     async () => {
-      const nodes = await evalLua<Array<{ copy: string; jewelEffect: number; extra: boolean; lineExtra: string | null }>>(`
-        local tree = main.tree[latestTreeVersion]
-        local node = tree.nodes[${PHYLACTERY}]
+      // PoE2 1.0's tree (1_0) no longer makes 17788 switchable: it has no `options`, and the Abyssal Lich takes the node
+      // itself. 0_5, which the fixtures above load, still gives the Abyssal Lich its own copy.
+      const trees = await evalLua<Array<{ version: string; nodes: Array<{ copy: string; jewelEffect: number; extra: boolean; lineExtra: string | null }> }>>(`
         local function read(copy, n)
           local lineExtra = false
           for i, stat in ipairs(n.sd) do
@@ -127,14 +127,24 @@ engineDescribe("AC-P95 (WU-139): the bridge's parse fix for Crystalline Phylacte
           end
           return { copy = copy, jewelEffect = n.modList:Sum('INC', nil, 'SocketedJewelEffect'), extra = n.extra == true, lineExtra = lineExtra }
         end
-        local out = { read('base', node) }
-        local names = {}
-        for name in pairs(node.options or {}) do names[#names + 1] = name end
-        table.sort(names)
-        for _, name in ipairs(names) do out[#out + 1] = read(name, node.options[name]) end
+        local out = {}
+        for _, version in ipairs({ latestTreeVersion, '0_5' }) do
+          local node = main:LoadTree(version).nodes[${PHYLACTERY}]
+          local nodes = { read('base', node) }
+          local names = {}
+          for name in pairs(node.options or {}) do names[#names + 1] = name end
+          table.sort(names)
+          for _, name in ipairs(names) do nodes[#nodes + 1] = read(name, node.options[name]) end
+          out[#out + 1] = { version = version, nodes = nodes }
+        end
         return out`);
-      expect(nodes.map((n) => n.copy)).toEqual(['base', 'Abyssal Lich']);
-      for (const n of nodes) expect(n).toEqual({ copy: n.copy, jewelEffect: 100, extra: false, lineExtra: false });
+      expect(trees.map((t) => ({ version: t.version, copies: t.nodes.map((n) => n.copy) }))).toEqual([
+        { version: '1_0', copies: ['base'] },
+        { version: '0_5', copies: ['base', 'Abyssal Lich'] },
+      ]);
+      for (const t of trees) {
+        for (const n of t.nodes) expect({ version: t.version, ...n }).toEqual({ version: t.version, copy: n.copy, jewelEffect: 100, extra: false, lineExtra: false });
+      }
     },
     ENGINE_TIMEOUT,
   );

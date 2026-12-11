@@ -562,18 +562,18 @@ engineDescribe('M2: ranker amendments (WU-34, C-47)', () => {
 
   describe('on a new Mercenary / Gemling Legionnaire build', () => {
     it(
-      'D-247: an unallocated multiple-choice ascendancy notable (Implanted Gems, no stat lines of its own) is in the can\'t-measure section as "its effect is the option chosen", naming the option nodes PoB links to it',
+      'D-247: an unallocated multiple-choice ascendancy notable (Implanted Gems, no stat lines of its own) is in the can\'t-measure section as "its effect is the option chosen", naming its options (D-526: on the 1.0 tree the node\'s own, by effect id)',
       async () => {
         await okTool('lua_new_build', { class_name: 'Mercenary', ascendancy: 'Gemling Legionnaire' });
         const choices = await luaQuery<Array<{ id: number; name: string; lines: number; options: Array<{ id: number; name: string }> }>>(`
           local out = {}
           local asc = build.spec.curAscendClassName
           for id, node in pairs(build.spec.nodes) do
-            if node.ascendancyName == asc and node.isNotable and node.isMultipleChoice and not build.spec.allocNodes[id] then
+            -- D-526: the 1.0 tree's multiple-choice node holds its options itself (no option nodes), each by its effect id.
+            local treeNode = build.spec.tree.nodes[id]
+            if node.ascendancyName == asc and node.isNotable and treeNode and treeNode.isMultipleChoiceVariant and not build.spec.allocNodes[id] then
               local options = {}
-              for _, other in ipairs(node.linked or {}) do
-                if other.isMultipleChoiceOption then options[#options + 1] = { id = other.id, name = other.name } end
-              end
+              for _, o in ipairs(treeNode.options or {}) do options[#options + 1] = { id = o.effectId, name = o.name } end
               out[#out + 1] = { id = id, name = node.name, lines = #(node.sd or {}), options = options }
             end
           end

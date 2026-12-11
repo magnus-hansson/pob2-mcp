@@ -266,7 +266,11 @@ engineDescribe('WU-111: the boss measure, the damage figure and boss references 
       const s = atk.stages.n2;
       const set2 = figureAt(s, 'g1s1p1', 1, true).total;
       expect(set2).toBeGreaterThan(0);
-      expect(set2).not.toBeCloseTo(figureAt(s, 'g1s1p1').total, 3);
+      // PoB 0.25 calculates a group on its own weapon set (CalcSetup's initEnv: GetSocketGroupWeaponSet), so the stage's
+      // set-1 breakdown of a group on set 2 alone is set 2's too. That it is the Wooden Club's: nR2 holds the same items
+      // with Boneshatter on set 1, the Slim Mace's figure.
+      expect(close(figureAt(s, 'g1s1p1').total, set2)).toBe(true);
+      expect(set2).not.toBeCloseTo(figureAt(atk.stages.nR2, 'g1s1p1').total, 3);
       expect(close(s.measures!.damage!.map, set2)).toBe(true);
       const twin = atkBoss.stages.n2;
       expect(close(s.measures!.damage!.boss, figureAt(twin, 'g1s1p1', 1, true).total)).toBe(true);
@@ -357,7 +361,9 @@ engineDescribe('WU-111: the boss measure, the damage figure and boss references 
     it('AC-P81: an entry on weapon set 2 is read from set 2', () => {
       const twin = atkBoss.stages.nR2;
       const set2 = figureAt(twin, 'g3s1p1', 1, true).total;
-      expect(set2).not.toBeCloseTo(figureAt(twin, 'g3s1p1').total, 3);
+      // The Wooden Club's Earthquake, not the Slim Mace's: n2 holds the same items with Earthquake on set 1.
+      expect(set2).toBeGreaterThan(0);
+      expect(set2).not.toBeCloseTo(figureAt(atkBoss.stages.n2, 'g3s1p1').total, 3);
       const quake = atk.stages.nR2.measures!.bossGroups!.find((g) => g.group === 3)!;
       expect(close(quake.figure, set2)).toBe(true);
       expect(close(atk.stages.nR2.measures!.damage!.boss, figureAt(twin, 'g1s1p1').total + set2)).toBe(true);

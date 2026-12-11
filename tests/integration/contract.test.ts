@@ -461,26 +461,27 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       expect(replySchemas.load_build_xml!.safeParse(golden).success).toBe(true);
       expect(golden.result.droppedSupports).toEqual([]);
 
+      // PoB 0.25 keeps the supports of a granted group whose grant holds (Modules/CalcSetup.lua:1945-1985, e70ef0f;
+      // tests/integration/grantedGroupSupports.test.ts), so the fixture's two granted groups lose nothing.
       const reply = await engine.request('load_build_xml', { xml: GRANTED_SUPPORTS, name: 'Granted' }, { timeoutMs: 120_000 });
       const parsed = replySchemas.load_build_xml!.safeParse(reply);
       expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
-      expect(reply.result.droppedSupports).toEqual([
-        { group: 'Virtuous Barrier', source: 'Tree:11641', grantedBy: 'Essence of Virtue', gems: ['Precision I', 'Clarity I'] },
-        { group: 'Discipline', source: 'Item:1:Stoic Sceptre', grantedBy: 'Stoic Sceptre', gems: ['Precision II', 'Clarity II'] },
-      ]);
+      expect(reply.result.droppedSupports).toEqual([]);
 
       // A group nothing grants: `grantMissing`, and the granted skill isn't among the gems.
       const unallocated = GRANTED_SUPPORTS.replace('nodes="34882,11641"', 'nodes="34882"');
       expect(unallocated).not.toBe(GRANTED_SUPPORTS);
       const missing = await engine.request('load_build_xml', { xml: unallocated, name: 'Granted' }, { timeoutMs: 120_000 });
       expect(replySchemas.load_build_xml!.safeParse(missing).success).toBe(true);
-      expect(missing.result.droppedSupports[0]).toEqual({
-        group: 'Virtuous Barrier',
-        source: 'Tree:11641',
-        grantedBy: 'Essence of Virtue',
-        grantMissing: true,
-        gems: ['Precision I', 'Clarity I'],
-      });
+      expect(missing.result.droppedSupports).toEqual([
+        {
+          group: 'Virtuous Barrier',
+          source: 'Tree:11641',
+          grantedBy: 'Essence of Virtue',
+          grantMissing: true,
+          gems: ['Precision I', 'Clarity I'],
+        },
+      ]);
     },
     ENGINE_TIMEOUT,
   );
@@ -745,8 +746,9 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       expect(checked.result.anoints).toEqual([
         { stage: '1', notable: 'Unbending', node: 1352, recipe: expect.any(Array), emotions: expect.any(Array) },
       ]);
-      expect(checked.result.anoints[0].recipe).toHaveLength(3);
-      expect(checked.result.anoints[0].emotions).toHaveLength(3);
+      // PG-118: the 1.0 tree carries no anoint recipes, so the record's recipe and emotions are empty there.
+      expect(checked.result.anoints[0].recipe).toEqual([]);
+      expect(checked.result.anoints[0].emotions).toEqual([]);
       expect(checked.result.gemTexts.Contagion).toMatch(/If the enemy dies while affected by Contagion, it spreads itself/);
       expect(typeof checked.result.gemTexts['Rolling Slam']).toBe('string');
       // Without an anoint or gems asked for, both are empty lists.

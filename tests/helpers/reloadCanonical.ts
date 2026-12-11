@@ -26,6 +26,17 @@
  * - each run of consecutive `<Socket …/>` elements (`pairs(self.jewels)`), `<WeaponSetN …/>` elements
  *   (`pairs(weaponSets)`) and `<Input …/>`/`<Placeholder …/>` elements (the config set's input tables)
  *   is sorted.
+ *
+ * And one spelling PoB 0.25 writes differently once the same build is loaded again: a socket group PoB
+ * creates itself (its weapons' default attack, `source="Default Attack"`, `Modules/CalcSetup.lua:1905-1921, 1996-1997`)
+ * holds only the fields CalcSetup sets, so the first save writes `includeInFullDPS="nil"` and
+ * `mainActiveSkillCalcs="nil"` and no `statSetIndex`/`statSetIndexCalcs` on its gem
+ * (`Classes/SkillsTab.lua:502,511,529-530`); loaded again, PoB reads them as false, 1 and stat set 1
+ * (`SkillsTab.lua:308,324,368-369`) and writes `"false"`, `"1"` and `"nil"`. Checked on a vanilla PoB
+ * 0.25 (no bridge): load, save, load that save, save again. So `<Skill includeInFullDPS="nil">` reads as
+ * `"false"`, `<Skill mainActiveSkillCalcs="nil">` as `"1"`, and a `<Gem>` without `statSetIndex` or
+ * `statSetIndexCalcs` as one holding `"nil"` (each the value PoB's load gives it); any other value is compared
+ * as exported.
  * Everything else (other element order, values, text) is compared as exported.
  */
 import type { EngineSession } from '../../src/engine/session';
@@ -44,11 +55,35 @@ function normalizeAttr(name: string, value: string): string {
   return value;
 }
 
+/**
+ * PoB 0.25's first-save spelling of a socket group it created itself, as its load reads it (see the file comment):
+ * per element, attribute → [the first save's spelling (undefined: absent), the reloaded save's].
+ */
+const LOAD_DEFAULTS: Record<string, Record<string, [string | undefined, string]>> = {
+  Skill: { includeInFullDPS: ['nil', 'false'], mainActiveSkillCalcs: ['nil', '1'] },
+  Gem: { statSetIndex: [undefined, 'nil'], statSetIndexCalcs: [undefined, 'nil'] },
+};
+
+/**
+ * An element's attributes (name → value; other keys, such as a parsed element's children, are kept) with that
+ * first-save spelling replaced by the reloaded one. A copy; any other value is left as it is.
+ */
+export function asPobLoads<T extends Record<string, unknown>>(element: string, attrs: T): T {
+  const rules = LOAD_DEFAULTS[element];
+  if (!rules) return attrs;
+  const out: Record<string, unknown> = { ...attrs };
+  for (const [name, [first, reloaded]] of Object.entries(rules)) {
+    if (first === undefined ? !(name in out) : out[name] === first) out[name] = reloaded;
+  }
+  return out as T;
+}
+
 /** One start or self-closing tag with its attributes sorted by name and their sets normalized. */
 function normalizeTag(tag: string): string {
   const m = /^<([A-Za-z_][\w.:-]*)([^>]*?)(\/?)>$/.exec(tag);
   if (!m) return tag;
-  const attrs = [...m[2].matchAll(/([\w.:-]+)="([^"]*)"/g)].map(([, name, value]) => [name, normalizeAttr(name, value)]);
+  const read = Object.fromEntries([...m[2].matchAll(/([\w.:-]+)="([^"]*)"/g)].map(([, name, value]) => [name, normalizeAttr(name, value)]));
+  const attrs = Object.entries(asPobLoads(m[1], read));
   attrs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   return `<${m[1]}${attrs.map(([n, v]) => ` ${n}="${v}"`).join('')}${m[3] ? '/' : ''}>`;
 }

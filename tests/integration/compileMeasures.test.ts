@@ -10,7 +10,9 @@
  * - AC-P61 (D-358): a recipe notable's anoint compiles: the amulet carries `{enchant}Allocates <notable>`, PoB
  *   grants the node, the stage's figures move against the same stage without it, and the record gives the
  *   tree's three-emotion recipe; a notable without a recipe, an allocated one, or a stage without an amulet is
- *   `isError` naming the stage.
+ *   `isError` naming the stage. PG-118: the pin's newest tree (PoB 0.25's 1_0) carries no recipe on any notable, so
+ *   there the record's recipe and emotions are empty and a notable is never refused for lacking one; the two recipe
+ *   checks pin that fact, so a pin whose tree carries recipes again fails them.
  * - AC-P62 (D-353): `measures.arbiter` has a row per damage type the Arbiter deals and per mixed hit (the hit,
  *   the max hit, the ratio, the verdict); a stage whose physical max hit is below the slam reads `one-shot`, one
  *   with the life to take every hit `survives`; `m` has no Arbiter rows.
@@ -50,10 +52,12 @@ const facts = (file: string): Json => JSON.parse(fs.readFileSync(path.join(DATA,
 const judgment = (ref: string) => ({ kind: 'judgment', ref, confidence: 'L' });
 
 const AMULET = { slot: 'Amulet', text: 'Rarity: Normal\nCrimson Amulet' };
-/** A notable with a three-emotion recipe at the pin: "3% increased maximum Life" (tree 0_5, node 1352). */
+/** A notable the anoint grants: "3% increased maximum Life". */
 const NOTABLE = 'Unbending';
-/** A notable of the tree without a recipe at the pin. */
+/** A notable of the tree that had no recipe on the 0.5 tree (where the check refused it). */
 const NO_RECIPE = 'Anger Management';
+/** How many notables of the newest tree carry a recipe (PG-118: none on PoB 0.25's 1_0). */
+const RECIPES = `local n = 0 for _, node in pairs(main:LoadTree(latestTreeVersion).notableMap) do if node.recipe and #node.recipe > 0 then n = n + 1 end end return n`;
 /** From the Warrior start to Devastation (48006), a notable with a recipe; the four attribute nodes on the way. */
 const PATH_TO_DEVASTATION = [38646, 23570, 41031, 54232, 16168, 55478, 48006];
 const PATH_ATTRIBUTES = [23570, 41031, 54232, 16168];
@@ -182,22 +186,19 @@ engineDescribe('WU-65: the anoint, measures, reference hits and key figures thro
     expect(record.stages.bplain.anoint).toBeUndefined();
   }, ENGINE_TIMEOUT);
 
-  it("AC-P61 (D-358): the record gives the notable's recipe of three emotions, as the tree holds it, with PoB's item names", async () => {
-    const recipe = await lua<string[]>(`return main:LoadTree(latestTreeVersion).notableMap['${NOTABLE.toLowerCase()}'].recipe`);
-    expect(recipe).toHaveLength(3);
+  it("AC-P61 (D-358, PG-118): the record gives the notable's recipe as the tree holds it: on the 1.0 tree, which carries none, an empty one", async () => {
+    // PG-118: no notable of PoB 0.25's 1_0 tree has a recipe. A pin whose tree carries recipes again fails here: then
+    // the record gives the notable's three emotions with PoB's item names (data.emotions), as it did on 0_5.
+    expect(await lua<number>(RECIPES)).toBe(0);
+    const recipe = await lua<string[] | null>(`return main:LoadTree(latestTreeVersion).notableMap['${NOTABLE.toLowerCase()}'].recipe`);
+    expect(recipe ?? []).toEqual([]);
     const a = record.stages.b.anoint!;
     expect(a.notable).toBe(NOTABLE);
-    expect(a.recipe).toEqual(recipe);
-    const names = await lua<string[]>(
-      `local out = {} for _, e in pairs(data.emotions) do if not e.radiusJewel then out[#out + 1] = e.name end end return out`,
-    );
-    expect(a.emotions).toHaveLength(3);
-    a.emotions.forEach((name, i) => {
-      expect({ name, known: names.includes(name), word: name.endsWith(` ${recipe[i]}`) }).toEqual({ name, known: true, word: true });
-    });
+    expect(a.recipe).toEqual([]);
+    expect(a.emotions).toEqual([]);
   }, ENGINE_TIMEOUT);
 
-  it('AC-P61 (D-358): a notable without a recipe, an allocated one and a stage without an amulet are each isError naming the stage; nothing is compiled', async () => {
+  it('AC-P61 (D-358, PG-118): an allocated notable and a stage without an amulet are each isError naming the stage, and on the 1.0 tree a notable without a recipe is not; nothing is compiled', async () => {
     const plan = fixturePlan();
     const norecipe = endgameStage(plan, 'b', 'budget', 80);
     norecipe.items.anoint = { notable: NO_RECIPE, reason: 'test' };
@@ -213,13 +214,16 @@ engineDescribe('WU-65: the anoint, measures, reference hits and key figures thro
     const out = await f.call('compile_plan', { plan_path: r.plan, measure_only: true });
     expect(out.isError).toBe(true);
     const lines = out.text.split('\n').filter((l) => /items\.anoint/.test(l));
+    // PG-118: on a tree whose notables carry no recipe (the 1.0 tree, pinned by the test above), b's notable without
+    // one is no defect; on the 0.5 tree it was "notable … has no recipe of three Distilled Emotions".
+    expect(await lua<number>(RECIPES)).toBe(0);
     expect(lines).toEqual([
-      expect.stringMatching(new RegExp(`^stage b: items\\.anoint: notable "${NO_RECIPE}" \\(node \\d+\\) has no recipe of three Distilled Emotions`)),
       expect.stringMatching(/^stage n: items\.anoint: notable "Devastation" \(node 48006\) is already allocated on the stage's tree/),
       expect.stringMatching(new RegExp(`^stage b2: items\\.anoint: the stage equips no amulet to anoint with "${NOTABLE}"`)),
     ]);
+    expect(out.text).not.toContain(NO_RECIPE);
     // Only the anoints are wrong: the path to Devastation is connected, so no other defect is reported.
-    expect(out.text).toMatch(/has 3 defects; nothing was compiled/);
+    expect(out.text).toMatch(/has 2 defects; nothing was compiled/);
     expect(fs.existsSync(path.join(r.abs, 'compile-record.json'))).toBe(false);
   }, ENGINE_TIMEOUT);
 

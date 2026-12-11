@@ -11,8 +11,9 @@
  *   (WU-160's fix round), a changed builds-folder file on the second, a plan a design step wrote, an answer naming a group,
  *   loadout or slot the file lacks, and a `switch_off` entry for a group that isn't switched or an `off` number that isn't
  *   a plan group or is the group itself (`switch_off`: the coordinator's ruling, departing from Appendix A.7).
- * - A copy of the importer fixture on the `0_4` tree asks the tree question: no plan.json until `tree` is answered;
- *   "newest" reads it onto the pin's newest tree, "stop" reads nothing.
+ * - A copy of the importer fixture on the pin's tree before its newest asks the tree question: no plan.json until `tree`
+ *   is answered; "newest" reads it onto the pin's newest tree, "stop" reads nothing. (The fixture itself is on the newest
+ *   tree, so it is read straight away.) The versions come from the pin's own list, so a pin upgrade moves no literal.
  * - The first call keeps `source.xml` (the file's bytes) and its sha1 in `read.json`; neither the builds folder nor the
  *   source changes, and the engine never starts.
  */
@@ -24,9 +25,24 @@ import { startTestServer } from '../helpers/server';
 import { IMPORTER, readerLayout, sha1, textOf, type ReaderLayout } from '../helpers/planFromBuild';
 import { TOOL_META } from '../../src/server/toolMeta';
 import { encodePobCode } from '../../src/utils/buildCode';
+import { loadReaderGameData } from '../../src/services/fileReader';
 
 const xml = fs.readFileSync(IMPORTER, 'utf8');
-const withTree = (version: string) => xml.replace(/treeVersion="0_5"/g, `treeVersion="${version}"`);
+/** The pin's tree versions as the reader reads them (GameVersions.lua's treeVersionList), oldest first. */
+const PIN_TREES = loadReaderGameData(path.resolve(__dirname, '..', '..', 'vendor', 'PathOfBuilding-PoE2', 'src')).treeVersions;
+const NEWEST = PIN_TREES[PIN_TREES.length - 1];
+/** The tree before the pin's newest: a build on it gets the tree question. */
+const OLDER = PIN_TREES[PIN_TREES.length - 2];
+/** A version the pin doesn't hold: the newest's major version, one up. */
+const MISSING = `${Number(NEWEST.split('_')[0]) + 1}_0`;
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** The importer fixture with every spec on `version` (the fixture's specs are all on the pin's newest tree). */
+function withTree(version: string): string {
+  const out = xml.replace(/treeVersion="[^"]*"/g, `treeVersion="${version}"`);
+  expect(xml).toContain(`treeVersion="${NEWEST}"`);
+  expect(out).not.toBe(xml);
+  return out;
+}
 
 describe('AC-W148 (WU-160, D-517): plan_from_build is listed as the 86th tool', () => {
   it('AC-W148: 86 tools, 85 with poe.ninja off, 79 with trade and poe.ninja off; plan_from_build is engine none, group core, described in under 2,048 characters', async () => {
@@ -62,8 +78,12 @@ describe('AC-W148 (WU-160, D-517): plan_from_build refuses, writing nothing; the
   beforeAll(async () => {
     L = await readerLayout();
     fs.writeFileSync(path.join(L.builds, 'poe1.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<PathOfBuilding>\n\t<Build level="90" className="Witch"/>\n</PathOfBuilding>\n');
-    fs.writeFileSync(path.join(L.builds, 'next-tree.xml'), withTree('0_6'));
-    fs.writeFileSync(path.join(L.builds, 'no-tree.xml'), xml.replace(/ treeVersion="0_5"/g, ''));
+    expect(PIN_TREES).not.toContain(MISSING);
+    expect(OLDER).toBeDefined();
+    fs.writeFileSync(path.join(L.builds, 'next-tree.xml'), withTree(MISSING));
+    const noTree = xml.replace(/ treeVersion="[^"]*"/g, '');
+    expect(noTree).not.toContain('treeVersion=');
+    fs.writeFileSync(path.join(L.builds, 'no-tree.xml'), noTree);
     buildsBefore = buildsListing();
   });
   afterAll(async () => {
@@ -101,8 +121,8 @@ describe('AC-W148 (WU-160, D-517): plan_from_build refuses, writing nothing; the
 
   it("AC-W148: a tree version the pin lacks is refused, naming it; so is a spec with none", async () => {
     const rel = L.run();
-    await refused(rel, { build_name: 'next-tree' }, /version "0_6", which the pin \(trees 0_1, 0_2, 0_3, 0_4, 0_5\) doesn't hold/);
-    await refused(rel, { import_code: encodePobCode(withTree('0_6')) }, /version "0_6"/);
+    await refused(rel, { build_name: 'next-tree' }, new RegExp(escape(`version "${MISSING}", which the pin (trees ${PIN_TREES.join(', ')}) doesn't hold`)));
+    await refused(rel, { import_code: encodePobCode(withTree(MISSING)) }, new RegExp(escape(`version "${MISSING}"`)));
     await refused(rel, { build_name: 'no-tree' }, /version "none"/);
   });
 
@@ -190,12 +210,12 @@ describe('AC-W148 (WU-160, D-517): plan_from_build refuses, writing nothing; the
     await refused(rel, { ...buffs, switch_off: { 7: [4, 4] } }, /switch_off's group 7 names a group twice/);
   });
 
-  it('AC-W148: a copy of the importer fixture on the 0_4 tree asks the tree question; "newest" reads it, "stop" reads nothing', async () => {
+  it("AC-W148: a copy of the importer fixture on the pin's tree before its newest asks the tree question; \"newest\" reads it, \"stop\" reads nothing", async () => {
     const rel = L.run();
-    const r = await L.call({ run_folder: rel, import_code: encodePobCode(withTree('0_4')) });
+    const r = await L.call({ run_folder: rel, import_code: encodePobCode(withTree(OLDER)) });
     expect(r.isError).toBeFalsy();
     expect(textOf(r)).toContain('no plan.json yet; the tree question comes first');
-    expect(textOf(r)).toMatch(/- tree: plan none, file "0_4"; the file's tree is version 0_4, older than the pin's newest 0_5/);
+    expect(textOf(r)).toContain(`- tree: plan none, file "${OLDER}"; the file's tree is version ${OLDER}, older than the pin's newest ${NEWEST}`);
     expect(Object.keys(L.files(rel))).toEqual(['read.json', 'run-log.json', 'source.xml']);
     expect(L.json(rel, 'read.json').questions.map((q: { field: string }) => q.field)).toEqual(['loadout', 'tree']);
 
@@ -203,8 +223,8 @@ describe('AC-W148 (WU-160, D-517): plan_from_build refuses, writing nothing; the
     expect(newest.isError).toBeFalsy();
     expect(textOf(newest)).not.toMatch(/- tree:/);
     const plan = L.json(rel, 'plan.json');
-    expect(plan.versions.treeVersion).toBe('0_5');
-    expect(L.json(rel, 'read.json')).toMatchObject({ treeVersion: '0_4', answers: { tree: 'newest' } });
+    expect(plan.versions.treeVersion).toBe(NEWEST);
+    expect(L.json(rel, 'read.json')).toMatchObject({ treeVersion: OLDER, answers: { tree: 'newest' } });
 
     const stop = await L.call({ run_folder: rel, tree: 'stop' });
     expect(stop.isError).toBeFalsy();

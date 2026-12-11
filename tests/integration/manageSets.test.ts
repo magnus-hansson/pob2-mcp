@@ -21,6 +21,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { canonicalize, killEngine, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
+import { asPobLoads } from '../helpers/reloadCanonical';
 import { TOOL_META } from '../../src/server/toolMeta';
 import { engineKindFor } from '../../src/server/toolRouter';
 
@@ -576,7 +577,13 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
         active: d.active,
         // PoB writes an unset flag as "nil" and, once reloaded, as "false": the value is whether it is "true".
         item: d.sets.item.map((s) => ({ id: s.id, title: s.title, secondWeaponSet: s.weaponSet === '2', content: content('item', s) })),
-        skill: d.sets.skill.map((s) => ({ id: s.id, title: s.title, content: content('skill', s) })),
+        // PoB 0.25 saves a default-attack group it created itself with "nil" fields the first time, and with the
+        // values its load gives them once reloaded: read both as the load does (tests/helpers/reloadCanonical.ts).
+        skill: d.sets.skill.map((s) => ({
+          id: s.id,
+          title: s.title,
+          content: (content('skill', s) as XmlSet[]).map((g) => ({ ...asPobLoads('Skill', g), Gem: (g.Gem ?? []).map((x: Attrs) => asPobLoads('Gem', x)) })),
+        })),
         config: d.sets.config.map((s) => ({ id: s.id, title: s.title, content: content('config', s) })),
       });
       const beforeLists = await lists();

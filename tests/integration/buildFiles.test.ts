@@ -155,6 +155,26 @@ describe('canonicalizeAcrossReload (the canonical export compared across a withT
     expect(canonicalizeAcrossReload(doc({ gems: [...gemsAB].reverse() }))).not.toBe(base);
     expect(canonicalizeAcrossReload(doc({ level: 80 }))).not.toBe(base);
   });
+
+  // PoB 0.25: a default-attack group PoB created itself is saved with "nil" / no stat set index the first time, and
+  // with the values its load gives them once reloaded (tests/helpers/reloadCanonical.ts).
+  const group = (skill: string, gem: string) =>
+    `<Skills><Skill enabled="true" ${skill} source="Default Attack">\n<Gem nameSpec="Crossbow Shot" ${gem}/>\n</Skill></Skills>`;
+  const firstSave = group('includeInFullDPS="nil" mainActiveSkillCalcs="nil"', 'level="20"');
+  const reloaded = group('includeInFullDPS="false" mainActiveSkillCalcs="1"', 'level="20" statSetIndex="nil" statSetIndexCalcs="nil"');
+
+  it("reads a PoB-created group's first-save spelling as PoB's load does: includeInFullDPS nil = false, mainActiveSkillCalcs nil = 1, no gem stat set index = nil", () => {
+    expect(canonicalizeAcrossReload(firstSave)).toBe(canonicalizeAcrossReload(reloaded));
+    expect(canonicalize(firstSave)).not.toBe(canonicalize(reloaded));
+  });
+
+  it('still sees a real value there: includeInFullDPS true, mainActiveSkillCalcs 2, a gem stat set index 2', () => {
+    const base = canonicalizeAcrossReload(reloaded);
+    expect(canonicalizeAcrossReload(group('includeInFullDPS="true" mainActiveSkillCalcs="1"', 'level="20"'))).not.toBe(base);
+    expect(canonicalizeAcrossReload(group('includeInFullDPS="nil" mainActiveSkillCalcs="2"', 'level="20"'))).not.toBe(base);
+    expect(canonicalizeAcrossReload(group('includeInFullDPS="nil" mainActiveSkillCalcs="nil"', 'level="20" statSetIndex="2"'))).not.toBe(base);
+    expect(canonicalizeAcrossReload(group('includeInFullDPS="nil" mainActiveSkillCalcs="nil"', 'level="20" statSetIndexCalcs="2"'))).not.toBe(base);
+  });
 });
 
 engineDescribe('AC-E48 (WU-13, I-1d): export_build is a byte copy, or an engine-written PoE2 copy with notes', () => {
@@ -177,7 +197,7 @@ engineDescribe('AC-E48 (WU-13, I-1d): export_build is a byte copy, or an engine-
     await expectUnchanged(f, before);
   }, T);
 
-  it('AC-E48: with notes "x", the output root is <PathOfBuilding2>, its notes are x, it loads as the same class, level and 109 PlayerStat values, and the engine state is unchanged', async () => {
+  it('AC-E48: with notes "x", the output root is <PathOfBuilding2>, its notes are x, it loads as the same class, level and 120 PlayerStat values, and the engine state is unchanged', async () => {
     const before = await engineState(f);
     const out = await f.call('export_build', { build_name: 'grenadator.xml', output_name: 'e2', notes: 'x' });
     expect(out.isError).toBe(false);
@@ -186,12 +206,12 @@ engineDescribe('AC-E48 (WU-13, I-1d): export_build is a byte copy, or an engine-
     expect(notesOf(xml)?.trim()).toBe('x');
     await expectUnchanged(f, before, { acrossReload: true });
 
-    // The copy's saved stats are the golden build's 109 pairs.
+    // The copy's saved stats are the golden build's 120 pairs.
     const golden = playerStatPairs(GOLDEN_XML);
-    expect(golden).toHaveLength(109);
+    expect(golden).toHaveLength(120);
     expect(playerStatPairs(xml)).toEqual(golden);
 
-    // Loading it yields the same class and level, and the engine computes the same 109 values.
+    // Loading it yields the same class and level, and the engine computes the same 120 values.
     fs.writeFileSync(path.join(f.builds, 'e2.xml'), xml, 'utf8');
     expect((await f.call('lua_load_build', { build_name: 'e2.xml' })).isError).toBe(false);
     const info = await f.call('lua_get_build_info');

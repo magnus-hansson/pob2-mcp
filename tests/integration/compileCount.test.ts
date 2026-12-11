@@ -9,8 +9,9 @@
  *
  * - AC-P53: a group with count n records its hit figure × n and a stacking damage-over-time figure × n; a
  *   non-stacking one stays as measured; the raw figures stay as they were.
- * - AC-P54: each custom modifier reaches PoB's customMods option, one line per entry, after the stage's
- *   config options.
+ * - AC-P54: each custom modifier reaches PoB's custom modifiers, one line per entry, after the stage's config options.
+ *   PoB 0.24+ keeps them as blocks of the config set (`customModsList`, saved as `<CustomModifierBlock>`), with no
+ *   customMods option any more: the compile writes one enabled block (Util.set_custom_mods).
  * - AC-P55: every figure of a stage measured with a custom modifier present is marked, defences included, and
  *   so is a ledger value reading it; a stage without one has no mark. A version-1 plan that lists PoB's
  *   customMods option as an earned entry is marked the same way (D-332).
@@ -76,7 +77,11 @@ function countedPlan(): Json {
   return plan;
 }
 
-/** The `<Skill>` attributes of each `<SkillSet>` in a saved build, by set title, in group order. */
+/**
+ * The `<Skill>` attributes of each `<SkillSet>` in a saved build, by set title, in group order: the plan's groups,
+ * then the groups PoB adds itself (PoB 0.25 gives each weapon its default attack, here the Wooden Club's Mace Strike,
+ * as a group with `source="Default Attack"`).
+ */
 function skillGroups(xml: string): Record<string, Record<string, string>[]> {
   const out: Record<string, Record<string, string>[]> = {};
   for (const set of xml.matchAll(/<SkillSet\b([^>]*)>([\s\S]*?)<\/SkillSet>/g)) {
@@ -138,6 +143,10 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     const s1 = counted.stages['1'];
     const counts: Record<number, number> = { 1: 2, 2: 3, 3: 4 };
     const keys = Object.keys(s1.skillOutputs);
+    // A group past the plan's three is PoB's own (D-382 numbers them after the plan's): the Wooden Club's default
+    // attack, which PoB 0.25 adds as a group. It has no plan count, so its count is 1.
+    const own = keys.filter((k) => Number(/^g(\d+)s/.exec(k)![1]) > 3);
+    expect([...new Set(own.map((k) => s1.skillOutputs[k].skill))]).toEqual(['Mace Strike']);
     // Every group's breakdown has a counted twin under the same key, with that group's count.
     expect(Object.keys(s1.countedSkillOutputs).sort()).toEqual([...keys].sort());
     for (const g of [1, 2, 3]) expect(keys.some((k) => k.startsWith(`g${g}s`))).toBe(true);
@@ -146,12 +155,12 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
       const raw = s1.skillOutputs[key].fields;
       const c = s1.countedSkillOutputs[key];
       expect({ key, count: c.count, skill: c.skill, statSetLabel: c.statSetLabel }).toEqual({
-        key, count: counts[group], skill: s1.skillOutputs[key].skill, statSetLabel: s1.skillOutputs[key].statSetLabel,
+        key, count: counts[group] ?? 1, skill: s1.skillOutputs[key].skill, statSetLabel: s1.skillOutputs[key].statSetLabel,
       });
       // Only the figures PoB's Full DPS merges per skill have a Count rule.
       for (const field of Object.keys(c.fields)) expect({ key, field, ruled: COUNT_RULE.has(field) }).toEqual({ key, field, ruled: true });
       expect(c.fields.CombinedDPS).toBeUndefined();
-      if (raw.TotalDPS !== undefined) expect({ key, TotalDPS: c.fields.TotalDPS }).toEqual({ key, TotalDPS: raw.TotalDPS * counts[group] });
+      if (raw.TotalDPS !== undefined) expect({ key, TotalDPS: c.fields.TotalDPS }).toEqual({ key, TotalDPS: raw.TotalDPS * (counts[group] ?? 1) });
       if (raw.TotalDot !== undefined) expect({ key, TotalDot: c.fields.TotalDot }).toEqual({ key, TotalDot: raw.TotalDot });
     }
     // Every group hits in one of its stat sets, so each hit figure above was really multiplied.
@@ -241,7 +250,7 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     expect(s1again.skillOutputs).toEqual(plain.stages['1'].skillOutputs);
   }, ENGINE_TIMEOUT);
 
-  it('AC-P54 (D-293): each custom modifier reaches PoB\'s customMods option, one line per entry, written after the stage\'s config options', async () => {
+  it('AC-P54 (D-293): each custom modifier reaches PoB\'s custom modifiers, one line per entry, written after the stage\'s config options', async () => {
     // Every set_config call of the compile, as the keys it writes, in order.
     await lua<boolean>(`
       local B = require('API.BuildOps')
@@ -266,29 +275,38 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     const plan = countedPlan();
     const listed = (i: number) =>
       [...plan.stages[i].config.earned, ...plan.stages[i].config.scenario].map((e: Json) => e.option).sort().join(',');
-    // Stage 1 writes its options; stage 2 writes its options, then the custom modifiers in a write of their own.
-    expect(writes!).toEqual([listed(0), listed(1), 'customMods']);
+    // Stage 1 writes its options; stage 2 writes its options, and its custom modifiers go into the config set's blocks
+    // (PoB 0.24+ has no customMods option, so they are no set_config write).
+    expect(writes!).toEqual([listed(0), listed(1)]);
     const lines = CUSTOM_MODS.map((m) => m.text);
     expect(r!.record.stages['2'].customModsWritten).toEqual(lines);
     expect(r!.record.stages['1'].customModsWritten).toEqual([]);
-    // PoB holds them in stage 2's config set, one line per entry, and stage 1's set has none.
+    // PoB holds them in stage 2's config set, one enabled block of one line per entry, and stage 1's set has none.
     const setOf = (id: string) => r!.record.sets.find((s) => s.kind === 'config' && s.stages.includes(id))!.id;
-    expect(await lua<string>(`return build.configTab.configSets[${setOf('2')}].input.customMods`)).toBe(lines.join('\n'));
-    expect(await lua<string | null>(`return build.configTab.configSets[${setOf('1')}].input.customMods or 'none'`)).toBe('none');
-    // PoB applies each line: both are Custom modifiers of the stage's config.
+    const blocks = (id: string) => lua<Array<{ enabled: boolean; text: string }>>(`
+      local out = {}
+      for i, b in ipairs(build.configTab.configSets[${setOf(id)}].customModsList) do out[i] = { enabled = b.enabled ~= false, text = b.text or '' } end
+      return out`);
+    expect((await blocks('2')).filter((b) => b.text !== '')).toEqual([{ enabled: true, text: lines.join('\n') }]);
+    expect((await blocks('1')).filter((b) => b.text !== '')).toEqual([]);
+    for (const id of ['1', '2']) expect(await lua<string>(`return build.configTab.configSets[${setOf(id)}].input.customMods or 'none'`)).toBe('none');
+    // PoB applies each line: both are custom modifiers of the stage's config (source "Custom:<block title>").
     const custom = await lua<string[]>(`
       local out = {}
       for _, mod in ipairs(build.configTab.modList) do
-        if mod.source == 'Custom' then out[#out + 1] = mod.name end
+        if type(mod.source) == 'string' and mod.source:match('^Custom') then out[#out + 1] = mod.name end
       end
       table.sort(out)
       return out`);
     expect(custom).toEqual(['Life', 'Speed'].sort());
-    // The saved XML keeps the option in stage 2's config set, so a reload reproduces the record.
-    // PoB's SaveDB writes attributes in any order, so each <Input> is read attribute by attribute.
+    // The saved XML keeps the lines in stage 2's config set, so a reload reproduces the record.
     const xml = fs.readFileSync(path.join(r!.abs, 'compiled-build.xml'), 'utf8');
-    const inputs = [...xml.matchAll(/<Input\b([^>]*?)\/>/g)].map((m) => Object.fromEntries([...m[1].matchAll(/(\w+)="([^"]*)"/g)].map((a) => [a[1], a[2]])));
-    expect(inputs.filter((a) => a.name === 'customMods').map((a) => a.string)).toEqual([lines.join('\n')]);
+    const unescape = (v: string) => v.replace(/&#10;/g, '\n').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+    const saved = [...xml.matchAll(/<ConfigSet\b([^>]*)>([\s\S]*?)<\/ConfigSet>/g)].flatMap((set) =>
+      [...set[2].matchAll(/<CustomModifierBlock\b[^>]*>([\s\S]*?)<\/CustomModifierBlock>/g)].map((m) => unescape(m[1]).trim()).filter((t) => t !== ''));
+    // PoB's XML writer indents the block's text; its load reads the lines back trimmed.
+    expect(saved).toEqual([lines.join('\n')]);
+    expect(xml).not.toMatch(/<Input\b[^>]*name="customMods"/);
   }, ENGINE_TIMEOUT);
 
   it('AC-P55 (D-321): every figure of the stage measured with custom modifiers is marked, defences included; a ledger value reading it too', () => {
@@ -338,8 +356,11 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
       const sets = skillGroups(xml);
       for (const stage of plan.stages) {
         const title = record.sets.find((s) => s.kind === 'skill' && s.stages.includes(stage.id))!.title;
-        const groups = sets[title];
-        expect({ which, title, n: groups?.length }).toEqual({ which, title, n: stage.skills.groups.length });
+        // The plan's groups come first; any after them is a group PoB adds itself (with a source), not in Full DPS.
+        const all = sets[title];
+        const groups = all.slice(0, stage.skills.groups.length);
+        expect({ which, title, n: groups.length }).toEqual({ which, title, n: stage.skills.groups.length });
+        for (const g of all.slice(stage.skills.groups.length)) expect({ which, title, source: g.source, full: g.includeInFullDPS }).toEqual({ which, title, source: expect.any(String), full: 'nil' });
         groups.forEach((g, k) => {
           const named = k + 1 === stage.skills.rolledGroup;
           // D-493: every group with a plan count carries it; the named source's group carries 1 when it has none.
@@ -366,7 +387,10 @@ engineDescribe('WU-55: Count and custom modifiers through compile_plan (D-293, D
     Object.assign(groups[1], { count: 2, countReason: 'test: two copies' });
     const { abs, record } = await measure('count-two-groups', plan);
     const title = record.sets.find((s) => s.kind === 'skill' && s.stages.includes('1'))!.title;
-    const saved = skillGroups(fs.readFileSync(path.join(abs, 'compiled-build.xml'), 'utf8'))[title];
+    const all = skillGroups(fs.readFileSync(path.join(abs, 'compiled-build.xml'), 'utf8'))[title];
+    // The plan's three groups, then PoB's own (the Wooden Club's default attack, with a source).
+    const saved = all.slice(0, 3);
+    for (const g of all.slice(3)) expect({ source: g.source, full: g.includeInFullDPS, count: g.groupCount }).toEqual({ source: expect.any(String), full: 'nil', count: undefined });
     expect(saved.map((g) => ({ label: g.label, full: g.includeInFullDPS, count: g.groupCount }))).toEqual([
       { label: 'Boneshatter', full: 'true', count: '2' },
       { label: 'Rolling Slam', full: 'false', count: '2' },

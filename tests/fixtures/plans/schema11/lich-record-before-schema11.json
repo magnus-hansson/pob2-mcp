@@ -1,18 +1,21 @@
 {
   "recordVersion": 2,
   "planSchemaVersion": 10,
-  "planSha1": "2b32d0fdbdca9cc840811a18ce230af6763342b1",
-  "buildSha1": "94d1ce88a01f9fbc351bcd73008f47465859f8fe",
+  "planSha1": "1c78c4b8c09ccebf6d05b5245f0a7d5ed2962256",
+  "buildSha1": "088389283f37daaf06c6c07d71f1d3e489c91557",
   "mode": "measure-only",
   "stagesCompiled": [
     "b"
   ],
   "engine": {
-    "pobTag": "v0.23.1",
-    "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
-    "treeVersion": "0_5"
+    "pobTag": "v0.25.0",
+    "pobCommit": "9a094f80853e72e5ca4a71530363dd5ea478dcb0",
+    "treeVersion": "1_0"
   },
-  "versionNotes": [],
+  "versionNotes": [
+    "versions.pobTag is \"v0.23.1\", but the engine runs \"v0.25.0\"",
+    "versions.pobCommit is \"7d6f530cbdab20389ff8bc6ba97a37ac27f74e41\", but the engine runs \"9a094f80853e72e5ca4a71530363dd5ea478dcb0\""
+  ],
   "loadoutWarnings": [],
   "saveWarnings": [],
   "savedLevel": {
@@ -300,16 +303,10 @@
         "EnemyStunThresholdMod": 1,
         "EnergyShield": 246,
         "EnergyShieldDegen": 0,
-        "EnergyShieldLeech": 0,
-        "EnergyShieldLeechDuration": 0,
+        "EnergyShieldLeechDuration": 1,
         "EnergyShieldLeechGainRate": 0,
-        "EnergyShieldLeechInstanceRate": 4.92,
         "EnergyShieldLeechInstances": 0,
-        "EnergyShieldLeechInstant": 0,
         "EnergyShieldLeechInstantProportion": 0,
-        "EnergyShieldLeechInstantRate": 0,
-        "EnergyShieldLeechPerHit": 0,
-        "EnergyShieldLeechRate": 0,
         "EnergyShieldOnAllArmourItems": 205,
         "EnergyShieldOnBlock": 0,
         "EnergyShieldOnBody Armour": 205,
@@ -441,16 +438,10 @@
         "LifeCost": 0,
         "LifeDegen": 0,
         "LifeHitPool": 1187,
-        "LifeLeech": 0,
-        "LifeLeechDuration": 0,
+        "LifeLeechDuration": 1,
         "LifeLeechGainRate": 0,
-        "LifeLeechInstanceRate": 23.74,
         "LifeLeechInstances": 0,
-        "LifeLeechInstant": 0,
         "LifeLeechInstantProportion": 0,
-        "LifeLeechInstantRate": 0,
-        "LifeLeechPerHit": 0,
-        "LifeLeechRate": 0,
         "LifeOnBlock": 0,
         "LifeOnHit": 0,
         "LifeOnHitRate": 0,
@@ -535,16 +526,10 @@
         "ManaCost": 121,
         "ManaCostRaw": 121.5,
         "ManaDegen": 0,
-        "ManaLeech": 0,
-        "ManaLeechDuration": 0,
+        "ManaLeechDuration": 1,
         "ManaLeechGainRate": 0,
-        "ManaLeechInstanceRate": 8.82,
         "ManaLeechInstances": 0,
-        "ManaLeechInstant": 0,
         "ManaLeechInstantProportion": 0,
-        "ManaLeechInstantRate": 0,
-        "ManaLeechPerHit": 0,
-        "ManaLeechRate": 0,
         "ManaOnBlock": 0,
         "ManaOnHit": 0,
         "ManaOnHitRate": 0,
@@ -564,13 +549,6 @@
         "ManaUncancellableReservation": 0,
         "ManaUnreserved": 441,
         "ManaUnreservedPercent": 100,
-        "MaxEnergyShieldLeechInstance": 24.6,
-        "MaxEnergyShieldLeechRate": 24.6,
-        "MaxLifeLeechInstance": 118.7,
-        "MaxLifeLeechRate": 237.4,
-        "MaxLifeLeechRatePercent": 20,
-        "MaxManaLeechInstance": 44.1,
-        "MaxManaLeechRate": 88.2,
         "MaxOffensiveWarcryEffect": 1,
         "MaximumChill": 50,
         "MaximumEnergyShield": 246,
@@ -677,7 +655,6 @@
         "Repeats": 1,
         "ReqDexString": 0,
         "ReqInt": 157,
-        "ReqIntString": 157,
         "ReqStrString": 0,
         "ReservationDPS": 0,
         "ReservationDpsMultiplier": 1,
@@ -796,7 +773,6 @@
         "VaalRejuvenationTotemAllyDamageMitigation": 0,
         "WarcryPower": 0,
         "Ward": 0,
-        "WardRechargeDelay": 2,
         "WeaponSetPassivePoints": 0,
         "WeaponSwapSpeed": 0,
         "WeaponSwapSpeedMod": 1,
@@ -984,11 +960,6 @@
           "origin": "placeholder",
           "class": "baseline"
         },
-        "doomBlastSource": {
-          "value": "vixen",
-          "origin": "default",
-          "class": "baseline"
-        },
         "enemyArmour": {
           "value": 6355,
           "origin": "placeholder",
@@ -1005,7 +976,7 @@
           "class": "baseline"
         },
         "enemyCriticalWeaknessStacks": {
-          "value": 20,
+          "value": 10,
           "origin": "placeholder",
           "class": "baseline"
         },
@@ -1075,7 +1046,7 @@
           "class": "baseline"
         },
         "multiplierWitheredStackCountSelf": {
-          "value": 15,
+          "value": 10,
           "origin": "placeholder",
           "class": "baseline"
         },

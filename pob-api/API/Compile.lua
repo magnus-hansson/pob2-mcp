@@ -1321,9 +1321,11 @@ local function scalar(v)
 end
 
 -- The fields by which ConfigTab shows an option only for some builds (its shownFuncs,
--- Classes/ConfigTab.lua:244-541): an option with any of them is conditional.
+-- Classes/ConfigTab.lua:410-720 at PoB 0.25): an option with any of them is conditional. Since 0.24 they include
+-- ifPlayerFlag (read with ifFlag, :610-628; Rage) and ifMinionFlag (:630-634; minion Rage).
 local SHOW_GATES = { 'ifNode', 'ifOption', 'ifCond', 'ifMinionCond', 'ifEnemyCond', 'ifMult', 'ifEnemyMult', 'ifStat',
-  'ifEnemyStat', 'ifTagType', 'ifFlag', 'ifMod', 'ifSkill', 'ifSkillType', 'ifSkillFlag', 'ifSkillData', 'ifGemFamily' }
+  'ifEnemyStat', 'ifTagType', 'ifFlag', 'ifPlayerFlag', 'ifMinionFlag', 'ifMod', 'ifSkill', 'ifSkillType', 'ifSkillFlag',
+  'ifSkillData', 'ifGemFamily' }
 
 local function is_conditional(varData)
   for _, gate in ipairs(SHOW_GATES) do
@@ -2273,11 +2275,22 @@ end
 local AILMENTS = { 'ignite', 'bleed', 'poison' }
 
 -- WU-111 (amendment 11 §5, §9b): what the record's measures read of a measured skill beside its fields: its live skill
--- types by name (the types its supports add included), PoB's own trigger test (`isTriggered`, a global of
--- Modules/CalcTriggers.lua:40-41: a triggered skill type or flag, an inbuilt trigger, an item's trigger), the meta gem
+-- types by name (the types its supports add included), PoB's own trigger test (`isTriggered`,
+-- Modules/CalcTriggers.lua:32-34: a triggered skill type or flag, an inbuilt trigger, an item's trigger), the meta gem
 -- whose support triggers it (`activeSkill.triggeredBy`, set by a support with `isTrigger`,
--- Modules/CalcActiveSkill.lua:747-755; nil for an inbuilt or item trigger), and whether its damage over time and each
+-- Modules/CalcActiveSkill.lua:777-781; nil for an inbuilt or item trigger), and whether its damage over time and each
 -- damaging ailment stack (its stat set's flags, MAIN mode). A minion's ailments are its own skill's.
+-- PoB 0.25 made `isTriggered` a local of CalcTriggers.lua (0.23 had it global), so the bridge asks it the same
+-- questions here, line for line, when there is no global to call.
+local function is_triggered(skill)
+  if type(isTriggered) == 'function' then return isTriggered(skill) end
+  local data = skill.skillData or {}
+  local types = skill.skillTypes or {}
+  local effect = skill.activeEffect or {}
+  return data.triggeredByUnique or data.triggered or types[SkillType.InbuiltTrigger] or types[SkillType.Triggered]
+    or (effect.grantedEffect and effect.grantedEffect.triggered) or (effect.srcInstance and effect.srcInstance.triggered)
+end
+
 local function skill_meta(skill)
   local statSet = skill.activeEffect and skill.activeEffect.statSet
   local flags = statSet and type(statSet.skillFlags) == 'table' and statSet.skillFlags or {}
@@ -2290,7 +2303,7 @@ local function skill_meta(skill)
     if on and names[id] then types[#types + 1] = names[id] end
   end
   table.sort(types)
-  local triggered = type(isTriggered) == 'function' and isTriggered(skill) and true or false
+  local triggered = is_triggered(skill) and true or false
   local by = nil
   local source = triggered and skill.triggeredBy or nil
   if source then
@@ -2889,9 +2902,10 @@ end
 -- D-519 (amendment 16 §15's callout (a); WU-161): the inputs PoB itself marks invalid on a read stage's config set (with
 -- `fileConfig` only): a conditional option set away from its default whose show gate finds nothing in the build it comes
 -- from or applies to, the option PoB draws with a red border and whose tooltip says "This config option is conditional
--- with missing source and is invalid" (Classes/ConfigTab.lua:578-631). PoB keeps the gate as `innerShown`, an upvalue of
--- the control's replaced `shown`, read here as PoB reads it there: `not shown and cur ~= nil and cur ~= def`. Without it
--- (a pin that renames it) nothing is reported.
+-- with missing source and is invalid" (Classes/ConfigTab.lua:753-812 at PoB 0.25). PoB keeps the gate as `innerShown`, an upvalue of
+-- the control's replaced `shown`, read here as PoB reads it there: `not shown and cur ~= nil and cur ~= def`. PoB 0.25
+-- wraps that `shown` once more for its collapsible sections (`eligibleShown`, Classes/ConfigTab.lua:868-874), so the
+-- gate is looked for through that wrapper too. Without it (a pin that renames it) nothing is reported.
 local function invalid_options(cs)
   local out = {}
   local ct = build.configTab
@@ -2899,11 +2913,16 @@ local function invalid_options(cs)
     local control = entry.conditional and ct.varControls and ct.varControls[var]
     local fn = control and control.shown
     local inner, found = nil, false
-    for i = 1, 60 do
-      if type(fn) ~= 'function' then break end
-      local name, value = debug.getupvalue(fn, i)
-      if name == nil then break end
-      if name == 'innerShown' then inner, found = value, true break end
+    for _ = 1, 4 do
+      if found or type(fn) ~= 'function' then break end
+      local wrapped = nil
+      for i = 1, 60 do
+        local name, value = debug.getupvalue(fn, i)
+        if name == nil then break end
+        if name == 'innerShown' then inner, found = value, true break end
+        if name == 'eligibleShown' then wrapped = value end
+      end
+      fn = wrapped
     end
     if found then
       local ok, shown = true, inner

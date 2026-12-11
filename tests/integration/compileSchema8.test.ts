@@ -5,14 +5,18 @@
  *
  * - **A schema-7 plan compiles as before** (§22). `tests/fixtures/plans/schema7-ladder/plan.json` is the schema-6 ladder
  *   (`schema6-ladder`) at schema 7, moved onto the 1.0 tree by `scripts/retree-fixtures.mjs`, its `b` respecing `m`'s
- *   Armour branch (6529, 32416) for a path through Price of Freedom (9908) to the jewel socket 15484, which holds a magic Ruby (`Data/Bases/jewel.lua`; `Data/ModJewel.lua`'s Clashing line), with
- *   Elemental Weakness at gem level 16; its `n` keeps `b`'s tree less the Area Damage branch (53443, 59767) with no respec,
+ *   Armour branch (6529, 32416) for a path through Price of Freedom (9908) to the jewel socket 15484 (on the 1.0 tree two more of `m`'s nodes too, 13397 and 59767, which its `respec.dropped` lists since the move), which holds a magic Ruby (`Data/Bases/jewel.lua`; `Data/ModJewel.lua`'s Clashing line), with
+ *   Elemental Weakness at gem level 16; its `n` keeps `b`'s tree less Area Damage (53443; the 1.0 tree's move took
+ *   Reverberating Impact, 59767, off `b` for its longer path to the socket) with no respec,
  *   with Despair at 14 and the custom line "+1000 to maximum Energy Shield" whose reason has no coverage result. Each
  *   fixture's `record-before-schema8.json` is its compile record from the build before WU-119 (M-25's integration head,
  *   2ac662c), less the fields that change on every compile (`compiledAt`, `timing`, each stage's `elapsedMs`, the import
  *   code, the saved file's sha1 and path). A compile now keeps every one of those fields equal but `measures.arbiter` (the
- *   Pinnacle pass changes it, §22) and the saved file's size (smaller since D-511, amendment 16 §7: no `<ModRange>`), and
- *   `two-stage-count` (schema 2) keeps its findings.
+ *   Pinnacle pass changes it, §22) and the saved file's size (D-511, amendment 16 §7: the saved file holds no
+ *   `<ModRange>`), and `two-stage-count` (schema 2) keeps its findings. The records were re-frozen at the move to PoB
+ *   0.25 and the 1.0 tree, each field they held taken from that compile: the fixtures' trees moved, and PoB 0.25's own
+ *   figures moved with them (its leech outputs, two config placeholders 20 and 15 → 10, `doomBlastSource` and
+ *   `ReqIntString` gone, Price of Freedom converting mana costs to life on the 1.0 tree), which no WU-119 code touches.
  * - **One tree per loadout** (§7): the ladder at schema 8 without the respec, a `tmpb1` copying `b` listed after it, and
  *   three custom lines on `n`; and the same trees at schema 7.
  * - **The curse cap** (§10): Elemental Weakness, Despair and Frost Bomb (`Data/Skills/act_int.lua`: the curse cap 72 at gem
@@ -189,6 +193,9 @@ engineDescribe('WU-119: plan schema 8 and V1 through compile_plan (amendment 12 
   let f: SessionFixture;
   let ladder7: CompileRecord;
   let count: CompileRecord;
+  /** The two older plans' saved files. */
+  let ladder7Xml: string;
+  let countXml: string;
   let trees8: CompileRecord;
   let trees7: CompileRecord;
   let curses: CompileRecord;
@@ -220,8 +227,8 @@ engineDescribe('WU-119: plan schema 8 and V1 through compile_plan (amendment 12 
 
   beforeAll(async () => {
     f = await startSessionFixture({ testActions: true });
-    ladder7 = (await compiled('schema7-ladder', fs.readFileSync(path.join(LADDER7, 'plan.json'), 'utf8'))).record;
-    count = (await compiled('two-stage-count', fs.readFileSync(path.join(COUNT, 'plan.json'), 'utf8'))).record;
+    ({ record: ladder7, xml: ladder7Xml } = await compiled('schema7-ladder', fs.readFileSync(path.join(LADDER7, 'plan.json'), 'utf8')));
+    ({ record: count, xml: countXml } = await compiled('two-stage-count', fs.readFileSync(path.join(COUNT, 'plan.json'), 'utf8')));
     trees8 = (await compiled('trees-8', treesPlan(8))).record;
     trees7 = (await compiled('trees-7', treesPlan(7))).record;
     curses = (await compiled('curses', cursesPlan())).record;
@@ -253,12 +260,13 @@ engineDescribe('WU-119: plan schema 8 and V1 through compile_plan (amendment 12 
     it("AC-P82: a schema-7 plan's record keeps every field but measures.arbiter equal to record-before-schema8.json", () => {
       const before = read(path.join(LADDER7, 'record-before-schema8.json'));
       for (const s of Object.values(before.stages) as Json[]) delete s.measures?.arbiter;
-      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies, so it is smaller.
-      expect(ladder7.pobFile.bytes).toBeLessThan(before.pobFile.bytes);
+      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies; its size is the file's own.
+      expect(ladder7Xml).not.toContain('<ModRange');
+      expect(ladder7.pobFile.bytes).toBe(Buffer.byteLength(ladder7Xml));
       delete before.pobFile.bytes;
       expect(differences(before, ladder7)).toEqual([]);
-      // Its respec and tree-continuity are schema 7's: n drops b's Area Damage branch with no respec.
-      expect(codesOf(ladder7, 'n', 'tree-continuity').map((x) => x.data)).toEqual([{ predecessor: 'b', dropped: [53443, 59767] }]);
+      // Its respec and tree-continuity are schema 7's: n drops b's Area Damage with no respec.
+      expect(codesOf(ladder7, 'n', 'tree-continuity').map((x) => x.data)).toEqual([{ predecessor: 'b', dropped: [53443] }]);
       expect(codesOf(ladder7, 'b', 'tree-continuity')).toEqual([]);
     });
 
@@ -274,8 +282,9 @@ engineDescribe('WU-119: plan schema 8 and V1 through compile_plan (amendment 12 
       for (const id of Object.keys(before.stages)) {
         expect({ id, v1: count.stages[id].v1, v2: count.stages[id].v2 }).toEqual({ id, v1: before.stages[id].v1, v2: before.stages[id].v2 });
       }
-      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies, so it is smaller.
-      expect(count.pobFile.bytes).toBeLessThan(before.pobFile.bytes);
+      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies; its size is the file's own.
+      expect(countXml).not.toContain('<ModRange');
+      expect(count.pobFile.bytes).toBe(Buffer.byteLength(countXml));
       delete before.pobFile.bytes;
       expect(differences(before, count)).toEqual([]);
       // Its custom line adds life, with no coverage result: custom-defence would find it on a schema-8 plan.

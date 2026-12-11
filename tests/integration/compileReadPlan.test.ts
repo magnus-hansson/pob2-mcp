@@ -29,6 +29,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture, type ToolOutcome } from '../helpers/engineSession';
 import { IMPORTER } from '../helpers/planFromBuild';
+import { newestTreeRaw } from '../helpers/newestTree';
 import { referenceHits } from '../../src/plan/compiler';
 import { loadReferenceData } from '../../src/plan/referenceData';
 import type { CompileRecord, StageRecord } from '../../src/plan/record';
@@ -41,6 +42,27 @@ const ref = loadReferenceData(path.join(REPO, 'data'));
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const FOUR = ['sockets', 'affix-cap', 'corruption', 'movement-tier'];
+
+/**
+ * The importer fixture as a character the game exports: every allocated attribute node with its choice. The fixture's
+ * move onto the newest tree (`scripts/retree-fixtures.mjs`, 7f4152c) added connector attribute nodes to the Endgame spec
+ * but no `<AttributeOverride>` entry for them (the script fills connector choices in a plan, not yet in a build), and
+ * compile_check refuses an attribute node with no choice (PoB gives it no stat). Each such node gets strength here, the
+ * script's rule for a plan's connector (the stage's most chosen attribute, strength on a tie: 3 strength, 3 dexterity).
+ */
+function withAttributeChoices(xml: string): string {
+  const tree = newestTreeRaw();
+  let added = 0;
+  const out = xml.replace(/(<Spec\b[^>]*\bnodes="([^"]*)"[^>]*>[\s\S]*?)<AttributeOverride ([^>]*)\/>/g, (all, head: string, nodes: string, attrs: string) => {
+    const chosen = new Set([...attrs.matchAll(/\w+Nodes="([^"]*)"/g)].flatMap((m) => m[1].split(',').filter(Boolean)));
+    const missing = nodes.split(',').filter((id) => tree.nodes[id]?.isAttribute === true && !chosen.has(id));
+    if (missing.length === 0) return all;
+    added += missing.length;
+    return `${head}<AttributeOverride ${attrs.replace(/strNodes="([^"]*)"/, (_m: string, v: string) => `strNodes="${[...v.split(',').filter(Boolean), ...missing].join(',')}"`)}/>`;
+  });
+  expect(added).toBeGreaterThan(0);
+  return out;
+}
 
 /** The plan with every owned mark taken off (a design's content). */
 function unmarked(plan: Json): Json {
@@ -110,13 +132,23 @@ function configSets(xml: string): Record<string, Record<string, string>> {
   }
   return out;
 }
-/** The quality of each Purity of Ice gem in a plan group (no `source`) of a compiled file. */
-const purityQualities = (xml: string): string[] =>
-  [...xml.matchAll(/<Skill (?![^>]*source=)[^>]*>([\s\S]*?)<\/Skill>/g)].flatMap((g) =>
-    [...g[1].matchAll(/<Gem [^>]*nameSpec="Purity of Ice"[^>]*>/g)].map((m) => /quality="(\d+)"/.exec(m[0])![1]),
-  );
-/** Each plan group's enabled flag in a compiled file's skill sets, in order. */
-const groupsEnabled = (xml: string): boolean[] => [...xml.matchAll(/<Skill (?![^>]*source=)([^>]*)>/g)].map((m) => /enabled="true"/.test(m[1]));
+/**
+ * The plan's `n` groups in a compiled file of one skill set: its first `n` `<Skill>` elements, as the compile writes them,
+ * before the groups PoB adds itself. PoB 0.25 takes a plan group holding a skill PoB grants (the sceptre's Purity of
+ * Ice, the tree's Virtuous Barrier, the spear's Spear Throw) as that skill's own group, so such a plan group carries a
+ * `source` too: a plan group is told by its place, not by a missing `source`.
+ */
+function planSkills(xml: string, n: number): Array<{ attrs: string; body: string }> {
+  expect(xml.match(/<SkillSet /g)).toHaveLength(1);
+  const all = [...xml.matchAll(/<Skill ([^>]*)>([\s\S]*?)<\/Skill>/g)].map((m) => ({ attrs: m[1], body: m[2] }));
+  expect(all.length).toBeGreaterThanOrEqual(n);
+  return all.slice(0, n);
+}
+/** The quality of each Purity of Ice gem in a plan group of a compiled file. */
+const purityQualities = (xml: string, n: number): string[] =>
+  planSkills(xml, n).flatMap((g) => [...g.body.matchAll(/<Gem [^>]*nameSpec="Purity of Ice"[^>]*>/g)].map((m) => /quality="(\d+)"/.exec(m[0])![1]));
+/** Each plan group's enabled flag in a compiled file, in order. */
+const groupsEnabled = (xml: string, n: number): boolean[] => planSkills(xml, n).map((g) => /enabled="true"/.test(g.attrs));
 
 engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D-519)', () => {
   let f: SessionFixture;
@@ -163,7 +195,7 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
   const codes = (name: string): string[] => (stage(name).v1?.findings ?? []).map((x) => x.code);
 
   beforeAll(async () => {
-    f = await startSessionFixture({ files: { 'imported-character.xml': fs.readFileSync(IMPORTER, 'utf8') } });
+    f = await startSessionFixture({ files: { 'imported-character.xml': withAttributeChoices(fs.readFileSync(IMPORTER, 'utf8')) } });
     read = await readPlan();
     answered = await readPlan({ main_group: 4, buffs_on: [3, 5, 6], switch_off: { 9: [5] } });
     const asRead = sceptreAt10(read);
@@ -245,10 +277,12 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
     });
 
     it('an owned item keeps the quality its text gives: the quality 10 sceptre measures its Purity of Ice at 10; unowned it is raised to 20', () => {
-      expect(files.owned).toMatch(/Shrine Sceptre\n(?:Spirit: \d+\n)?Item Level: 80\nQuality: 10\n/);
-      expect(purityQualities(files.owned)).toEqual(['10']);
-      expect(files.unmarked).toMatch(/Shrine Sceptre\n(?:Spirit: \d+\n)?Item Level: 80\nQuality: 20\n/);
-      expect(purityQualities(files.unmarked)).toEqual(['20']);
+      // PoB 0.25 writes the base's game id after its name (Classes/Item.lua:1996).
+      expect(files.owned).toMatch(/Shrine Sceptre\n(?:Base Type Id: \S+\n)?(?:Spirit: \d+\n)?Item Level: 80\nQuality: 10\n/);
+      const n = read.stages[0].skills.groups.length;
+      expect(purityQualities(files.owned, n)).toEqual(['10']);
+      expect(files.unmarked).toMatch(/Shrine Sceptre\n(?:Base Type Id: \S+\n)?(?:Spirit: \d+\n)?Item Level: 80\nQuality: 20\n/);
+      expect(purityQualities(files.unmarked, n)).toEqual(['20']);
     });
 
     it("config.file's inputs are in the compiled file's config set as read, and no reference hit is written", () => {
@@ -333,8 +367,12 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
     it('the switched groups are written disabled and their reservation is out of the measured numbers', () => {
       const switched = answered.stages[0].skills.groups.flatMap((g: Json, k: number) => (g.switch ? [k + 1] : []));
       expect(switched).toEqual([2, 7, 9, 10]);
-      const enabled = groupsEnabled(files.switched);
+      const enabled = groupsEnabled(files.switched, answered.stages[0].skills.groups.length);
       for (const g of switched) expect(enabled[g - 1]).toBe(false);
+      // The others are written as the plan has them.
+      answered.stages[0].skills.groups.forEach((g: Json, k: number) => {
+        if (!g.switch) expect(enabled[k]).toBe(g.enabled !== false);
+      });
       const s = stage('switched');
       expect(s.spirit!.buffs.map((b) => b.group)).toEqual([5, 6]);
       expect(s.spirit!.reserved).toBe(130);

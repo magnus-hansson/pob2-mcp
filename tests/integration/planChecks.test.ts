@@ -270,10 +270,14 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
 
   const configSetOf = (record: CompileRecord, id: string) => record.sets.find((s) => s.kind === 'config' && s.stages.includes(id))!.id;
 
-  /** The show gates ConfigTab builds its shownFuncs from (`if varData.<gate> then`, Classes/ConfigTab.lua). */
+  /**
+   * The show gates ConfigTab builds its shownFuncs from (each `varData.<gate>` it reads, Classes/ConfigTab.lua). PoB 0.25
+   * reads two of them through a local (`local ifFlag = varData.ifPlayerFlag or varData.ifFlag`), so every read counts,
+   * not only `if varData.<gate> then`.
+   */
   const SHOW_GATES = [
     ...new Set(
-      [...fs.readFileSync(path.join(POB_SRC, 'Classes', 'ConfigTab.lua'), 'utf8').matchAll(/\bif varData\.(if[A-Za-z]+) then/g)].map((m) => m[1]),
+      [...fs.readFileSync(path.join(POB_SRC, 'Classes', 'ConfigTab.lua'), 'utf8').matchAll(/\bvarData\.(if[A-Za-z]+)\b/g)].map((m) => m[1]),
     ),
   ];
 
@@ -540,7 +544,8 @@ engineDescribe('WU-42: V1 and V2 inside compile_plan (§3.7, D-192)', () => {
     const s = plan.stages[0];
     s.items.slots.find((x: Json) => x.slot === 'Body Armour').text = 'Rarity: Normal\nIron Cuirass';
     const { record } = await measure(plan, ['1']);
-    const required = await luaQuery<number>(`return data.itemBases['Iron Cuirass'].req.level`);
+    // PoB 0.25 keys data.itemBases by game id; data.getItemBase(name) gives a name's default base.
+    const required = await luaQuery<number>(`return data.getItemBase('Iron Cuirass').req.level`);
     expect(required).toBeGreaterThan(s.level);
     expect(findingsOf(record, '1', 'v1', 'item-level-requirement').map((x) => x.data)).toEqual([
       { slot: 'Body Armour', item: 'Iron Cuirass', levelRequirement: required, stageLevel: s.level },

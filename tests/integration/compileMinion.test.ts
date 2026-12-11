@@ -219,6 +219,12 @@ engineDescribe('WU-78: a minion\'s skill through compile_plan (D-377, D-378, D-3
     "D-377: every group that names a minion skill is resolved, a disabled one too (made the main group for its own selection)",
     async () => {
       const plan = fixturePlan('minion-wolf');
+      // PoE2 1.0's Pounce is a Talisman skill (Data/Gems.lua: weaponRequirements), and PoB 0.25 takes a weapon set away
+      // from a group whose skill the set's weapon can't use (SkillsTab:ReconcileSocketGroupWeaponSets), leaving it no
+      // skill at all: the stage wields a Talisman instead of the fixture's Wooden Club.
+      const weapon = plan.stages[0].items.slots.find((x: Json) => x.slot === 'Weapon 1');
+      expect(weapon.text).toBe('Rarity: Normal\nWooden Club');
+      weapon.text = 'Rarity: Normal\nChangeling Talisman';
       // Pounce's own skills come first; its summon, Summon Wolf, is a later active skill of the group.
       plan.stages[0].skills.groups.push({
         label: 'Pounce',

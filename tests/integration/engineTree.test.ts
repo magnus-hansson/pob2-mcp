@@ -77,13 +77,14 @@ engineDescribe('engine ops: tree and specs on the golden build (WU-10)', () => {
   });
 
   it(
-    'AC-E28: a no-op update_tree_delta {addNodes:[], removeNodes:[]} leaves Str/Dex/Int 119/91/64, Life 2977 and CombinedDPS 104489.78',
+    'AC-E28: a no-op update_tree_delta {addNodes:[], removeNodes:[]} leaves Str/Dex/Int 119/91/64, Life 2977 and CombinedDPS 109605.105',
     async () => {
       const fields = ['Str', 'Dex', 'Int', 'Life', 'CombinedDPS'];
       const check = (s: Record<string, unknown>) => {
         expect([s.Str, s.Dex, s.Int]).toEqual([119, 91, 64]);
         expect(s.Life).toBe(2977);
-        expect(Math.abs(Number(s.CombinedDPS) - 104489.78)).toBeLessThanOrEqual(0.01);
+        // PoB 0.25's figure for the golden build (v0.23.1 gave 104489.78).
+        expect(Math.abs(Number(s.CombinedDPS) - 109605.105)).toBeLessThanOrEqual(0.01);
       };
       check(await stats(fields));
 
@@ -96,7 +97,7 @@ engineDescribe('engine ops: tree and specs on the golden build (WU-10)', () => {
   );
 
   it(
-    "AC-E29: feeding lua_get_tree's nodes back through lua_set_tree keeps all 109 PlayerStat pairs (after save), the AttributeOverride sets and the WeaponSet node lists",
+    "AC-E29: feeding lua_get_tree's nodes back through lua_set_tree keeps all 120 PlayerStat pairs (after save), the AttributeOverride sets and the WeaponSet node lists",
     async () => {
       const nodesOf = (text: string): string[] => {
         const m = /Node IDs: ([\d, ]+)/.exec(text);
@@ -114,7 +115,7 @@ engineDescribe('engine ops: tree and specs on the golden build (WU-10)', () => {
       const savedXml = fs.readFileSync(path.join(f.builds, 'e29-roundtrip.xml'), 'utf8');
 
       const goldenPairs = playerStatPairs(GOLDEN_XML);
-      expect(goldenPairs).toHaveLength(109);
+      expect(goldenPairs).toHaveLength(120);
       expect(playerStatPairs(savedXml)).toEqual(goldenPairs);
       expect(attributeOverride(savedXml)).toEqual(attributeOverride(GOLDEN_XML));
       expect(attributeOverride(GOLDEN_XML).str.length).toBeGreaterThan(0);

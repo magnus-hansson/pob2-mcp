@@ -1082,7 +1082,9 @@ local function config_value(option, v, checkDefaults)
     if t ~= 'float' and n ~= math.floor(n) then
       return false, string.format("config option '%s' takes a whole number", key)
     end
-    if t ~= 'integer' and t ~= 'float' and n < 0 then
+    -- Only a `count` field refuses a sign (its filter is "%D"); a `countAllowZero` field takes one as an `integer` does
+    -- ("^%-%d", Classes/ConfigTab.lua:315): PoB 0.25's enemy resistances are countAllowZero, and a boss's can be negative.
+    if t == 'count' and n < 0 then
       return false, string.format("config option '%s' takes a number of 0 or more", key)
     end
     return true, n

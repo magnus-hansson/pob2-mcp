@@ -22,7 +22,8 @@ import { OFFENSE_STAT_FIELDS } from '../../src/handlers/luaHandlers';
 
 const ENGINE_TIMEOUT = 240_000;
 const GOLDEN_MAIN_GROUP = 11;
-const GOLDEN_COMBINED_DPS = 104489.78;
+/** The golden build's CombinedDPS on PoB 0.25 (v0.23.1 gave 104489.78; the recorded values are re-recorded per pin). */
+const GOLDEN_COMBINED_DPS = 109605.105;
 
 interface GasGrenade {
   group: number;
@@ -230,7 +231,7 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
     );
 
     it(
-      'AC-K16: set_main_skill {group_index:11} (the golden main group) adds no <StatSetIndex>, and CombinedDPS stays 104489.78',
+      'AC-K16: set_main_skill {group_index:11} (the golden main group) adds no <StatSetIndex>, and CombinedDPS stays 109605.105',
       async () => {
         await freshGolden();
         expect(await canonicalExport(f.session)).not.toContain('<StatSetIndex');

@@ -139,13 +139,14 @@ engineDescribe('engine data shapes on the golden build (WU-09)', () => {
   );
 
   it(
-    'AC-E26: get_stats with no fields returns numeric values for the 18 old defaults and every widened stat; TotalEHP = 11833.37 ± 0.01',
+    'AC-E26: get_stats with no fields returns numeric values for the 18 old defaults and every widened stat; TotalEHP = 11798.30 ± 0.01',
     async () => {
       const reply = await read((c) => c.request('get_stats'));
       const stats = reply.stats as Record<string, unknown>;
       const nonNumeric = [...ORIGINAL_DEFAULTS, ...WIDENED].filter((k) => typeof stats[k] !== 'number');
       expect(nonNumeric).toEqual([]);
-      expect(Math.abs((stats.TotalEHP as number) - 11833.37)).toBeLessThanOrEqual(0.01);
+      // PoB 0.25's figure for the golden build (v0.23.1 gave 11833.37).
+      expect(Math.abs((stats.TotalEHP as number) - 11798.30)).toBeLessThanOrEqual(0.01);
     },
     ENGINE_TIMEOUT,
   );
