@@ -5,10 +5,13 @@
  * The real server runs in process (`startSessionFixture`, test actions on for Lua queries) over private builds, state
  * and guides folders. The fixtures are the repository's own, written from the pinned game data:
  * - the branches tree: the committed `fifteen-stage` plan's stage 13 (a Warrior / Titan, as `nodePower.test.ts` makes
- *   it the rung `m`), with the first node of the trail to Fleshcrafting (21164, the tree's only Energy Shield gain near
- *   it) allocated, and three dead ends off the tree that give nothing on Energy Shield: Arcane Surge's 20499 and 2336
- *   (2 points), the totems' 44787 and 51683 (2 points) and the Rage node 39621 (1 point). Fleshcrafting is 5 points
- *   from the tree, behind branches of 2, 2 and 1 points, none enough alone (the Throatseeker case of §7);
+ *   it the rung `m`), with the first four nodes of the trail to Fleshcrafting (21164, "4% of Maximum Life Converted to
+ *   Energy Shield", the tree's only Energy Shield gain near it: the rung has no Energy Shield base) allocated, the
+ *   attribute nodes 18448, 30141, 20874 and 28982, and three dead ends off the tree that give nothing on Energy Shield:
+ *   the mana flasks' 28214 and 1973 (2 points), the totems' 44787 and 51683 (2 points) and the Rage node 39621
+ *   (1 point). Fleshcrafting is then 5 points from the tree, behind branches of 2, 2 and 1 points, none enough alone
+ *   (the Throatseeker case of §7). (On the 1.0 tree the rung reaches 28982 no more, so the trail's lead is allocated
+ *   with it, keeping the 5-point gap the test is about);
  * - the golden build (`grenadator.xml`), whose node 32976 ("5% increased Maximum Life if you have at least 10 Red
  *   Support Gems Socketed") holds up its lowest maximum hit taken;
  * - the three-rung build (`fifteen-stage` stages 13 to 15 as m, b and n), AC-P73's, for the NFR.
@@ -88,24 +91,30 @@ function threeRungPlan(): Json {
   return p;
 }
 
-/** Fleshcrafting, and the first node of the trail to it, allocated in the branches tree. */
+/**
+ * Fleshcrafting, and the first nodes of the trail to it (attribute nodes, from rung m's tree outward), allocated in the
+ * branches tree; 28982 the last of them, 5 points from Fleshcrafting.
+ */
 const FLESHCRAFTING = 21164;
-const TRAIL_START = 28982;
-/** The three dead ends: Arcane Surge's (2 points), the totems' (2 points) and the Rage node (1 point). */
+const TRAIL_LEAD = [18448, 30141, 20874, 28982];
+/**
+ * The three dead ends: the mana flasks' (2 points), the totems' (2 points) and the Rage node (1 point), in the order the
+ * swap search ranks branches that lose nothing (more points first, then the lower id).
+ */
 const BRANCHES: Array<{ id: number; nodes: number[] }> = [
-  { id: 20499, nodes: [20499, 2336] },
+  { id: 28214, nodes: [28214, 1973] },
   { id: 44787, nodes: [44787, 51683] },
   { id: 39621, nodes: [39621] },
 ];
 const BRANCH_NODES = BRANCHES.flatMap((b) => b.nodes);
 
-/** The branches tree: rung m with the trail's first node (an attribute node, Strength) and the three dead ends. */
+/** The branches tree: rung m with the trail's first nodes (attribute nodes, Strength) and the three dead ends. */
 function branchesPlan(): Json {
   const plan = threeRungPlan();
   plan.stages = plan.stages.filter((s: Json) => s.id === 'm');
   const tree = plan.stages[0].tree;
-  tree.nodes.push(TRAIL_START, ...BRANCH_NODES);
-  tree.attributeChoices.push({ node: TRAIL_START, attribute: 'strength' });
+  tree.nodes.push(...TRAIL_LEAD, ...BRANCH_NODES);
+  tree.attributeChoices.push(...TRAIL_LEAD.map((node) => ({ node, attribute: 'strength' })));
   return plan;
 }
 
@@ -241,7 +250,7 @@ engineDescribe('WU-110: get_node_power frees several branches, rebuilds, frees n
     it('the fixture: PoB holds each dead end as a branch of its own, and Fleshcrafting is 5 points away once they go', async () => {
       const facts = await specFacts(M);
       for (const b of BRANCHES) expect({ branch: b.id, depends: sorted(facts.depends[String(b.id)]) }).toEqual({ branch: b.id, depends: sorted(b.nodes) });
-      expect(facts.alloc).toContain(TRAIL_START);
+      for (const id of TRAIL_LEAD) expect(facts.alloc).toContain(id);
       expect(trail).toHaveLength(5);
       expect(trail[trail.length - 1]).toBe(FLESHCRAFTING);
       for (const id of trail) expect(BRANCH_NODES).not.toContain(id);
@@ -269,7 +278,7 @@ engineDescribe('WU-110: get_node_power frees several branches, rebuilds, frees n
         // The tool's line names the three branches, freed together.
         const text = await ok('get_node_power', { loadout: M, stats: ['EnergyShield'], keep, limit: 0 });
         const line = /^Best swap: .*$/m.exec(text)![0];
-        expect(line).toMatch(/ Searched from branches .*\[20499\] \(2 points\), .*\[44787\] \(2 points\) and .*\[39621\] \(1 point\), freed together: their new paths use 5 of the 5 freed points, counted after the branches are removed\.$/);
+        expect(line).toMatch(/ Searched from branches .*\[28214\] \(2 points\), .*\[44787\] \(2 points\) and .*\[39621\] \(1 point\), freed together: their new paths use 5 of the 5 freed points, counted after the branches are removed\.$/);
       },
       ENGINE_TIMEOUT,
     );
@@ -304,23 +313,23 @@ engineDescribe('WU-110: get_node_power frees several branches, rebuilds, frees n
     it(
       'AC-P79 (3): free frees exactly the named node and the node its removal disconnects, refills the points from other nodes, and reports the gain, which is PoB\'s for the tree with the move applied',
       async () => {
-        const r = await power({ loadout: M, stats: ['FullDPS'], free: [20499], limit: 0 });
+        const r = await power({ loadout: M, stats: ['FullDPS'], free: [28214], limit: 0 });
         expect(r.mode).toBe('free');
-        expect(r.freeNodes!.map((n) => n.id)).toEqual([20499]);
+        expect(r.freeNodes!.map((n) => n.id)).toEqual([28214]);
         expect(r.swaps).toHaveLength(1);
         const s = r.swaps[0];
-        // PoB's depends of 20499: itself and 2336, which hangs off it.
+        // PoB's depends of 28214: itself and 1973, which hangs off it.
         expect(s.freed).toBe(2);
-        expect(ids(s.removed)).toEqual([2336, 20499]);
-        expect(ids(s.added)).not.toContain(20499);
+        expect(ids(s.removed)).toEqual([1973, 28214]);
+        expect(ids(s.added)).not.toContain(28214);
         expect(s.added!.length).toBeGreaterThan(0);
         expect(s.used).toBeLessThanOrEqual(2);
         expect(s.gain![0]).toBeGreaterThan(0);
 
-        const text = await ok('get_node_power', { loadout: M, stats: ['FullDPS'], free: [20499], limit: 0 });
+        const text = await ok('get_node_power', { loadout: M, stats: ['FullDPS'], free: [28214], limit: 0 });
         const line = /^Free: .*$/m.exec(text)![0];
         expect(line).toContain(`+${(s.gainPercent![0] as number).toFixed(2)}% Full DPS`);
-        expect(line).toMatch(/Freed .*\[20499\] and what their removal disconnects: 2 points; the refill uses \d of them\.$/);
+        expect(line).toMatch(/Freed .*\[28214\] and what their removal disconnects: 2 points; the refill uses \d of them\.$/);
 
         // A node the loadout doesn't hold is refused, naming it.
         const refused = await f.call('get_node_power', { loadout: M, free: [FLESHCRAFTING], limit: 0 });

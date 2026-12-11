@@ -5,9 +5,13 @@
  * `nodePowerTitanRakeS1.test.ts` assert without `exclude`) and AC-K82's fixture and sample rows.
  *
  * The fixtures are `tests/fixtures/plans/open-spell/r1-s-4/plan.json` and `.../r1-s-2/plan.json`, the open-spell live
- * run's plans (the user's grant, HG-33 at approval: copied unchanged from the run folder's `builds/<id>/plan.json`).
- * r1-s-4 ("Threaded Hex Coiling Bolts Lich", a Witch) is the attribute-tight one: its `n` stands at Dexterity 92 against
- * 91 and Intelligence 148 against 147, and every rebuild of it in the live test came back illegal on attributes. It is
+ * run's plans (the user's grant, HG-33 at approval: copied from the run folder's `builds/<id>/plan.json`), moved onto
+ * PoB 0.25's 1.0 tree by `scripts/retree-fixtures.mjs`. r1-s-4 ("Threaded Hex Coiling Bolts Lich", a Witch) is the
+ * attribute-tight one: on the 0.5 tree its `n` stood at Dexterity 92 against 91 and Intelligence 148 against 147, and
+ * every rebuild of it in the live test came back illegal on attributes. Re-pathed onto the 1.0 tree `n` kept its core
+ * needs but fell short of Intelligence; five of its attribute nodes (3463, 42379, 16705 from Strength, 54521, 47168 from
+ * Dexterity) take Intelligence instead, the fewest that meet it: Dexterity 92 against 91, Intelligence 150 against 147
+ * (an attribute node gives 5: one fewer and it falls short). It is
  * compiled measure-only (its rung `n`) in a run folder `guide_run {new_run}` made, and `n` loaded. Every expected value
  * comes from PoB itself (the compile record of the plan with a move applied, compiled again; PoB's own import of a tree
  * for the paths), never from the tool's own figures; each tool call's reply is the bridge's own (a spy on
@@ -21,13 +25,14 @@
  *   `tree.start`, `pace_exchange: 3`) returns a result with Str ≥ ReqStr, Dex ≥ ReqDex and Int ≥ ReqInt (the reply's and,
  *   compiled, PoB's own with no V1 `attributes` finding), timed within the 120 s long action; with only the build's two
  *   core needs kept, the repair's steps run and the line names them in Appendix A's form, and PoB agrees on compile. A
- *   shortfall the repair can't close (`free: [62677]`, a Dexterity node, with every node that gives Dexterity excluded) reads
+ *   shortfall the repair can't close (`free: [4328]`, a Dexterity node, with every node that gives Dexterity excluded) reads
  *   `Dexterity would be <x>, under the <y> its gear and gems need, after repair`, the figures PoB's own.
- * - AC-K81 (3) the attribute choice: `free: [62677]` leaves the tree short of Dexterity; the repair's added attribute node
+ * - AC-K81 (3) the attribute choice: `free: [4328]` leaves the tree short of Dexterity; the repair's added attribute node
  *   takes Dexterity, and an added attribute node with no shortfall takes the class's main attribute (Intelligence).
  * - AC-K81 (4) the tolerance: a figure 0.4 under its target meets it (no repair runs); 0.6 under doesn't (the repair runs).
  * - AC-K81 (5) every figure in the replies' reasons has at most 2 decimals.
- * - AC-K82: the two open-spell plans' sha1s equal the run folder's (recorded at the copy, 2026-11-02); no machine path is
+ * - AC-K82: the two open-spell plans' sha1s are the pinned fixtures' (the run folder's at the copy, 2026-11-02, moved onto
+ *   the 1.0 tree as above); no machine path is
  *   in either; `tool-calls.json` holds a `get_node_power` sample with `exclude`, and a refused one naming an allocated node.
  *
  * The spike's figures (the rebuild's time, its attributes and the repair's steps) are printed (`[WU-136 …]`) for the
@@ -53,17 +58,26 @@ const ENGINE_TIMEOUT = 900_000;
 /** The long action's limit (D-47, D-417): node power's request times out past it. */
 const LONG_ACTION_SECONDS = 120;
 
-/** The sha1s of the run folder's `builds/<id>/plan.json`, taken at the copy (HG-33's grant; the work-log records them). */
+/**
+ * The sha1s of the fixtures: the run folder's `builds/<id>/plan.json` (HG-33's grant; the work-log records the copy's)
+ * moved onto the 1.0 tree (see the header). A change to either file is a deliberate one, pinned here.
+ */
 const RUN_FOLDER_SHA1 = {
-  'r1-s-2': '36c626c3b893738a69c7f59549ce59232b476a79',
-  'r1-s-4': 'b299771029f529dc3a312e39bdabc34eb3077799',
+  'r1-s-2': '8e821697ffef0b5b6cadaeac4d0011eebf5f4e04',
+  'r1-s-4': '1a0335dc245a2184a4b28ab84dd94584ce6a6654',
 };
 
 /** r1-s-4's `n`: Mind Over Matter, which the build leaves out for mana (§16's example), and the core needs. */
 const MIND_OVER_MATTER = 45918;
 const CORE_NEEDS = [42245, 50485];
-/** A Dexterity attribute node of `n` (its plan's attributeChoices) whose branch freed leaves Dexterity short. */
-const DEX_NODE = 62677;
+/**
+ * A Dexterity attribute node of `n` (its plan's attributeChoices) whose branch freed leaves Dexterity short (on the 0.5 tree
+ * 62677, which the 1.0 tree's `n` doesn't hold). Its branch also holds three of the Intelligence nodes (3463, 42379,
+ * 16705), so the free leaves Intelligence short too, and the re-point of the refill's attribute nodes can't close both: the
+ * repair's steps add attribute nodes. It holds Efficient Inscriptions, whose reservation `n` needs: the free is over the
+ * loss limit, as AC-K81 (5) wants.
+ */
+const DEX_NODE = 4328;
 /** A Strength attribute node of `n` with no dependants (the live run's own swap freed it). */
 const STR_LEAF = 61403;
 
@@ -109,7 +123,7 @@ const lineOf = (text: string, head: RegExp): string => {
 const longFigures = (reason: string): string[] => (reason.match(/\d+\.\d+/g) ?? []).filter((x) => x.split('.')[1].length > 2);
 
 describe('AC-K82: the open-spell fixtures and the get_node_power samples (HG-33)', () => {
-  it("tests/fixtures/plans/open-spell/ holds the two plans, each byte-equal to the run folder's (its sha1)", () => {
+  it('tests/fixtures/plans/open-spell/ holds the two plans, each byte-equal to the pinned fixture (its sha1)', () => {
     expect(fs.readdirSync(OPEN_SPELL).sort()).toEqual(['r1-s-2', 'r1-s-4']);
     for (const [id, sha1] of Object.entries(RUN_FOLDER_SHA1)) {
       const file = path.join(OPEN_SPELL, id, 'plan.json');
@@ -255,11 +269,12 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
 
   afterAll(async () => f?.close(), 60_000);
 
-  it('the fixture: r1-s-4\'s n meets its requirements by a hair (PoB\'s compile: Dex and Int within 1 of their need)', () => {
+  it('the fixture: r1-s-4\'s n meets its requirements by a hair (PoB\'s compile: Dex within 1 of its need, Int within one attribute node)', () => {
     const o = rec.stages.n.outputs;
     expect(meetsAll(o)).toEqual(ALL_MET);
     expect(o.Dex - o.ReqDex).toBeLessThanOrEqual(1);
-    expect(o.Int - o.ReqInt).toBeLessThanOrEqual(1);
+    // 150 against 147 on the 1.0 tree (see the header): an attribute node gives 5, so one fewer and n falls short.
+    expect(o.Int - o.ReqInt).toBeLessThan(5);
   });
 
   describe('AC-K81 (2), (3): the attribute repair and the attribute choice', () => {
@@ -377,7 +392,7 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
         const rep = s.attributeRepair!;
         expect(rep).toBeDefined();
         const stepAttributes = rep.steps.flatMap((st) => st.added).filter((x) => x.attribute);
-        // The largest shortfall is Dexterity's: an attribute node the repair adds takes it.
+        // Dexterity is short (Intelligence too, see DEX_NODE): an attribute node the repair adds takes Dexterity.
         expect(stepAttributes.length).toBeGreaterThan(0);
         expect(stepAttributes.map((x) => x.attributeChoice)).toContain('dexterity');
         expect(meetsAll(s.attributes!)).toEqual(ALL_MET);
@@ -521,7 +536,10 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
         const s = out.reply.swaps[0];
         expect(s.verdict).toBe('over-loss');
         expect(s.reason).toMatch(/^TotalEHP would fall \d+\.\d{2}%, more than 2\.12%$/);
-        // A no-gain reason (the rebuild's), whose figure had every decimal before D-490.
+        // A no-gain reason, whose figure had every decimal before D-490. On the 0.5 tree the rebuild gave one; on the 1.0
+        // tree none of the suite's calls does, so: Intelligence [4203], a leaf of n, freed under the targets, whose repair
+        // costs Main damage (PoB's figure, -14967.85 at the pin).
+        await nodePower({ free: [4203], targets, stats: ['MainDamage', 'TotalEHP'], limit: 0 });
         expect(reasons.some((r) => /^it changes MainDamage by -?\d+(\.\d{1,2})?$/.test(r))).toBe(true);
         expect(reasons.length).toBeGreaterThan(5);
         for (const r of reasons) expect({ reason: r, long: longFigures(r) }).toEqual({ reason: r, long: [] });

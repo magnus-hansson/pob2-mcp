@@ -58,7 +58,31 @@ const N = RUNGS['15'][2];
 /** D-467: the Dexterity the three rungs' gear and gems need, as a custom modifier (see `threeRungPlan`). */
 const DEXTERITY = { text: '+100 to Dexterity', reason: "test: meets the rungs' Dexterity requirement, which node power's attribute guard keeps (D-467)" };
 
-/** The three-rung plan: the fifteen-stage fixture's stages 13-15 as the rungs m, b and n (D-282's ladder). */
+/** The Armour branch (26532 off 36629, with 41657 and 46023 off it) rung m takes: AC-P73 (5)'s EHP branch. */
+const ARMOUR_BRANCH = [26532, 41657, 46023];
+
+/**
+ * D-282's ladder on the fixture's 1.0 trees: scripts/retree-fixtures.mjs re-pathed each stage on its own, so the rungs
+ * no longer contain each other. Each rung takes the untagged nodes of the rung before that it lacks (an untagged node
+ * stays untagged, so a node a later rung tagged loses its tag) and their attribute choices; m takes the Armour branch.
+ */
+function nestRungs(stages: Json[]): void {
+  stages[0].tree.nodes.push(...ARMOUR_BRANCH.filter((id) => !stages[0].tree.nodes.includes(id)));
+  for (let i = 1; i < stages.length; i++) {
+    const prev = stages[i - 1].tree;
+    const tree = stages[i].tree;
+    const prevTagged = new Set<number>([...(prev.weaponSetNodes?.set1 ?? []), ...(prev.weaponSetNodes?.set2 ?? [])]);
+    const untagged = (prev.nodes as number[]).filter((id) => !prevTagged.has(id));
+    const held = new Set<number>(tree.nodes);
+    tree.nodes.push(...untagged.filter((id) => !held.has(id)));
+    const loose = new Set(untagged);
+    for (const set of ['set1', 'set2']) tree.weaponSetNodes[set] = (tree.weaponSetNodes[set] as number[]).filter((id) => !loose.has(id));
+    const chosen = new Set((tree.attributeChoices as Json[]).map((c) => c.node));
+    tree.attributeChoices.push(...(prev.attributeChoices as Json[]).filter((c) => loose.has(c.node) && !chosen.has(c.node)));
+  }
+}
+
+/** The three-rung plan: the fifteen-stage fixture's stages 13-15 as the rungs m, b and n (D-282's ladder, nested). */
 function threeRungPlan(): Json {
   const p = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'plans', 'fifteen-stage', 'plan.json'), 'utf8')) as Json;
   p.schemaVersion = 5;
@@ -82,6 +106,7 @@ function threeRungPlan(): Json {
         claims: [],
       };
     });
+  nestRungs(p.stages);
   return p;
 }
 
@@ -129,6 +154,9 @@ function applySwap(stage: Json, swap: { removed: number[]; added: number[]; attr
 }
 
 const findingCodes = (rec: CompileRecord, stage: string): string[] => (rec.stages[stage].v1?.findings ?? []).map((x: Json) => x.code);
+/** The nodes of the rung before that V1's `tree-continuity` finds a rung's tree drops (none without the finding). */
+const continuityDrops = (rec: CompileRecord, stage: string): number[] =>
+  ((rec.stages[stage].v1?.findings ?? []).find((x: Json) => x.code === 'tree-continuity')?.data?.dropped as number[] | undefined) ?? [];
 const usedPoints = (rec: CompileRecord, stage: string): number | undefined =>
   (rec.stages[stage].v1?.findings ?? []).find((x: Json) => x.code === 'passive-points')?.data?.used as number | undefined;
 
@@ -254,6 +282,8 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
           calcs.powerStat = stat
           calcs.nodePowerMaxDepth = 3
           calcs:PowerBuilder()
+          -- PoB 0.25 defers each whole path's figure to PathPowerBuilder (the power report's list), queued by PowerBuilder.
+          if calcs.pathPowerQueue then calcs:PathPowerBuilder() end
           calcs.powerStat, calcs.nodePowerMaxDepth = priorStat, priorDepth
           local out = {}
           for id, n in pairs(build.spec.nodes) do
@@ -262,10 +292,18 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
           return out`);
         const close = (a: number | null | undefined, b: number | null | undefined) =>
           typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+        let paths = 0;
         for (const n of one.best) {
           const p = pob[String(n.id)];
+          // PoB 0.25 measures a whole path only for a node with a positive standalone figure (its report lists no other).
+          if (p && typeof p.p !== "number") {
+            expect({ id: n.id, alone: close(n.alone[0], p.s), positive: p.s! > 0 }).toEqual({ id: n.id, alone: true, positive: false });
+            continue;
+          }
+          paths++;
           expect({ id: n.id, alone: close(n.alone[0], p?.s), path: close(n.withPath[0], p?.p) }).toEqual({ id: n.id, alone: true, path: true });
         }
+        expect(paths).toBeGreaterThan(10);
         for (const n of one.weakest) {
           const p = pob[String(n.id)];
           // PoB's figure for an allocated node is the change when it is removed; the tool gives it as a loss.
@@ -378,12 +416,44 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
           const freed = [...new Set(branchIds(s).flatMap((id) => branchOf.get(id)!))];
           expect({ branches: branchIds(s), dropped: await droppedWithout(N, freed) }).toEqual({ branches: branchIds(s), dropped: [] });
         }
+        // Every untagged main-tree node of n whose branch by PoB's depends, removed, drops more nodes in PoB's import: the
+        // nodes dropped are weapon-set nodes hanging off it, and the search doesn't list it.
         const facts = await specFacts(N);
         const tagged = new Set(facts.tagged);
-        for (const id of [16168, 36629, 45916, 5692, 26532]) {
-          const dropped = await droppedWithout(N, facts.depends[String(id)]);
-          expect(dropped.length).toBeGreaterThan(0);
-          expect(dropped.every((x) => tagged.has(x))).toBe(true);
+        const asc = new Set(facts.ascendancy);
+        const hanging = await lua<Array<{ id: number; dropped: number[] }> | Record<string, never>>(`
+          local l = build:GetLoadoutByName(${JSON.stringify(N)})
+          local spec = build.treeTab.specList[l.specId]
+          local out = {}
+          local ids = {}
+          for id in pairs(spec.allocNodes) do ids[#ids + 1] = id end
+          table.sort(ids)
+          for _, id in ipairs(ids) do
+            local n = spec.allocNodes[id]
+            if (n.allocMode or 0) == 0 and not n.ascendancyName and n.type ~= 'ClassStart' and n.type ~= 'AscendClassStart' then
+              local gone = {}
+              for _, d in ipairs(n.depends or {}) do gone[d.id] = true end
+              local keep, tags = {}, {}
+              for kid, k in pairs(spec.allocNodes) do
+                if not gone[kid] then
+                  keep[#keep + 1] = kid
+                  if (k.allocMode or 0) ~= 0 then tags[kid] = k.allocMode end
+                end
+              end
+              local copy = require('API.Util').construct('PassiveSpec', build, spec.treeVersion)
+              copy.jewels = copyTable(spec.jewels or {})
+              copy:ImportFromNodeList(nil, spec.curClassId, spec.curAscendClassId, spec.curSecondaryAscendClassId or 0, keep, tags,
+                copyTable(spec.hashOverrides or {}, true), {})
+              local dropped = {}
+              for _, kid in ipairs(keep) do if not copy.allocNodes[kid] then dropped[#dropped + 1] = kid end end
+              if #dropped > 0 then out[#out + 1] = { id = id, dropped = dropped } end
+            end
+          end
+          return out`);
+        const held = Array.isArray(hanging) ? hanging : [];
+        expect(held.length).toBeGreaterThan(0);
+        for (const { id, dropped } of held) {
+          expect({ id, asc: asc.has(id), untagged: dropped.filter((x) => !tagged.has(x)) }).toEqual({ id, asc: false, untagged: [] });
           expect({ id, listed: branchOf.has(id) }).toEqual({ id, listed: false });
         }
       },
@@ -536,8 +606,10 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
         const failed = await f.call('get_node_power', { loadout: M, clear_group: 99, limit: 0 });
         expect(failed.isError).toBe(true);
         // m's six groups and PoB's two for Raise Shield, the implicit of the Runeforged Fortress Tower Shield in Weapon 2
-        // and Weapon 2 Swap, which the compile now fills on the bare base (D-435; `Data/Bases/shield.lua`).
-        expect(failed.text).toContain("clear group 99: the loadout's skill set has 8 socket groups");
+        // and Weapon 2 Swap, which the compile now fills on the bare base (D-435; `Data/Bases/shield.lua`), and since PoB
+        // 0.25 a default attack for each weapon set (`Modules/CalcSetup.lua`'s "Default Attack" groups: a one-hand mace
+        // with a shield, no weapon in the off-hand, gets Mace Strike by `Data/CharacterMeleeSkills.lua`).
+        expect(failed.text).toContain("clear group 99: the loadout's skill set has 10 socket groups");
         expect(await state()).toEqual(before);
       },
       ENGINE_TIMEOUT,
@@ -580,8 +652,11 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
         });
         const plan = JSON.parse(fs.readFileSync(path.join(f.guides, ladder.planPath), 'utf8')) as Json;
         for (const rung of ['m', 'b', 'n']) {
+          // The tree's shape holds; the move drops no node of the rung before: the only nodes a rung drops are the weapon-set
+          // nodes the fixture's 1.0 rungs already drop (each tags its own; nestRungs nests the untagged ones).
           const codes = findingCodes(after, rung);
-          expect({ rung, shape: codes.includes('tree-shape'), continuity: codes.includes('tree-continuity') }).toEqual({ rung, shape: false, continuity: false });
+          expect({ rung, shape: codes.includes('tree-shape'), dropped: continuityDrops(after, rung) }).toEqual({ rung, shape: false, dropped: continuityDrops(before, rung) });
+          for (const id of continuityDrops(before, rung)) expect({ rung, id, tagged: tagsBefore[rung === 'b' ? 'm' : 'b'].includes(id) }).toEqual({ rung, id, tagged: true });
           // No more regular points than before (the fixture's trees already run over their level's budget).
           expect(usedPoints(after, rung)).toBeLessThanOrEqual(usedPoints(before, rung)!);
           // PoB holds every listed node; each added node is untagged and not an ascendancy node; the tags are the same.
@@ -604,7 +679,9 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
     it(
       "AC-P73 (3): when the cheapest gain lies past the removed branch, the swap's points count its new path, measured after the removal",
       async () => {
-        // Fleshcrafting (21164) is m's only real Energy Shield gain within 6 points. Its path from m's tree:
+        // Rung m as the fixture has it, compiled alone (an earlier test may have recompiled the ladder with a move).
+        await compile('np-past-base', { ...threeRungPlan(), stages: threeRungPlan().stages.filter((s: Json) => s.id === 'm') });
+        // Fleshcrafting (21164) is m's only real Energy Shield gain near its tree. Its path from m's tree:
         const path21164 = await lua<number[]>(`
           local l = build:GetLoadoutByName(${JSON.stringify(M)})
           local spec = build.treeTab.specList[l.specId]

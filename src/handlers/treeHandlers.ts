@@ -474,6 +474,8 @@ interface AscendancyPool {
   candidates: UpgradeCandidate[];
   /** The ascendancy's unallocated multiple-choice options (`search_nodes` types them `mastery`), with PoB's path to each. */
   options: Array<{ id: number; name: string; path: number[] }>;
+  /** D-526: a multiple-choice notable's own options by node id (the 1.0 tree's: no option nodes), each by its effect id. */
+  variants: Map<number, Array<{ id: number; name: string }>>;
 }
 
 /** C-1: the server cuts this tool's text at 5000 characters, so the handler keeps within it (D-246). */
@@ -519,7 +521,12 @@ async function ascendancyPool(luaClient: PoBLuaApiClient): Promise<AscendancyPoo
     .filter((n) => n.type === 'mastery' && !n.allocated && Array.isArray(n.path))
     .sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id)
     .map((n) => ({ id: n.id, name: n.name, path: n.path! }));
-  return { name, used, remaining: Math.max(0, ASCENDANCY_POINTS - used), candidates, options };
+  const variants = new Map(
+    own
+      .filter((n) => Array.isArray(n.options) && n.options.length > 0)
+      .map((n) => [n.id, [...n.options!].sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id).map((o) => ({ id: o.id, name: o.name }))]),
+  );
+  return { name, used, remaining: Math.max(0, ASCENDANCY_POINTS - used), candidates, options, variants };
 }
 
 /**
@@ -673,11 +680,13 @@ export async function handleGetPassiveUpgrades(
   }
 
   // D-247: a multiple-choice ascendancy notable has no stat lines of its own; its effect is the option
-  // chosen, so PoB measures it as nothing. Its options are the option nodes whose path runs through it.
+  // chosen, so PoB measures it as nothing. Its options are the option nodes whose path runs through it, or on the 1.0
+  // tree (D-526) the node's own options, each by its effect id.
   const choices = new Map<number, string[]>();
   for (const c of ascCandidates) {
     if (c.stats.length > 0) continue;
-    choices.set(c.id, (asc?.options ?? []).filter((o) => o.path.includes(c.id)).map((o) => `${o.name} [${o.id}]`));
+    const own = asc?.variants.get(c.id);
+    choices.set(c.id, own ? own.map((o) => `${o.name} [${o.id}]`) : (asc?.options ?? []).filter((o) => o.path.includes(c.id)).map((o) => `${o.name} [${o.id}]`));
   }
 
   // The can't-measure entries, one line each, every reason labelled with its kind (explained once, below).

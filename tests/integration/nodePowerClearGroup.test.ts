@@ -11,7 +11,10 @@
  * Spear Throw", `Data/Bases/spear.lua`) and a Splintered Tower Shield in the off-hand ("Grants Skill: Raise Shield",
  * `Data/Bases/shield.lua`), each written with its implicit; group 1 Rapid Assault (the main skill), group 2 Seismic
  * Cry (`role: clear`, the live test's clear skill; its first stat set has an area). The off-hand makes the compile
- * calculate before the plan's groups go in (D-382), so PoB adds the spear's Spear Throw group before them; the compile
+ * calculate before the plan's groups go in (D-382), so PoB adds its own groups before them: since PoB 0.25 a weapon set's
+ * default attacks (`Modules/CalcSetup.lua`'s "Default Attack" groups, by `Data/CharacterMeleeSkills.lua`: a spear with no
+ * weapon or buckler in the off-hand gets Spear Stab and Spear Throw, the latter also the spear's own implicit), then the
+ * shield's Raise Shield; the compile
  * now lists the plan's groups first (`plan_groups_first`, D-435), so the first test reads the compiled order, and the
  * second puts PoB's granted groups back in front, the order an earlier compile left in a saved build (the live test's
  * r1-b-3) and PoB's own for a build whose items went in before its groups. Every expected value comes from PoB (its
@@ -102,6 +105,7 @@ engineDescribe("WU-108: get_node_power's clear_group is the plan's group number,
       expect(groups.map((g) => [g.gem, g.granted])).toEqual([
         ['Rapid Assault', false],
         ['Seismic Cry', false],
+        ['Spear Stab', true],
         ['Spear Throw', true],
         ['Raise Shield', true],
       ]);
@@ -132,24 +136,24 @@ engineDescribe("WU-108: get_node_power's clear_group is the plan's group number,
         local out = {}
         for i, g in ipairs(groups) do out[i] = tostring(g.gemList[1] and g.gemList[1].nameSpec or '') end
         return out`);
-      expect(order).toEqual(['Spear Throw', 'Raise Shield', 'Rapid Assault', 'Seismic Cry']);
+      expect(order).toEqual(['Spear Stab', 'Spear Throw', 'Raise Shield', 'Rapid Assault', 'Seismic Cry']);
 
       const r = await power({ loadout: LOADOUT, clearGroup: 2, limit: 0 });
       expect(r.clear).toMatchObject({ group: 2, label: 'Seismic Cry', radius, usesPerSecond: uses });
-      // Not the figures of the skill PoB holds at index 2 (Raise Shield) or of the granted Spear Throw.
-      for (const skill of ['Raise Shield', 'Spear Throw']) {
+      // Not the figures of the skill PoB holds at index 2 (Spear Throw) or of the other granted skills.
+      for (const skill of ['Spear Stab', 'Spear Throw', 'Raise Shield']) {
         const e = record.stages.cg.skillOutputs[`g${recordNumber(skill)}s1p1`];
         expect({ skill, same: e.fields.AreaOfEffectRadiusMetres === radius && e.fields.Speed === uses }).toEqual({ skill, same: false });
       }
 
-      // Without clear_group: the main group, Rapid Assault, numbered 1 as the plan numbers it (PoB's index 3).
+      // Without clear_group: the main group, Rapid Assault, numbered 1 as the plan numbers it (PoB's index 4).
       const main = await power({ loadout: LOADOUT, limit: 0 });
       expect(main.clear).toMatchObject({ group: 1, label: 'Rapid Assault' });
-      expect(await lua<number>('return build.mainSocketGroup')).toBe(3);
+      expect(await lua<number>('return build.mainSocketGroup')).toBe(4);
 
       // The record's number for Spear Throw's group (the plan's two groups, then PoB's own) selects that group.
       const number = recordNumber('Spear Throw');
-      expect(number).toBe(3);
+      expect(number).toBe(4);
       const spear = await power({ loadout: LOADOUT, clearGroup: number, limit: 0 });
       expect(spear.clear.group).toBe(number);
       expect(spear.clear.usesPerSecond).toBe(record.stages.cg.skillOutputs[`g${number}s1p1`].fields.Speed);
