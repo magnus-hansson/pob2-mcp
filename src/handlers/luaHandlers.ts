@@ -362,12 +362,18 @@ export function renderStatsBreakdown(breakdown: StatsBreakdown): string {
 export async function handleLuaGetStats(
   context: LuaHandlerContext,
   category?: string,
-  options: { breakdown?: unknown; groupIndex?: unknown } = {},
+  options: { breakdown?: unknown; groupIndex?: unknown; weaponSet?: unknown } = {},
 ) {
   return wrapHandler('get stats', async () => {
-    const { breakdown, groupIndex } = options;
+    const { breakdown, groupIndex, weaponSet } = options;
     if (breakdown !== undefined && typeof breakdown !== 'boolean') {
       throw new Error('breakdown must be true or false');
+    }
+    if (weaponSet !== undefined && !(typeof weaponSet === 'number' && Number.isInteger(weaponSet) && weaponSet >= 1 && weaponSet <= 3)) {
+      throw new Error('weapon_set must be a weapon set: 1, 2 or 3');
+    }
+    if (weaponSet !== undefined && breakdown === true) {
+      throw new Error('weapon_set does not combine with breakdown');
     }
     if (breakdown !== true && groupIndex !== undefined) {
       throw new Error('group_index applies only with breakdown: true');
@@ -416,11 +422,21 @@ export async function handleLuaGetStats(
     }
     // If category is 'all' or undefined, get all stats (fields = undefined)
 
-    const { _meta: meta, ...stats } = await luaClient.getStats(fields);
+    const { _meta: meta, ...stats } = await luaClient.getStats(fields, weaponSet as number | undefined);
 
     const textLines: string[] = ['=== PoB Calculated Stats ===', ''];
     // The active passive spec's tree version (C-5 `_meta`), not the build file's game version.
     if (meta?.treeVersion) textLines.push(`Tree Version: ${meta.treeVersion}`, '');
+    // With weapon_set: the set PoB calculated with, which is another when the main skill can't be used in the asked one.
+    if (weaponSet !== undefined) {
+      const measured = typeof meta?.weaponSet === 'number' ? meta.weaponSet : weaponSet;
+      textLines.push(
+        measured === weaponSet
+          ? `Weapon Set: ${measured}`
+          : `Weapon Set: ${measured} (asked for ${weaponSet}: the main skill can't be used in weapon set ${weaponSet})`,
+        '',
+      );
+    }
 
     if (stats && typeof stats === 'object') {
       // Filter out zero/null/undefined values to reduce noise, except PoE2's avoidance layers: a 0%

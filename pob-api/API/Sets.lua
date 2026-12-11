@@ -31,6 +31,7 @@
 -- Registered by one line in Handlers.lua.
 
 local BuildOps = require('API.BuildOps')
+local Util = require('API.Util')
 
 local M = {}
 
@@ -190,7 +191,7 @@ local function listSets(setType)
     local set = tab[kind.sets][id]
     if set then
       local entry = { id = id, title = titleOf(set), active = (id == activeId) }
-      if setType == 'item' then entry.useSecondWeaponSet = set.useSecondWeaponSet == true end
+      if setType == 'item' then entry.useSecondWeaponSet = Util.weapon_set(set) == 2 end
       if setType == 'skill' then entry.mainGroup = mainGroupOf(set, id == activeId) end
       table.insert(sets, entry)
     end
@@ -306,7 +307,7 @@ function M.manage_sets(params)
   else -- select
     targetId = needId(params, tab, kind, 'select')
   end
-  if useSecond ~= nil then tab[kind.sets][targetId].useSecondWeaponSet = useSecond end
+  if useSecond ~= nil then Util.set_weapon_set(tab[kind.sets][targetId], useSecond and 2 or 1) end
   if action == 'select' then tab[kind.select](tab, targetId) end
   rebuild()
   local result = listSets(setType)

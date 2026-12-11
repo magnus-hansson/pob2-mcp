@@ -9,7 +9,8 @@
 local M = {}
 
 -- Version-portable constructor for PoB classes (C-6, E3).
-local construct = require('API.Util').construct
+local Util = require('API.Util')
+local construct = Util.construct
 
 -- Constants
 local MIN_PLAYER_LEVEL = 1
@@ -116,7 +117,37 @@ function M.export_stats(fields)
   if build and build.buildName then
     result._meta.buildName = tostring(build.buildName)
   end
+  -- The weapon set PoB calculated with: the active one, unless the main skill can't be used in it (0.25,
+  -- CalcSetup.lua initEnv: SkillsTab:GetSocketGroupWeaponSet).
+  local env = build and build.calcsTab and build.calcsTab.mainEnv
+  result._meta.weaponSet = env and tonumber(env.weaponSet) or Util.weapon_set(build and build.itemsTab and build.itemsTab.activeItemSet)
   return result
+end
+
+-- `fn()` with weapon set `set` (1-3) active on the active item set, measured as PoB would with that set chosen in the
+-- Items tab. The set and PoB's last weapon-fit flags are put back and the build recalculated however it ends, so the
+-- build is as it was (the same restore as Compile.lua's measure_set_two, D-426).
+function M.with_weapon_set(set, fn)
+  set = tonumber(set)
+  local limit = Util.weapon_set_limit()
+  if not set or set ~= math.floor(set) or set < 1 or set > limit then
+    return nil, ('weapon_set must be a weapon set from 1 to %d'):format(limit)
+  end
+  if not build or not build.itemsTab or not build.itemsTab.activeItemSet then return nil, 'build not initialized' end
+  local itemsTab = build.itemsTab
+  local itemSet = itemsTab.activeItemSet
+  local prior = Util.weapon_set(itemSet)
+  local flags = itemsTab.lastWeaponFlagState
+  Util.set_weapon_set(itemSet, set)
+  itemsTab.lastWeaponFlagState = nil
+  build.buildFlag = true
+  local ok, a, b = pcall(fn)
+  Util.set_weapon_set(itemSet, prior)
+  itemsTab.lastWeaponFlagState = flags
+  build.buildFlag = true
+  M.get_main_output()
+  if not ok then return nil, tostring(a) end
+  return a, b
 end
 
 -- D-463: the starts the active spec's socketed jewels open (Split Personality's "Can Allocate Passive Skills from the
@@ -1747,6 +1778,8 @@ function M.get_items()
       id = selId,
       inactive = slotCtrl.inactive == true,
       shown = slot_shown(slotCtrl),
+      -- the weapon set a weapon slot (or a weapon's jewel socket) belongs to, 1-3; nil for every other slot
+      weaponSet = tonumber(slotCtrl.weaponSet),
     }
     if selId > 0 then
       local it = itemsTab.items[selId]

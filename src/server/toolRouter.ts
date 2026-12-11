@@ -388,6 +388,7 @@ async function dispatch(
       return await handleLuaGetStats(luaContext, args?.category as string | undefined, {
         breakdown: args?.breakdown,
         groupIndex: args?.group_index,
+        weaponSet: args?.weapon_set,
       });
 
     case "lua_get_tree":
@@ -591,7 +592,7 @@ async function dispatch(
       return await handleAddItem(itemSkillContext, args.item_text as string, args.slot_name as string | undefined, args.no_auto_equip as boolean | undefined);
 
     case "get_equipped_items":
-      return await handleGetEquippedItems(itemSkillContext);
+      return await handleGetEquippedItems(itemSkillContext, args?.all_weapon_sets);
 
     case "toggle_flask":
       if (!args) throw new Error("Missing arguments");

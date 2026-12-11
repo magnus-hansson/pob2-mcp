@@ -31,4 +31,27 @@ function M.construct(className, ...)
   return new(className, ...)
 end
 
+-- The item set's active weapon set. PoB 0.25 keeps it as `weaponSet` (1-3, ItemsTab.lua loadWeaponSet); earlier
+-- releases as the flag `useSecondWeaponSet` (set 2 when true).
+function M.weapon_set(itemSet)
+  if not itemSet then return 1 end
+  if itemSet.weaponSet ~= nil then return tonumber(itemSet.weaponSet) or 1 end
+  return itemSet.useSecondWeaponSet and 2 or 1
+end
+
+-- Make weapon set `set` (1-3) active on the item set, in whichever field the pin reads. A nil `set` is set 1.
+function M.set_weapon_set(itemSet, set)
+  set = tonumber(set) or 1
+  if itemSet.weaponSet ~= nil then
+    itemSet.weaponSet = set
+  else
+    itemSet.useSecondWeaponSet = set == 2
+  end
+end
+
+-- How many weapon sets the pin knows: 3 from PoB 0.25 (Common.lua weaponSetSlotName), else 2.
+function M.weapon_set_limit()
+  return type(_G.weaponSetSlotName) == 'function' and 3 or 2
+end
+
 return M

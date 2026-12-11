@@ -549,7 +549,14 @@ function M.generate_query(params)
   gen:FinishQuery()
   if not result then fail('PoB\'s query generator produced no query for ' .. slotName) end
   if result.err then fail('PoB found no mods to search for in ' .. slotName) end
-  local query = dkjson.decode(result.queryJson)
+  -- PoB 0.24 hands over the query's inner table (TradeQueryGenerator:FinishQuery), and TradeQuery wraps it with the
+  -- sort for a search; 0.23 handed over the whole search as JSON text, {query, sort, engine}.
+  local query
+  if type(result.queryJson) == 'table' then
+    query = { query = result.queryJson, sort = { ['statgroup.0'] = 'desc' }, engine = 'new' }
+  else
+    query = dkjson.decode(result.queryJson)
+  end
   if type(query) ~= 'table' then fail('PoB\'s query generator produced an unreadable query') end
   if excludeCorrupted then
     -- D-488: rares are never corrupted, so a link asks for uncorrupted listings (the trade site's option filter).
@@ -770,9 +777,35 @@ local function handler(fn)
   end
 end
 
+-- Runs `fn(params)` with the weapon set of `params.slot` active when it is a weapon slot of an inactive set
+-- (`Weapon 1 Swap`, `Weapon 1 Set 3`): PoB calculates only the active set, so a slot of another set would weigh
+-- every mod at nothing ("found no mods") and score every listing as no change. The set and PoB's weapon-fit flags
+-- are put back and the build recalculated however `fn` ends; its error, a fail() included, is raised as it was.
+local function onSlotWeaponSet(fn)
+  return function(params)
+    local slotName = type(params) == 'table' and params.slot or nil
+    local slot = _G.build and build.itemsTab and type(slotName) == 'string' and build.itemsTab.slots[slotName] or nil
+    local itemSet = build and build.itemsTab and build.itemsTab.activeItemSet
+    local set = slot and not isJewelSlot(slotName) and tonumber(slot.weaponSet) or nil
+    if not set or not itemSet or set == Util.weapon_set(itemSet) then return fn(params) end
+    local itemsTab = build.itemsTab
+    local prior, flags = Util.weapon_set(itemSet), itemsTab.lastWeaponFlagState
+    Util.set_weapon_set(itemSet, set)
+    itemsTab.lastWeaponFlagState = nil
+    build.buildFlag = true
+    local ok, res = pcall(fn, params)
+    Util.set_weapon_set(itemSet, prior)
+    itemsTab.lastWeaponFlagState = flags
+    build.buildFlag = true
+    build.calcsTab:BuildOutput()
+    if not ok then error(res, 0) end
+    return res
+  end
+end
+
 M.handlers = {
-  trade_generate_query = handler(M.generate_query),
-  trade_evaluate_items = handler(M.evaluate_items),
+  trade_generate_query = handler(onSlotWeaponSet(M.generate_query)),
+  trade_evaluate_items = handler(onSlotWeaponSet(M.evaluate_items)),
   trade_query_options = handler(M.query_options),
 }
 

@@ -35,10 +35,12 @@ export const TREE_JEWEL_SOCKETS = [
 ] as const;
 
 /**
- * `add_item`'s slots (C-46, D-223): `ITEM_SLOTS`, then a `Jewel <id>` slot per tree jewel socket. Only
- * `add_item` takes them; the shared `ITEM_SLOTS` is unchanged.
+ * `add_item`'s slots (C-46, D-223): `ITEM_SLOTS`, the third weapon set's slots (PoB 0.25's `Weapon 1 Set 3` and
+ * `Weapon 2 Set 3`; an older pin refuses them as unknown slots), then a `Jewel <id>` slot per tree jewel socket.
+ * Only `add_item` takes them; the shared `ITEM_SLOTS` is unchanged.
  */
-export const ADD_ITEM_SLOTS = [...ITEM_SLOTS, ...TREE_JEWEL_SOCKETS.map((id) => `Jewel ${id}`)];
+export const WEAPON_SET_3_SLOTS = ["Weapon 1 Set 3", "Weapon 2 Set 3"] as const;
+export const ADD_ITEM_SLOTS = [...ITEM_SLOTS, ...WEAPON_SET_3_SLOTS, ...TREE_JEWEL_SOCKETS.map((id) => `Jewel ${id}`)];
 
 /** The slots with an activation toggle in PoB2: flasks and charms (`toggle_flask`). */
 export const ACTIVATABLE_SLOTS = ["Flask 1", "Flask 2", "Charm 1", "Charm 2", "Charm 3"] as const;
@@ -437,6 +439,10 @@ export function getLuaToolSchemas(): any[] {
             type: "number",
             description: "With breakdown: the socket group to measure (1-based; default: the main socket group).",
           },
+          weapon_set: {
+            type: "number",
+            description: "Measure with this weapon set active (1, 2, or 3 where PoB has a third set), as choosing it in PoB's Items tab would; the build is left as it was. PoB measures the main skill in a set it can be used in, so the reply names the set it calculated with. Not with breakdown.",
+          },
         },
       },
     },
@@ -749,10 +755,15 @@ export function getLuaToolSchemas(): any[] {
     },
     {
       name: "get_equipped_items",
-      description: "Get all currently equipped items (empty slots are omitted). Returns name, base, rarity, and all mod lines (implicit, explicit, crafted, enchant) for each equipped item. Use when you need to evaluate gear choices or read specific affixes.",
+      description: "Get all currently equipped items (empty slots are omitted). Returns name, base, rarity, and all mod lines (implicit, explicit, crafted, enchant) for each equipped item. Use when you need to evaluate gear choices or read specific affixes. Only the active weapon set's weapons are listed unless all_weapon_sets is true.",
       inputSchema: {
         type: "object",
-        properties: {},
+        properties: {
+          all_weapon_sets: {
+            type: "boolean",
+            description: "Also list the weapons of the inactive weapon sets (Weapon 1 Swap, Weapon 2 Swap, and Weapon 1 Set 3, Weapon 2 Set 3 where PoB has a third set). Default: false.",
+          },
+        },
       },
     },
     {

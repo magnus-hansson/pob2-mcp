@@ -150,7 +150,8 @@
 
 local BuildOps = require('API.BuildOps')
 local Compile = require('API.Compile')
-local construct = require('API.Util').construct
+local Util = require('API.Util')
+local construct = Util.construct
 
 local M = {}
 
@@ -2270,10 +2271,10 @@ local function measure_call(params, ctx)
   local pools = { {}, {} }
   for id, node in pairs(spec.allocNodes) do
     local m = node.allocMode or 0
-    if m ~= 0 and is_main(node) then pools[m][id] = true end
+    if pools[m] and is_main(node) then pools[m][id] = true end
   end
   local itemSet = build.itemsTab.activeItemSet
-  local active = itemSet and itemSet.useSecondWeaponSet and 2 or 1
+  local active = Util.weapon_set(itemSet)
   -- D-437: the weapon sets that hold the main group: the set of the weapon slot its socket group is in, else both.
   local mainGroup = build.skillsTab.socketGroupList[build.mainSocketGroup]
   local mainSlot = mainGroup and mainGroup.slot and build.itemsTab.slots[mainGroup.slot]
@@ -2437,17 +2438,17 @@ local function measure_call(params, ctx)
   -- `fn(c)` with pool m's set active (switched for the call alone, the global skill cache wiped before and after) and
   -- `c` its context.
   local function in_pool(m, fn)
-    local prior = itemSet and itemSet.useSecondWeaponSet
+    local prior = Util.weapon_set(itemSet)
     local switched = m ~= active and itemSet ~= nil
     local ok, res = pcall(function()
       if switched then
-        itemSet.useSecondWeaponSet = m == 2
+        Util.set_weapon_set(itemSet, m)
         if wipeGlobalCache then wipeGlobalCache() end
       end
       return fn(pool_context(m))
     end)
     if switched then
-      itemSet.useSecondWeaponSet = prior
+      Util.set_weapon_set(itemSet, prior)
       if wipeGlobalCache then wipeGlobalCache() end
     end
     if not ok then error(res, 0) end

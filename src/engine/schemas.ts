@@ -153,6 +153,8 @@ export const statsMetaSchema = z
     treeVersion: z.string().optional(),
     level: z.number().optional(),
     buildName: z.string().optional(),
+    /** The weapon set PoB calculated with (1-3): the active one, unless the main skill can't be used in it. */
+    weaponSet: z.number().int().optional(),
   })
   .passthrough();
 
@@ -220,6 +222,8 @@ export const itemSlotSchema = z
     rarity: z.string().optional(),
     raw: z.string().optional(),
     active: z.boolean().optional(),
+    /** A weapon slot's weapon set (1-3), also on its jewel sockets; absent on every other slot. */
+    weaponSet: z.number().int().optional(),
   })
   .passthrough();
 export type ItemSlot = z.infer<typeof itemSlotSchema>;
@@ -2360,7 +2364,8 @@ export interface ActionParamsMap {
   /** `keepLevel`: put back the `<Build>`'s recorded level and auto-level flag after PoB's level estimate (D-9 put-back). */
   load_build_xml: { xml: string; name?: string; keepLevel?: boolean };
   /** `breakdown`: also measure one socket group per active skill and stat set (C-45; default group: the main one). */
-  get_stats: { fields?: string[]; breakdown?: { groupIndex?: number; fields: string[] } };
+  /** `weaponSet`: measured with that weapon set active (1-3), the build left as it was. */
+  get_stats: { fields?: string[]; breakdown?: { groupIndex?: number; fields: string[] }; weaponSet?: number };
   get_items: NoParams;
   get_skills: NoParams;
   get_tree: NoParams;

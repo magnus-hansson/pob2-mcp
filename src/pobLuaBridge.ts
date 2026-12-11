@@ -730,9 +730,12 @@ export class PoBLuaApiClient {
     return this.request("load_build_xml", { xml, name });
   }
 
-  /** `get_stats`: the requested (default: the widened default list) scalar stats, plus `_meta`. */
-  async getStats(fields?: string[]): Promise<Loose<StatsResult>> {
-    const res = await this.request("get_stats", { fields });
+  /**
+   * `get_stats`: the requested (default: the widened default list) scalar stats, plus `_meta`. With `weaponSet`,
+   * measured with that weapon set active; the engine puts the build back as it was.
+   */
+  async getStats(fields?: string[], weaponSet?: number): Promise<Loose<StatsResult>> {
+    const res = await this.request("get_stats", weaponSet === undefined ? { fields } : { fields, weaponSet });
     return res.stats;
   }
 

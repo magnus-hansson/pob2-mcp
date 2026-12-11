@@ -1,6 +1,6 @@
 import type { PoBLuaApiClient } from "../pobLuaBridge.js";
 import { wrapHandler } from "../utils/errorHandling.js";
-import { visibleItemSlots } from "../utils/itemSlots.js";
+import { visibleItemSlots, visibleOrWeaponSetSlots } from "../utils/itemSlots.js";
 import { ACTIVATABLE_SLOTS } from "../server/toolSchemas.js";
 import { GEM_CORRUPTION_STATES, type GemCorruptionState } from "../engine/schemas.js";
 import { minionSkillsLine } from "../services/poe2SkillService.js";
@@ -126,8 +126,11 @@ function parseItemRawMods(raw: string | undefined): ModLine[] {
   return mods;
 }
 
-export async function handleGetEquippedItems(context: ItemSkillHandlerContext) {
+export async function handleGetEquippedItems(context: ItemSkillHandlerContext, allWeaponSets?: unknown) {
   return wrapHandler('get equipped items', async () => {
+    if (allWeaponSets !== undefined && typeof allWeaponSets !== 'boolean') {
+      throw new Error('all_weapon_sets must be true or false');
+    }
     await context.ensureLuaClient();
 
     const luaClient = context.getLuaClient();
@@ -135,8 +138,11 @@ export async function handleGetEquippedItems(context: ItemSkillHandlerContext) {
       throw new Error('Lua client not initialized. Use lua_start first.');
     }
 
-    // Only the slots PoB shows: hidden jewel sockets and the inactive weapon set are dropped (E8).
-    const items = visibleItemSlots(await luaClient.getItems());
+    // Only the slots PoB shows: hidden jewel sockets and the inactive weapon set are dropped (E8), unless
+    // all_weapon_sets asks for the other sets' weapons too.
+    const items = allWeaponSets === true
+      ? visibleOrWeaponSetSlots(await luaClient.getItems())
+      : visibleItemSlots(await luaClient.getItems());
 
     let text = "=== Equipped Items ===\n\n";
 

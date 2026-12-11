@@ -248,7 +248,8 @@ local BuildOps = require('API.BuildOps')
 local Lookup = require('API.Lookup')
 local Patches = require('API.Patches')
 local Sets = require('API.Sets')
-local construct = require('API.Util').construct
+local Util = require('API.Util')
+local construct = Util.construct
 
 local M = {}
 
@@ -2946,7 +2947,7 @@ local function measure_set_two(fields)
   local itemsTab = build.itemsTab
   local itemSet = itemsTab.activeItemSet
   local flags = itemsTab.lastWeaponFlagState
-  itemSet.useSecondWeaponSet = true
+  Util.set_weapon_set(itemSet, 2)
   itemsTab.lastWeaponFlagState = nil
   local ok, outputs, skills, meta = pcall(function()
     local output, err = rebuild()
@@ -2954,7 +2955,7 @@ local function measure_set_two(fields)
     local breakdown, _, _, metas = skill_outputs(fields)
     return map, breakdown, metas
   end)
-  itemSet.useSecondWeaponSet = false
+  Util.set_weapon_set(itemSet, 1)
   itemsTab.lastWeaponFlagState = flags
   if not ok then error(outputs, 0) end
   return outputs, skills, meta
@@ -2975,14 +2976,14 @@ local function with_config(what, options, fn)
   end
   local itemsTab = build.itemsTab
   local itemSet = itemsTab.activeItemSet
-  local priorSet = itemSet.useSecondWeaponSet
+  local priorSet = Util.weapon_set(itemSet)
   local flags = itemsTab.lastWeaponFlagState
   local ok, res = pcall(function()
     for _, option in ipairs(names) do cs.input[option] = options[option] end
     ct:BuildModList()
     return fn(cs)
   end)
-  itemSet.useSecondWeaponSet = priorSet
+  Util.set_weapon_set(itemSet, priorSet)
   itemsTab.lastWeaponFlagState = flags
   for _, option in ipairs(names) do cs.input[option] = prior[option] end
   ct:BuildModList()
@@ -3011,7 +3012,7 @@ local function measure_groups(st, nums, fields)
   local out, _, _, metas = skill_outputs(fields, own)
   if anyTwo then
     local itemsTab = build.itemsTab
-    itemsTab.activeItemSet.useSecondWeaponSet = true
+    Util.set_weapon_set(itemsTab.activeItemSet, 2)
     itemsTab.lastWeaponFlagState = nil
     rebuild()
     local out2, _, _, metas2 = skill_outputs(fields, two)
@@ -3203,13 +3204,13 @@ local function measure_switches(st)
     end
     local priorOn = on.enabled
     local itemSet = itemsTab.activeItemSet
-    local priorSet, flags = itemSet.useSecondWeaponSet, itemsTab.lastWeaponFlagState
+    local priorSet, flags = Util.weapon_set(itemSet), itemsTab.lastWeaponFlagState
     local set = tonumber(sw.set) == 2 and 2 or 1
     local ok, res = pcall(function()
       on.enabled = true
       for _, g in ipairs(offs) do g.enabled = false end
-      if (set == 2) ~= (priorSet == true) then
-        itemSet.useSecondWeaponSet = set == 2
+      if set ~= priorSet then
+        Util.set_weapon_set(itemSet, set)
         itemsTab.lastWeaponFlagState = nil
       end
       local output = must(('measuring switched group %s'):format(tostring(sw.group)), rebuild())
@@ -3224,7 +3225,7 @@ local function measure_switches(st)
     end)
     on.enabled = priorOn
     for k, g in ipairs(offs) do g.enabled = priorOffs[k] end
-    itemSet.useSecondWeaponSet = priorSet
+    Util.set_weapon_set(itemSet, priorSet)
     itemsTab.lastWeaponFlagState = flags
     rebuild()
     if not ok then error(res, 0) end

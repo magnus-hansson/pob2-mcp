@@ -324,7 +324,14 @@ end
 -- (C-45); `stats` is read first, from the build as it is.
 handlers.get_stats = function(params)
   local fields = params and params.fields or nil
-  local stats, err = BuildOps.export_stats(fields)
+  local stats, err
+  if params and params.weaponSet ~= nil then
+    if type(params.breakdown) == 'table' then return { ok = false, error = 'weapon_set does not combine with breakdown' } end
+    -- measured with that weapon set active; the build is left as it was
+    stats, err = BuildOps.with_weapon_set(params.weaponSet, function() return BuildOps.export_stats(fields) end)
+  else
+    stats, err = BuildOps.export_stats(fields)
+  end
   if not stats then
     return { ok = false, error = err }
   end
