@@ -719,6 +719,11 @@ export const tradeGenerateQueryReply = baseReply.extend({
       ),
       minWeight: luaNumber,
       itemCategory: z.string(),
+      /**
+       * When PoB's trade mod data has no rows for the item's own category (PoB 0.25 and 1.0's swords and axes): the
+       * category whose mods ranked the slot in its place. Null otherwise.
+       */
+      modCategory: z.object({ pob: z.string(), used: z.string() }).nullable().optional(),
       statWeights: luaArray(statWeightSchema),
       baselineScore: luaNumber,
       /**

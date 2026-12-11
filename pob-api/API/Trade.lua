@@ -69,6 +69,25 @@ local DEFAULT_WEIGHTS = {
   { stat = 'TotalEHP', weight = 0.5 },
 }
 
+-- PoB 0.25's trade mod data (Data/QueryMods.lua) has no rows for PoE2 1.0's new weapon types, so its query generator
+-- finds no mod to test on a sword or an axe ("found no mods"; the desktop trader too). Those are ranked with the
+-- martial weapon of the same hands' mods (their affix pool); the search itself keeps the item's own category
+-- (weapon.onesword, ...). A category with rows of its own is never replaced.
+local MOD_CATEGORY_FALLBACK = {
+  ['1HSword'] = '1HMace', ['1HAxe'] = '1HMace',
+  ['2HSword'] = '2HMace', ['2HAxe'] = '2HMace',
+}
+
+-- Whether PoB's trade mod data has any explicit or implicit mod for `category`.
+local function categoryHasMods(gen, category)
+  for _, group in ipairs({ 'Explicit', 'Implicit' }) do
+    for _, entry in pairs(gen.modData and gen.modData[group] or {}) do
+      if entry[category] ~= nil then return true end
+    end
+  end
+  return false
+end
+
 local BEHAVIOURS = { copy = true, keep = true, remove = true }
 local JEWEL_TYPES = { Base = true, Radius = true }
 local MAX_REQUIRED_MODS = 3
@@ -515,6 +534,14 @@ function M.generate_query(params)
   if not co then
     fail('slot ' .. slotName .. ' is not supported for weighted trade search; supported: ' .. SUPPORTED_SLOTS_TEXT)
   end
+  -- The generator reads calcContext.itemCategory as it tests each mod, so the fallback takes effect from here.
+  local modCategory
+  local ownCategory = gen.calcContext.itemCategory
+  local fallback = ownCategory and MOD_CATEGORY_FALLBACK[ownCategory]
+  if fallback and not categoryHasMods(gen, ownCategory) and categoryHasMods(gen, fallback) then
+    gen.calcContext.itemCategory = fallback
+    modCategory = { pob = ownCategory, used = fallback }
+  end
 
   -- Count engine evaluations by wrapping the calculator the generator captured.
   local calcCount = 0
@@ -577,6 +604,7 @@ function M.generate_query(params)
     rankedWeights = rankedWeights,
     minWeight = minWeight,
     itemCategory = itemCategory,
+    modCategory = modCategory or NULL,
     statWeights = weightsReply(weights),
     baselineScore = baseline,
     -- D-488: the slot's item, and the rune-socket minimum the query asks for.

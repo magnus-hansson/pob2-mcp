@@ -704,6 +704,11 @@ export async function runUpgradeSearch(input: FindUpgradesInput, ctx: UpgradeSea
     throw new Error(`PoB returned no baseline score for ${input.slot}`);
   }
   const baselineScore = generated.baselineScore;
+  if (generated.modCategory) {
+    notes.push(
+      `PoB has no affix data for ${generated.modCategory.pob} yet, so the slot's affixes were ranked with ${generated.modCategory.used}'s; the search still asks for the item's own type.`,
+    );
+  }
   const statWeights = generated.statWeights.map((w) => ({ stat: w.stat, label: w.label, weight: w.weight }));
   const generatedQuery = generated.query as unknown as TradeQueryBody;
 
