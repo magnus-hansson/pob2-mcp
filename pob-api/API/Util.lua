@@ -49,6 +49,29 @@ function M.set_weapon_set(itemSet, set)
   end
 end
 
+-- Whether the pin keeps a config set's custom modifiers as blocks (PoB 0.24+: configSet.customModsList, each
+-- {title, enabled, text}, ConfigTab:BuildModList) rather than as the text option `customMods` (0.23).
+function M.custom_mods_blocks(cs)
+  return type(cs) == 'table' and type(cs.customModsList) == 'table'
+end
+
+-- Write `text` as the config set's custom modifiers in one enabled block (0.24+). It replaces every block, as the
+-- old text option's write did; with `append`, the set's blocks that hold text are kept and the new one follows them.
+-- Returns true, or nil when the pin has no blocks.
+function M.set_custom_mods(cs, text, append)
+  if not M.custom_mods_blocks(cs) then return nil end
+  local blocks = {}
+  if append then
+    for _, b in ipairs(cs.customModsList) do
+      if type(b) == 'table' and tostring(b.text or ''):match('%S') then blocks[#blocks + 1] = b end
+    end
+  end
+  blocks[#blocks + 1] = { title = #blocks == 0 and 'Default' or 'Plan', enabled = true, text = tostring(text or '') }
+  cs.customModsList = blocks
+  if type(cs.input) == 'table' then cs.input.customMods = nil end
+  return true
+end
+
 -- How many weapon sets the pin knows: 3 from PoB 0.25 (Common.lua weaponSetSlotName), else 2.
 function M.weapon_set_limit()
   return type(_G.weaponSetSlotName) == 'function' and 3 or 2

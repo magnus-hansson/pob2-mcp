@@ -89,7 +89,8 @@ export interface RequestOptions {
 /** Cookie variables never passed to the engine child (D-28). */
 const COOKIE_VARS = ["POESESSID", "POE_SESSION_ID"];
 /** D-50 tuning constants. */
-const BANNER_TIMEOUT_MS = 15_000;
+// 30 s: PoB 0.25 loads the 1.0 tree as well, and a busy machine (a parallel test run) took past 15 s (2026-12-11).
+const BANNER_TIMEOUT_MS = 30_000;
 const STDERR_RING_LINES = 50;
 const STDERR_SHOWN_LINES = 20;
 const QUIT_GRACE_MS = 2000;

@@ -311,7 +311,7 @@ describe('start() (C-4)', () => {
     expect(client.pid()).not.toBe(firstProc.pid);
   });
 
-  it('an engine that prints no ready banner within 15 s rejects start() with EngineStartError and is killed (D-50)', async () => {
+  it('an engine that prints no ready banner within 30 s rejects start() with EngineStartError and is killed (D-50)', async () => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
     newClient();
     mockSpawn.queue({ banner: null });
@@ -332,7 +332,7 @@ describe('start() (C-4)', () => {
     void outcome.then(() => {
       settled = true;
     });
-    jest.advanceTimersByTime(14_999);
+    jest.advanceTimersByTime(29_999);
     await flush();
     expect(settled).toBe(false);
     expect(proc.killed).toBe(false);
@@ -340,7 +340,7 @@ describe('start() (C-4)', () => {
     jest.advanceTimersByTime(1);
     const err = await outcome;
     expect(err).toBeInstanceOf(EngineStartError);
-    expect(err.message).toMatch(/no ready banner within 15 s/);
+    expect(err.message).toMatch(/no ready banner within 30 s/);
     expect(err.message).toContain('stuck loading the tree');
     // The half-started engine is not left behind.
     expect(proc.killed).toBe(true);

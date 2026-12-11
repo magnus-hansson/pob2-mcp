@@ -1,3 +1,11 @@
+const os = require('os');
+
+// Half the machine's threads, and no more workers than memory holds at about 2 GiB each (a worker, its
+// ts-jest, and the PoB engines it starts: one engine is about 400 MB at PoB 0.25). At 16 workers a 15 GiB
+// WSL ran out of memory at the 0.25 pin and the kernel killed engines (SIGKILL) mid-suite (2026-12-11).
+const WORKER_MEMORY = 2 * 1024 ** 3;
+const maxWorkers = Math.max(1, Math.min(Math.floor(os.cpus().length / 2), Math.floor(os.totalmem() / WORKER_MEMORY)));
+
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'ts-jest',
@@ -10,8 +18,8 @@ module.exports = {
   setupFiles: ['<rootDir>/tests/setup/env.ts'],
   testTimeout: 60000,
   // Half the machine's threads: each worker can start a PoB engine, and a full run at the default (threads - 1)
-  // saturated a 32-thread box and starved the terminal (2026-10-18).
-  maxWorkers: '50%',
+  // saturated a 32-thread box and starved the terminal (2026-10-18). Capped by memory too (above).
+  maxWorkers,
   transform: {
     '^.+\\.tsx?$': [
       'ts-jest',

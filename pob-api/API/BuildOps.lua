@@ -929,6 +929,12 @@ local function config_options()
       byVar[varData.var] = option
     end
   end
+  if not byVar.customMods then
+    -- PoB 0.24+ has no customMods option: a config set keeps its custom modifiers as blocks (customModsList). The
+    -- name still takes the modifier lines as text (set_config writes them as one block), so a plan or a call that
+    -- names it keeps working; get_config doesn't list it, as it isn't one of PoB's options.
+    byVar.customMods = { var = 'customMods', type = 'text', section = 'Custom Modifiers', blocks = true }
+  end
   configOptionsCache = { list = list, byVar = byVar }
   return configOptionsCache
 end
@@ -1059,20 +1065,28 @@ function M.set_config(params)
   table.sort(keys)
   if #keys == 0 then return nil, 'no config options given' end
   local values = {}
+  local customMods
   for _, k in ipairs(keys) do
     local option = opts.byVar[k]
-    if not option then
+    if option and option.blocks then
+      -- PoB 0.24+: custom modifiers are blocks (customModsList), written below as one block (config_options).
+      local ok, value = config_value(option, params[k], checkDefaults)
+      if not ok then return nil, value end
+      customMods = value
+    elseif not option then
       local hint = ''
       for _, o in ipairs(opts.list) do
         if o.var:lower() == k:lower() then hint = string.format(" (did you mean '%s'?)", o.var) break end
       end
       return nil, string.format("unknown config option '%s'%s; get_config lists PoB2's option keys", k, hint)
+    else
+      local ok, value = config_value(option, params[k], checkDefaults)
+      if not ok then return nil, value end
+      values[k] = { value = value }
     end
-    local ok, value = config_value(option, params[k], checkDefaults)
-    if not ok then return nil, value end
-    values[k] = { value = value }
   end
-  for _, k in ipairs(keys) do configSet.input[k] = values[k].value end
+  for k, v in pairs(values) do configSet.input[k] = v.value end
+  if customMods ~= nil then Util.set_custom_mods(configSet, customMods) end
   ct:BuildModList()
   M.get_main_output()
   return true

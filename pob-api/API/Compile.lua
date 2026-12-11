@@ -2050,7 +2050,16 @@ local function build_config(st)
   if fresh and custom ~= nil then
     local own = type(st.fileConfig) == 'table' and st.fileConfig[CUSTOM_MODS] or nil
     if type(own) == 'string' and own:match('%S') then custom = own .. '\n' .. custom end
-    must('writing the custom modifiers', BuildOps.set_config({ [CUSTOM_MODS] = custom }))
+    local ct = build.configTab
+    local cs = ct.configSets[ct.activeConfigSetId]
+    if Util.custom_mods_blocks(cs) then
+      -- PoB 0.24+ keeps custom modifiers as blocks (customModsList) and has no customMods option any more.
+      Util.set_custom_mods(cs, custom, true)
+      ct:BuildModList()
+      build.buildFlag = true
+    else
+      must('writing the custom modifiers', BuildOps.set_config({ [CUSTOM_MODS] = custom }))
+    end
   end
   return id
 end
@@ -3298,8 +3307,9 @@ function M.compile_stage(st)
     for option in pairs(type(st.config) == 'table' and st.config or {}) do stored[#stored + 1] = option end
     -- D-519: a read plan's file inputs, so the saved file keeps each as the file set it.
     for option in pairs(type(st.fileConfig) == 'table' and st.fileConfig or {}) do stored[#stored + 1] = tostring(option) end
-    -- The custom modifiers' option too (D-293), so the saved file is checked for it like a listed option.
-    if custom_mods_text(st) ~= nil then stored[#stored + 1] = CUSTOM_MODS end
+    -- The custom modifiers' option too (D-293), so the saved file is checked for it like a listed option. Not with
+    -- PoB 0.24+'s blocks: PoB saves those itself, outside the config set's inputs.
+    if custom_mods_text(st) ~= nil and not Util.custom_mods_blocks(cs) then stored[#stored + 1] = CUSTOM_MODS end
     for _, option in ipairs(stored) do
       local v = cs and cs.input[option]
       if type(v) == 'boolean' or type(v) == 'string' or finite(v) then

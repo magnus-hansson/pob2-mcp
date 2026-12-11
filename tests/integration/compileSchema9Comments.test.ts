@@ -65,6 +65,13 @@ function savedCustomMods(xml: string, record: CompileRecord, id: string): string
   const setId = record.sets.find((s) => s.kind === 'config' && s.stages.includes(id))!.id;
   for (const m of xml.matchAll(/<ConfigSet\b([^>]*?)>([\s\S]*?)<\/ConfigSet>/g)) {
     if (Number(/\bid="(\d+)"/.exec(m[1])![1]) !== setId) continue;
+    // PoB 0.24+ saves custom modifiers as blocks (<CustomModifierBlock>), each holding its lines; the text is theirs
+    // joined, as PoB's BuildModList reads them one after another. PoB's XML writer indents the text node, and
+    // BuildModList trims each line, so the lines are compared trimmed, blank ones left out.
+    const blocks = [...m[2].matchAll(/<CustomModifierBlock\b[^>]*?(?:\/>|>([\s\S]*?)<\/CustomModifierBlock>)/g)]
+      .map((b) => decode(b[1] ?? '').split('\n').map((l) => l.trim()).filter((l) => l !== '').join('\n'))
+      .filter((t) => t !== '');
+    if (blocks.length > 0) return blocks.join('\n');
     for (const input of m[2].matchAll(/<Input\b([^>]*?)\/>/g)) {
       if (/\bname="customMods"/.test(input[1])) return decode(/\bstring="([^"]*)"/.exec(input[1])![1]);
     }
