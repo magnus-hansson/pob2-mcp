@@ -1338,6 +1338,8 @@ export const treeStartSchema = z
     grantedByName: z.string().optional(),
     granted: z.boolean().optional(),
     jewel: z.boolean().optional(),
+    /** D-526: the option of the multiple-choice node `grantedBy` that opens the start (its effect id). */
+    option: z.number().int().optional(),
   })
   .passthrough();
 export type TreeStart = z.infer<typeof treeStartSchema>;

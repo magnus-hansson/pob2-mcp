@@ -82,6 +82,7 @@ import { validatePlan } from '../../src/plan/schema';
 import { checkStageOf, groupSets, stageParams } from '../../src/plan/compiler';
 import { OFFENSE_STAT_FIELDS } from '../../src/handlers/luaHandlers';
 import { ITEM_SLOTS } from '../../src/server/toolSchemas';
+import { newestTreeRaw } from '../helpers/newestTree';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const FIXTURES = path.join(REPO, 'tests', 'fixtures');
@@ -834,7 +835,7 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
       const [trees] = checked.result.trees;
       expect(trees.stage).toBe('1');
       // The Warrior start: its node and main-tree exits, from the pinned tree data read as plain JSON.
-      const treeJson = JSON.parse(fs.readFileSync(path.join(resolvePobSrc(process.env), 'TreeData', '0_5', 'tree.json'), 'utf8'));
+      const treeJson = newestTreeRaw();
       const raw = treeJson.nodes as Record<string, Json>;
       const startId = Number(Object.keys(raw).find((id) => ((raw[id].classesStart ?? []) as string[]).includes('Warrior')));
       const linked = new Set<number>();

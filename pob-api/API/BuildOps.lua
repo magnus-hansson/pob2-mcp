@@ -425,7 +425,7 @@ function M.set_tree(params)
       table.insert(nodes, tonumber(v))
     end
   end
-  if params.weaponSets == nil and params.attributeChoices == nil then
+  if params.weaponSets == nil and params.attributeChoices == nil and params.variantChoices == nil then
     reimport_nodes(classId, ascendId, secondaryId, nodes, params.treeVersion)
     -- Rebuild calcs to reflect changes
     M.get_main_output()

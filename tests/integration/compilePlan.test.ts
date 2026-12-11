@@ -40,6 +40,7 @@ import { getLuaToolSchemas } from '../../src/server/toolSchemas';
 import { WRITE_LEDGER_FILE } from '../../src/plan/writeLedger';
 import { buildSha1 } from '../../src/plan/buildHash';
 import type { CompileRecord } from '../../src/plan/record';
+import { NEWEST_TREE } from '../helpers/newestTree';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const FIXTURE = path.join(REPO, 'tests', 'fixtures', 'plans', 'two-stage', 'plan.json');
@@ -208,7 +209,7 @@ engineDescribe('WU-41: compile_plan (C-41) on the two-stage fixture', () => {
     expect(record.activeLoadout).toBe('Act 1 Ogham Manor (L14) {2}');
     // D-508: the engine is the pin, read from pob-pin.json as protocol.lua.test.ts reads it, so a pin upgrade moves no
     // literal here; the fixture plan's versions name v0.23.1, so a newer pin gives a note per field that differs (C-6).
-    expect(record.engine).toEqual({ pobTag: PIN.tag, pobCommit: PIN.commit, treeVersion: '0_5' });
+    expect(record.engine).toEqual({ pobTag: PIN.tag, pobCommit: PIN.commit, treeVersion: NEWEST_TREE });
     const planned = fixturePlan().versions as Record<string, string>;
     expect(record.versionNotes).toEqual(
       (['pobTag', 'pobCommit'] as const)

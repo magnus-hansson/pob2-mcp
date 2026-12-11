@@ -555,24 +555,30 @@ local function granted_sockets(tree, jewels, holds)
   return out
 end
 
--- D-526: the starts the stage's multiple-choice options open (the 1.0 tree's Path of the Sorceress and Path of the
--- Warrior: "Can Allocate Passive Skills from the <class>'s starting point", PoB's `AlternateClassStart`, which
--- PassiveSpec:BuildAllDependsAndPaths reads off allocated nodes). `variantOf` maps a node to its chosen option. A start
--- opens (`granted`) when `connected` reaches its node; the class's own start adds nothing. Sorted by node.
+-- D-526: the starts the roll's multiple-choice options can open (the 1.0 tree's Path Seeker: Path of the Sorceress and
+-- Path of the Warrior, "Can Allocate Passive Skills from the <class>'s starting point", PoB's `AlternateClassStart`,
+-- which PassiveSpec:BuildAllDependsAndPaths reads off allocated nodes), as 0.5's alternate-start nodes were listed:
+-- each such option of a node of the roll's ascendancy, `grantedBy` the node, `granted` while the stage chose that option
+-- (`variantOf`) and `connected` reaches the node. The class's own start adds nothing. Sorted by node, then start.
 local function variant_starts(tree, roll, variantOf, connected)
   local out = {}
-  for id, option in pairs(variantOf) do
-    for _, line in ipairs(option.sd or option.stats or {}) do
-      local className = tostring(line):match("Can Allocate Passive Skills from the (%a+)'s starting point")
-        or tostring(line):match("Can Allocate Passives from the (%a+)'s starting point")
-      local startId = className and tree.classStartNodeNameMap and tree.classStartNodeNameMap[className]
-      if startId and startId ~= roll.classStart and tree.nodes[startId] then
-        out[#out + 1] = { node = startId, name = className, exits = main_links(tree.nodes, tree.nodes[startId]), grantedBy = id,
-          grantedByName = tostring(option.dn or option.name), granted = connected(id) == true }
+  for id, node in pairs(tree.nodes) do
+    if node.isMultipleChoiceVariant and node.ascendancyName == roll.ascendancyName then
+      for _, option in ipairs(node.options or {}) do
+        for _, line in ipairs(option.sd or option.stats or {}) do
+          local className = tostring(line):match("Can Allocate Passive Skills from the (%a+)'s starting point")
+            or tostring(line):match("Can Allocate Passives from the (%a+)'s starting point")
+          local startId = className and tree.classStartNodeNameMap and tree.classStartNodeNameMap[className]
+          if startId and startId ~= roll.classStart and tree.nodes[startId] then
+            out[#out + 1] = { node = startId, name = className, exits = main_links(tree.nodes, tree.nodes[startId]),
+              grantedBy = id, grantedByName = tostring(option.dn or option.name), option = option.effectId,
+              granted = variantOf[id] ~= nil and variantOf[id].effectId == option.effectId and connected(id) == true }
+          end
+        end
       end
     end
   end
-  table.sort(out, function(a, b) return a.grantedBy < b.grantedBy end)
+  table.sort(out, function(a, b) return a.grantedBy < b.grantedBy or (a.grantedBy == b.grantedBy and a.node < b.node) end)
   return out
 end
 

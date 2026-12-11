@@ -20,13 +20,14 @@ import { engineKindFor } from '../../src/server/toolRouter';
 import { WRITE_LEDGER_FILE } from '../../src/plan/writeLedger';
 import type { EngineEvent } from '../../src/engine/session';
 import type { ReadBackFile } from '../../src/services/readBack';
+import { newestTreeRaw } from '../helpers/newestTree';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const FIXTURES = path.join(REPO, 'tests', 'fixtures', 'plans');
 const BASE_XML = fs.readFileSync(path.join(FIXTURES, 'm27-wu138', 'readback-base.xml'), 'utf8');
 const TWO_STAGE = path.join(FIXTURES, 'two-stage', 'plan.json');
 const ENDGAME = path.join(FIXTURES, 'clear-group-granted', 'plan.json');
-const TREE = JSON.parse(fs.readFileSync(path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'TreeData', '0_5', 'tree.json'), 'utf8')) as {
+const TREE = newestTreeRaw() as {
   nodes: Record<string, { name?: string; ascendancyName?: string }>;
 };
 const ENGINE_TIMEOUT = 240_000;

@@ -19,10 +19,10 @@ import path from 'path';
 import { afterAll, beforeAll, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
+import { newestTreeRaw } from '../helpers/newestTree';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const FIXTURE = path.join(REPO, 'tests', 'fixtures', 'plans', 'run-a-trees', 'plan.json');
-const TREE_JSON = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'TreeData', '0_5', 'tree.json');
 const ENGINE_TIMEOUT = 300_000;
 
 type Json = Record<string, any>;
@@ -43,7 +43,7 @@ const TO_12795 = [12183, 16433];
 // ---------------------------------------------------------------------------------------------------
 // The pinned tree data, read here as plain JSON
 
-const TREE: Json = JSON.parse(fs.readFileSync(TREE_JSON, 'utf8'));
+const TREE: Json = newestTreeRaw();
 const links = new Map<number, Set<number>>();
 for (const [id, node] of Object.entries<Json>(TREE.nodes)) {
   for (const c of node.connections ?? []) {

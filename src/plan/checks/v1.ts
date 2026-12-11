@@ -690,7 +690,9 @@ export function checkTreeShape(trees: StageTrees | undefined, findings: Finding[
           `stage ${stage}: a tree leaves ${startText(s)} by ${locked.join(' and ')} (${nodeList(t.nodes)}), but that start holds ` +
           (s.jewel === true
             ? `a tree only while ${s.grantedByName ?? 'its jewel'} sits in a socket (${s.grantedBy}) the stage reaches without that start (D-463)`
-            : `a tree only while ${s.grantedByName ?? 'its node'} (${s.grantedBy}) is allocated (D-360)`),
+            : s.option !== undefined
+              ? `a tree only while node ${s.grantedBy} is allocated with ${s.grantedByName ?? 'its option'} (${s.option}) chosen (D-526)`
+              : `a tree only while ${s.grantedByName ?? 'its node'} (${s.grantedBy}) is allocated (D-360)`),
         data: { stage, rule: 'alternate-start', start: s.node ?? null, startName: s.name, grantedBy: s.grantedBy, trees: [{ exits: locked, nodes: t.nodes }] },
       });
     }

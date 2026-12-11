@@ -2,19 +2,19 @@
  * WU-128 (amendment 13 §4, D-463; AC-P86, R-63): Split Personality's start through `compile_plan` and `compile_check`, in
  * process and engine-required. V1's `alternate-class-start` over hand-made trees is `tests/unit/v1Schema9.test.ts`.
  *
- * Split Personality (`Data/Uniques/jewel.lua`:66-82, a Ruby limited to 1, `Corrupted`) has one variant per start; its
+ * Split Personality (`Data/Uniques/jewel.lua`:64-80, a Ruby limited to 1, `Corrupted`) has one variant per start; its
  * text here is the pinned data's, verbatim, with the `Selected Variant` line PoB writes for a chosen variant (6, the
  * Warrior's start; 4, the Sorceress's). PoB parses its line to `AlternateClassStart` (`Modules/ModParser.lua`:2755-2756)
- * and maps the class to its start node (`Classes/PassiveTree.lua`:204-212). The trees come from the pinned tree data, read
- * here as plain JSON (`TreeData/0_5/tree.json`), never from the check's own output:
- * - a Mercenary (Witchhunter) whose path from its start (50986) reaches the jewel socket 54127 (`MERC_PATH`: Armour and
- *   Evasion 59779, eight attribute nodes, the socket), with the jewel in it and a tree from the Warrior start (47175) off
- *   its exit 3936: 3936 and 46325 (Melee Damage);
+ * and maps the class to its start node (`Classes/PassiveTree.lua`). The trees come from the pin's newest tree data
+ * (`tests/helpers/newestTree.ts`; the 1.0 tree at PoB 0.25), never from the check's own output:
+ * - a Mercenary (Witchhunter) whose path from its start (50986) reaches the jewel socket 11753 (`MERC_PATH`: Armour and
+ *   Evasion 59779, six attribute nodes, four more nodes to Cruel Methods, the socket), with the jewel in it and a tree
+ *   from the Warrior start (47175) off its exit 3936: 3936 and 46325 (Melee Damage);
  * - the same with a second tree off the Warrior start's other exit, 38646 (Armour);
- * - the same tree without the jewel, and a Mercenary that reaches 54127 only through the Warrior start (`WAR_PATH`, off
+ * - the same tree without the jewel, and a Mercenary that reaches 11753 only through the Warrior start (`WAR_PATH`, off
  *   38646): refused, since the stricter socket rule (R-63) opens the start only for a socket reached without it;
- * - a Warrior (Titan, the two-stage fixture) with the jewel's Warrior variant in 26725, the socket its tree reaches
- *   (compileSchema8's path): `alternate-class-start`.
+ * - a Warrior (Titan, the two-stage fixture) with the jewel's Warrior variant in 15484, the socket its tree reaches off
+ *   Brutal (5710): `alternate-class-start`.
  * The spike (§4: "a fixture stage with the jewel socketed and a tree from the Warrior start compiles with no connection
  * defect") is this file's first compile.
  */
@@ -27,10 +27,10 @@ import { checkStageOf } from '../../src/plan/compiler';
 import type { CompileCheckResult } from '../../src/engine/schemas';
 import type { CompileRecord, Finding } from '../../src/plan/record';
 import type { Stage } from '../../src/plan/schema';
+import { newestTreeRaw } from '../helpers/newestTree';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const TWO_STAGE = path.join(REPO, 'tests', 'fixtures', 'plans', 'two-stage', 'plan.json');
-const TREE_JSON = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'TreeData', '0_5', 'tree.json');
 const ENGINE_TIMEOUT = 600_000;
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -40,7 +40,7 @@ const sorted = (xs: Iterable<number>) => [...xs].sort((a, b) => a - b);
 // ---------------------------------------------------------------------------------------------------
 // The pinned tree data, read here as plain JSON
 
-const TREE: Json = read(TREE_JSON);
+const TREE: Json = newestTreeRaw();
 const links = new Map<number, Set<number>>();
 for (const [id, node] of Object.entries<Json>(TREE.nodes)) {
   for (const c of node.connections ?? []) {
@@ -61,21 +61,21 @@ const mainLinks = (id: number) => sorted([...links.get(id)!].filter((o) => !isSt
 const MERC_START = classStart('Mercenary');
 const WAR_START = classStart('Warrior');
 const SORC_START = classStart('Sorceress');
-const SOCKET = 54127;
-/** From the Mercenary start to the socket 54127: Armour and Evasion, eight attribute nodes, the socket. */
-const MERC_PATH = [59779, 42350, 61438, 28510, 10247, 28370, 63526, 48635, 21755, SOCKET];
-/** From the Warrior start's exit 38646 to the socket 54127, joining MERC_PATH at 28510. */
-const WAR_PATH = [38646, 23570, 41031, 54232, 16168, 25374, 45969, 28510, 10247, 28370, 63526, 48635, 21755, SOCKET];
+const SOCKET = 11753;
+/** From the Mercenary start to the socket 11753: Armour and Evasion, six attribute nodes, four more, the socket. */
+const MERC_PATH = [59779, 42350, 61438, 28510, 10247, 28370, 7628, 41646, 14091, 23993, 42981, SOCKET];
+/** From the Warrior start's exit 38646 to the socket 11753, joining MERC_PATH at 41646. */
+const WAR_PATH = [38646, 23570, 41031, 54232, 16168, 25374, 53589, 48670, 41646, 14091, 23993, 42981, SOCKET];
 /** A tree off the Warrior start's exit 3936: two Melee Damage nodes. */
 const WAR_TREE = [3936, 46325];
 /** The Warrior start's other exit, Armour: a second tree when listed alone. */
 const SECOND_TREE = [38646];
 
-/** The two-stage fixture's path from Brutal (5710) to the jewel socket 26725 (compileSchema8). */
-const TITAN_SOCKET_PATH = [38323, 22928, 27373, 16725, 54811, 57703];
-const TITAN_SOCKET = 26725;
+/** The two-stage fixture's path from Brutal (5710) to the jewel socket 15484, through Price of Freedom (9908). */
+const TITAN_SOCKET_PATH = [38323, 22928, 27373, 53405, 16090, 50302, 63470, 9908];
+const TITAN_SOCKET = 15484;
 
-/** Split Personality as the pinned data writes it (`Data/Uniques/jewel.lua`:66-82), with its selected variant. */
+/** Split Personality as the pinned data writes it (`Data/Uniques/jewel.lua`:64-80), with its selected variant. */
 const splitPersonality = (variant: number) =>
   [
     'Rarity: Unique',
@@ -121,7 +121,7 @@ function mercPlan(version: number, stages: Json[]): Json {
   return p;
 }
 
-/** A Warrior (Titan) stage: the two-stage stage 2's tree, the path to 26725 and the jewel in it. */
+/** A Warrior (Titan) stage: the two-stage stage 2's tree, the path to 15484 and the jewel in it. */
 function titanStage(id: string, jewel: string): Json {
   const base = read(TWO_STAGE).stages[1];
   return stageWith(id, [...base.tree.nodes, ...TITAN_SOCKET_PATH, TITAN_SOCKET], jewel, TITAN_SOCKET);
@@ -198,7 +198,7 @@ engineDescribe("WU-128: Split Personality's start (amendment 13 §4, D-463; AC-P
 
   afterAll(async () => f?.close(), 60_000);
 
-  it('the fixture: MERC_PATH reaches 54127 from the Mercenary start, WAR_PATH from the Warrior start\'s exit 38646, and the Warrior start\'s exits are 3936 and 38646', () => {
+  it('the fixture: MERC_PATH reaches 11753 from the Mercenary start, WAR_PATH from the Warrior start\'s exit 38646, and the Warrior start\'s exits are 3936 and 38646', () => {
     expect(mainLinks(MERC_START)).toContain(MERC_PATH[0]);
     expect(mainLinks(WAR_START)).toEqual([3936, 38646]);
     for (const p of [MERC_PATH, WAR_PATH, WAR_TREE]) for (let i = 1; i < p.length; i++) expect(links.get(p[i - 1])!.has(p[i])).toBe(true);
