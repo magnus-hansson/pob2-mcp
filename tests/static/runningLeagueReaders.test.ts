@@ -42,7 +42,9 @@ describe("AC-W132 (WU-151, D-507): the committed digests' line 3", () => {
     // A.1's example line is Forbidden Rites' own, verbatim.
     const example = /The line 3 it writes[^\n]*\n\n```\n([^\n]+)\n```/.exec(section('### A.1', '### A.2'));
     expect(example).not.toBeNull();
-    expect(line('forbidden-rites.md')).toBe(example![1]);
+    // The in-pin clause names the pin and the day the flags were last checked, which every pin upgrade's reflag moves.
+    const pinFree = (text: string) => text.replace(/ In-pin flags: checked against the PoB2 pin v[\d.]+ on \d{4}-\d{2}-\d{2}\.$/, ' In-pin flags: <pin>.');
+    expect(pinFree(line('forbidden-rites.md'))).toBe(pinFree(example![1]));
     // Nothing else in either digest moved: the sentence sits between the fetch date and the in-pin flags.
     for (const file of ['runes-of-aldur.md', 'forbidden-rites.md']) {
       expect(line(file).replace(/ League: from [^.]*\.(?= In-pin flags: )/, '')).toMatch(/^.+ on poe2db\.tw, fetched \d{4}-\d{2}-\d{2}\. In-pin flags: checked against the PoB2 pin v[\d.]+ on \d{4}-\d{2}-\d{2}\.$/);

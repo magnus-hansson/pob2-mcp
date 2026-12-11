@@ -1,10 +1,10 @@
 # League digest: Forbidden Rites
 
-Forbidden Rites (0.5.5) on poe2db.tw, fetched 2026-11-07. League: from 2026-09-04 20:00 UTC until 2026-12-11 20:00 UTC. In-pin flags: checked against the PoB2 pin v0.23.1 on 2026-11-07.
+Forbidden Rites (0.5.5) on poe2db.tw, fetched 2026-11-07. League: from 2026-09-04 20:00 UTC until 2026-12-11 20:00 UTC. In-pin flags: checked against the PoB2 pin v0.25.0 on 2026-12-11.
 
 What this section adds, from poe2db: the gems, uniques and items its list pages show (https://poe2db.tw/us/Forbidden_Rites_items), with poe2db's text, which is the game's own, and the new ascendancies and passives its block on the homepage names (https://poe2db.tw/us/), as names and URLs only. Currency is left out (0 entries: what poe2db marks as currency). Socketables (runes, soul cores and idols) are in the body; the head names only those judged to change a rule, marked `[rule]` with why (`forbidden-rites.rule-changers.json`). `[not in pin]` marks an entry the PoB pin doesn't know: no plan can compile it, so a card that rests on one can't be finalized yet. Read the head whole; Grep the body by mechanic. Cite an entry by its id: `data | league/forbidden-rites.md#<id>`. Written by `skills/game-knowledge/scripts/league-digest.mjs Forbidden_Rites`; re-run it rather than editing by hand, and `--reflag Forbidden_Rites` after a pin upgrade.
 
-Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in the pin.
+Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 17 of the 19 in the pin.
 
 ## Head
 
@@ -18,7 +18,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: jiquanis-soul-core-of-automation
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Jiquanis_Soul_Core_of_Automation
 - Fetched: 2026-11-07
 - Text:
@@ -30,7 +30,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: jiquanis-soul-core-of-malediction
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Jiquanis_Soul_Core_of_Malediction
 - Fetched: 2026-11-07
 - Text:
@@ -42,7 +42,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: jiquanis-soul-core-of-targeting
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Jiquanis_Soul_Core_of_Targeting
 - Fetched: 2026-11-07
 - Text:
@@ -54,7 +54,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: jiquanis-soul-core-of-rallying
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Jiquanis_Soul_Core_of_Rallying
 - Fetched: 2026-11-07
 - Text:
@@ -66,7 +66,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: jiquanis-soul-core-of-radiance
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Jiquanis_Soul_Core_of_Radiance
 - Fetched: 2026-11-07
 - Text:
@@ -78,7 +78,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: jiquanis-soul-core-of-severing
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Jiquanis_Soul_Core_of_Severing
 - Fetched: 2026-11-07
 - Text:
@@ -90,7 +90,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: jiquanis-soul-core-of-rippling
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Jiquanis_Soul_Core_of_Rippling
 - Fetched: 2026-11-07
 - Text:
@@ -102,7 +102,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: jiquanis-soul-core-of-quaking
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Jiquanis_Soul_Core_of_Quaking
 - Fetched: 2026-11-07
 - Text:
@@ -114,7 +114,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: jiquanis-soul-core-of-munitions
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Jiquanis_Soul_Core_of_Munitions
 - Fetched: 2026-11-07
 - Text:
@@ -126,7 +126,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: jiquanis-soul-core-of-snares
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Jiquanis_Soul_Core_of_Snares
 - Fetched: 2026-11-07
 - Text:
@@ -138,7 +138,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: jiquanis-soul-core-of-abundance
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Jiquanis_Soul_Core_of_Abundance
 - Fetched: 2026-11-07
 - Text:
@@ -150,7 +150,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: jiquanis-soul-core-of-squalls
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Jiquanis_Soul_Core_of_Squalls
 - Fetched: 2026-11-07
 - Text:
@@ -162,7 +162,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: jiquanis-soul-core-of-thundering
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Jiquanis_Soul_Core_of_Thundering
 - Fetched: 2026-11-07
 - Text:
@@ -174,7 +174,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: atziris-soul-core-of-devotion
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Atziris_Soul_Core_of_Devotion
 - Fetched: 2026-11-07
 - Text:
@@ -187,7 +187,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: atziris-soul-core-of-vitality
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Atziris_Soul_Core_of_Vitality
 - Fetched: 2026-11-07
 - Text:
@@ -200,7 +200,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: atziris-soul-core-of-alacrity
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Atziris_Soul_Core_of_Alacrity
 - Fetched: 2026-11-07
 - Text:
@@ -213,7 +213,7 @@ Entries: 0 gems, 0 uniques, 19 items, 0 ascendancies, 0 passives; 0 of the 19 in
 - Id: atziris-soul-core-of-inoculation
 - Kind: item
 - Tags: SoulCore
-- In pin: no
+- In pin: yes
 - URL: https://poe2db.tw/us/Atziris_Soul_Core_of_Inoculation
 - Fetched: 2026-11-07
 - Text:
