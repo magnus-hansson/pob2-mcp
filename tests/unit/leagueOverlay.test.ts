@@ -471,7 +471,7 @@ describe("AC-W159: the server's sidecar list (src/services/leagueOverlay.ts)", (
     );
     const pob = newDir('pob');
     fs.mkdirSync(path.join(pob, 'Data', 'Bases'), { recursive: true });
-    fs.writeFileSync(path.join(pob, 'Data', 'Bases', 'ring.lua'), 'itemBases["Gold Ring"] = {\n}\n');
+    fs.writeFileSync(path.join(pob, 'Data', 'Bases', 'ring.lua'), 'itemBases["Metadata/Items/Rings/Ring2"] = {\n\tname = "Gold Ring",\n}\n');
     expect([...overlayItemNames(listSidecars([folder]), pob)].sort()).toEqual(['Good Core', 'Good Loop']);
   });
 

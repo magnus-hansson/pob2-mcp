@@ -7235,7 +7235,9 @@ function pobItemData() {
       const type = /\btype = "([^"]+)"/.exec(m[2])?.[1] ?? null;
       const tags = /\btags = \{([^}]*)\}/.exec(m[2])?.[1] ?? '';
       const hands = /\btwohand = true\b/.test(tags) ? 2 : /\bonehand = true\b/.test(tags) ? 1 : null;
-      pobItems.bases.set(m[1], { type, hands });
+      // PoB 0.25 keys a base by its game id and names it in `name`; the first base of a name stands for it.
+      const name = /^\tname = "([^"]+)"/m.exec(m[2])?.[1] ?? m[1];
+      if (!pobItems.bases.has(name)) pobItems.bases.set(name, { type, hands });
     }
   }
   for (const text of read('Uniques')) {

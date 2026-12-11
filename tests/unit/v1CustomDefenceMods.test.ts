@@ -64,7 +64,7 @@ const LEFT_OUT: Readonly<Record<string, readonly string[]>> = {
   cost: ['BaseManaCostAsLifeCost', 'CostLifeInsteadOfMana', 'ExtraLifeReserved', 'GrantReservedLifeAsAura',
     'GrantReservedManaAsAura', 'HybridManaAndLifeCost_Life', 'LifeCost', 'LifeCostBase', 'LifeCostEfficiency',
     'LifeReservationEfficiency', 'LifeReservationPercent', 'ManaCost', 'ManaCostAsEnergyShieldCost', 'ManaCostBase',
-    'ManaCostEfficiency', 'ManaReservationEfficiency', 'ManaReserved'],
+    'ManaCostEfficiency', 'ManaReservationEfficiency', 'ManaReserved', 'WardCostEfficiency'],
   // stun
   stun: ['BlockRecovery', 'StunThresholdBasedOnEnergyShieldInsteadOfLife', 'StunThresholdBasedOnManaInsteadOfLife',
     'StunThresholdEnergyShieldPercent', 'StunThresholdManaPercent'],
@@ -94,10 +94,13 @@ const LEFT_OUT: Readonly<Record<string, readonly string[]>> = {
     'ManaLeechBasedOnChaosDamage', 'ManaLeechBasedOnElementalDamage', 'ManaLeechRate', 'ManaLeechRecoversEnergyShield',
     'ManaOnBlock', 'ManaOnHit', 'ManaOnKill', 'ManaRecoup', 'ManaRecoveryRate', 'ManaRegen',
     'ManaRegenAppliesToEnergyShieldRecharge', 'ManaRegenAppliesToRageRegen', 'ManaRegenToRageRegen',
-    'MaxEnergyShieldLeechInstance', 'MaxEnergyShieldLeechRate', 'MaxLifeLeechInstance', 'MaxLifeLeechRate',
-    'MaxManaLeechInstance', 'MaxManaLeechRate', 'NoEnergyShieldRecharge', 'NoEnergyShieldRegen', 'NoLifeRegen',
+    'NoEnergyShieldRecharge', 'NoEnergyShieldRegen', 'NoLifeRegen',
     'NoManaRegen', 'PhysicalDamageMitigatedEnergyShieldPseudoRecoup', 'PhysicalDamageMitigatedLifePseudoRecoup',
-    'PhysicalDamageMitigatedLifePseudoRecoupDuration', 'PhysicalLifeRecoup', 'WardRechargeFaster'],
+    'PhysicalDamageMitigatedLifePseudoRecoupDuration', 'PhysicalLifeRecoup', 'WardRechargeFaster',
+    // PoB 0.25 (PoE2 1.0)
+    'EnergyShieldLeechAmount', 'LifeLeechAmount', 'ManaLeechAmount', 'LifeDegenPercent', 'LifeFlaskRecoveryAppliesToWard',
+    'LifeRegenAppliesToManaRegen', 'ManaRegenerationRecoversWard', 'MovementSpeedAppliesToEnergyShieldRecharge',
+    'WardOnBlock', 'WardRegen'],
 };
 
 describe("WU-119: custom-defence's stats are PoB's pool and defence names (D-451)", () => {

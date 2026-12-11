@@ -65,7 +65,8 @@ describe('AC-W82 (WU-103): V1 reports PoB\'s skill-slot warning as `skill-slots`
 
   it("names the Unset Ring by its implicit, the pin's line", () => {
     const ring = fs.readFileSync(path.join(POB_SRC, 'Data', 'Bases', 'ring.lua'), 'utf8');
-    const base = /itemBases\["Unset Ring"\] = \{[\s\S]*?implicit = "([^"]+)"/.exec(ring);
+    // PoB 0.25 keys a base by its game id and names it in `name`.
+    const base = /itemBases\["[^"]+"\] = \{\n\tname = "Unset Ring",[\s\S]*?implicit = "([^"]+)"/.exec(ring);
     expect(base?.[1]).toBe('Grants 1 additional Skill Slot');
     expect(SKILL_SLOT_REMEDY).toBe(`an Unset Ring ("${base![1]}")`);
   });

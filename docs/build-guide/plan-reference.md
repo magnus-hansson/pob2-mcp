@@ -1367,7 +1367,7 @@ a group's minion skill are shown above.
   "versions": {
     "pobTag": "v0.23.1",
     "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
-    "treeVersion": "0_5",
+    "treeVersion": "1_0",
     "enginePatch": "0.5.4",
     "externalPatch": "0.5.5"
   },

@@ -1105,7 +1105,7 @@ export const DEFENCE_MODS: Readonly<Record<string, readonly string[]>> = {
     'ConvertArmourESToLife', 'ConvertBodyArmourArmourEvasionToWard', 'BodyArmourArmourEvasionToWardPercent',
     'EnergyShieldToWard', 'EnergyShieldConvertToMana', 'EnergyShieldIncreasedByOvercappedColdRes',
     'EnergyShieldIncreasedByUncappedColdRes', 'HalvesLifeFromStrength', 'NoStrBonusToLife', 'NoIntBonusToMana',
-    'EternalLife', 'WardNotBreak', 'WardBypass', 'DamageTakenFromManaBeforeLife', 'FireDamageTakenFromManaBeforeLife',
+    'EternalLife', 'WardBypass', 'EnergyShieldCannotBeConverted', 'LifeConvertToArmour', 'DamageTakenFromManaBeforeLife', 'FireDamageTakenFromManaBeforeLife',
     'ColdDamageTakenFromManaBeforeLife', 'LightningDamageTakenFromManaBeforeLife',
     'ChaosDamageTakenFromManaBeforeLife', 'EnergyShieldProtectsMana'],
   // armour and physical damage reduction
@@ -1113,10 +1113,10 @@ export const DEFENCE_MODS: Readonly<Record<string, readonly string[]>> = {
     'ArmourDefense', 'ArmourAppliesToPhysicalDamageTaken', 'ArmourAppliesToFireDamageTaken',
     'ArmourAppliesToColdDamageTaken', 'ArmourAppliesToLightningDamageTaken', 'ArmourAppliesToChaosDamageTaken',
     'ArmourDoesNotApplyToPhysicalDamageTaken', 'ArmourIncreasedByOvercappedFireRes',
-    'ArmourIncreasedByUncappedFireRes', 'EvasionConvertToArmour', 'PhysicalDamageReduction',
+    'ArmourIncreasedByUncappedFireRes', 'EvasionConvertToArmour', 'LifeGainAsArmour', 'PhysicalDamageReduction',
     'PhysicalDamageReductionWhenHit', 'ElementalDamageReduction', 'DamageReductionMax'],
   // evasion and the chance to evade
-  evasion: ['Evasion', 'MeleeEvasion', 'ProjectileEvasion', 'EvasionPerLevel', 'EvadeChance', 'EvadeChanceMax',
+  evasion: ['Evasion', 'ArmourConvertToEvasion', 'MeleeEvasion', 'ProjectileEvasion', 'EvasionPerLevel', 'EvadeChance', 'EvadeChanceMax',
     'MeleeEvadeChance', 'ProjectileEvadeChance', 'SpellEvadeChance', 'AlwaysEvade', 'CannotEvade', 'UnluckyEvade',
     'NoDexBonusToEvasion', 'EvasionAppliesToPhysicalDamageTaken', 'EvasionAppliesToFireDamageTaken',
     'EvasionAppliesToColdDamageTaken', 'EvasionAppliesToLightningDamageTaken',
