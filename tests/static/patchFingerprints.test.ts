@@ -165,7 +165,7 @@ describe('AC-W133 (WU-152): the fingerprints match the pin, and a changed line f
       what: "a line changed inside PG-114's range",
       pg: 'PG-114',
       file: 'Modules/CalcSetup.lua',
-      edit: (t: string) => t.replace('\t\t\t\t\tquality = 0,\n', '\t\t\t\t\tquality = 1,\n'),
+      edit: (t: string) => t.replace('\t\t\t\tactiveGemInstance.quality = 0\n', '\t\t\t\tactiveGemInstance.quality = 1\n'),
       says: 'the code changed',
     },
     {

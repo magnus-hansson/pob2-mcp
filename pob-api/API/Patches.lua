@@ -85,8 +85,9 @@ function M.gem_group_count(groups)
   return count
 end
 
--- PG-106 (D-510, amendment 16 §6): a support in a granted skill makes its group count against the skill slots. The
--- wrap runs PoB's own count, so its lineage bookkeeping (GlobalGemAssignments[<gem>], :1583-1600) stays PoB's, then
+-- PG-106 (D-510, amendment 16 §6): a support in a granted skill made its group count against the skill slots. PoB
+-- 0.25.0 lets supports decide nothing, so the wrap now matters for one case: a group the compile marks switched (D-518)
+-- counts as if enabled, which PoB can't know. The wrap runs PoB's own count, so its lineage bookkeeping (GlobalGemAssignments[<gem>], :1583-1600) stays PoB's, then
 -- overwrites the group total, which only PoB's skill-slot warning reads (Modules/CalcPerform.lua:3603-3609). Both
 -- callers reach it: UpdateGemSlots (:1167) and BuildOps.get_main_output's refresh (D-428).
 local restorePG106
@@ -95,10 +96,10 @@ local PG106 = {
   fingerprints = {
     { file = 'Classes/SkillsTab.lua',
       func = 'function SkillsTabClass:UpdateGlobalGemCountAssignments()',
-      sha1 = 'e865d9624d6ef21085b2be1e9f82cdedbf58d985' },
+      sha1 = '6d1b14b74dcb7b1b58263ed427cab642d2e33704' },
   },
   test = { file = 'tests/integration/pg106.test.ts',
-    case = "with the patch reverted, PoB's own count of the first fixture is 10 (if this fails, PoB no longer counts a granted skill's supports: remove PG-106's entry from pob-api/API/Patches.lua)" },
+    case = "with the patch reverted, PoB's own count leaves out a disabled group marked switched (if this fails, PoB counts switched groups itself: remove PG-106's entry from pob-api/API/Patches.lua)" },
   apply = function()
     restorePG106 = M.wrap('SkillsTab', 'UpdateGlobalGemCountAssignments', function(pob)
       return function(self, ...)
@@ -149,10 +150,10 @@ local PG109 = {
   fingerprints = {
     { file = 'Classes/ItemsTab.lua',
       func = 'function ItemsTabClass:Load(xml, dbFileName)',
-      sha1 = '1d212d85b8565eb9636b9065dc07b520525a0628' },
+      sha1 = '639e88a6eb3b3551aaae7e72420897d47aa13f5d' },
     { file = 'Classes/ItemsTab.lua',
       func = 'function ItemsTabClass:Save(xml)',
-      sha1 = '4d03009ee84e2bfb55eb7753a26af9bddac47782' },
+      sha1 = '5d2bb31e47d84e8f18ac3d397df6622bcb9d5f78' },
   },
   test = { file = 'tests/integration/pg109.test.ts',
     case = "with both wraps reverted, PoB's own save and load move the wand's rolls onto other lines (if this fails, PoB no longer moves a saved item's rolls: remove PG-109's entry from pob-api/API/Patches.lua)" },
@@ -220,11 +221,11 @@ local PG114 = {
   fingerprints = {
     { file = 'Classes/SkillsTab.lua',
       func = 'function SkillsTabClass:ProcessSocketGroup(socketGroup)',
-      sha1 = 'fd20894467dae95a32edcdafd7f35846eda25aa2' },
+      sha1 = '65913fa62ee4e95d26246d366b72cf576415f18e' },
     { file = 'Modules/CalcSetup.lua',
       from = '-- Process extra skills granted by items or tree nodes',
       to = 'build.skillsTab:ProcessSocketGroup(group)',
-      sha1 = 'f21b404585a9dc2c40f3a2fb9ce7a83f0f44233f' },
+      sha1 = '7fea0bb9b0fd3a3e9b3cfc9cc6244ce2efce85cc' },
   },
   test = { file = 'tests/integration/pg114.test.ts',
     case = "with the wrap reverted, PoB's own quality of the quality 20 Shrine Sceptre's Purity of Ice is 0 (if this fails, PoB gives a granted skill its item's quality: remove PG-114's entry from pob-api/API/Patches.lua)" },

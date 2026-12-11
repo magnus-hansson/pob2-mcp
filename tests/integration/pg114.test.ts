@@ -98,12 +98,25 @@ engineDescribe("AC-W137 (WU-154): a granted skill's quality from its wand, staff
     return evalLua<Measure>(MEASURE);
   };
 
-  /** The one granted group and the one active skill of a fixture holding one granting weapon. */
+  /**
+   * The one group an item grants and its active skill, in a fixture holding one granting weapon. PoB 0.25 also adds the
+   * weapon's default attack as a granted group (`source` "Default Attack", its gem `fromItem`), which isn't the item's.
+   */
   const granted = (m: Measure) => {
-    expect(m.groups.filter((g) => g.source)).toHaveLength(1);
-    expect(m.skills.filter((s) => s.fromItem)).toHaveLength(1);
-    return { group: m.groups.find((g) => g.source)!, skill: m.skills.find((s) => s.fromItem)! };
+    const groups = m.groups.filter((g) => typeof g.source === 'string' && g.source.startsWith('Item:'));
+    expect(groups).toHaveLength(1);
+    const skills = m.skills.filter((s) => s.fromItem && s.name === groups[0].gem);
+    expect(skills).toHaveLength(1);
+    return { group: groups[0], skill: skills[0] };
   };
+
+  /**
+   * PoB 0.25 levels an item's granted skill to the highest level up to the item's ("Grants Skill: Level 20") whose
+   * requirements the character meets, its level and its attributes (`Modules/CalcSetup.lua`, getGrantedSkillLevel). The
+   * fixtures' level 90 Witch with no tree meets level 3 of Purity of Ice and of Chaos Bolt. The level isn't what these
+   * cases measure; the quality is.
+   */
+  const GRANTED_LEVEL = 3;
 
   beforeAll(async () => {
     engine = await startLuaLineClient({ testActions: true });
@@ -124,11 +137,11 @@ engineDescribe("AC-W137 (WU-154): a granted skill's quality from its wand, staff
     const q20 = await measure('pg114-sceptre.xml');
     const at20 = granted(q20);
     expect(at20.group).toEqual({ source: 'Item:1:Shrine Sceptre', base: 'Sceptre', gem: 'Purity of Ice', quality: 20 });
-    expect(at20.skill).toEqual({ name: 'Purity of Ice', level: 20, quality: 20, fromItem: true });
+    expect(at20.skill).toEqual({ name: 'Purity of Ice', level: GRANTED_LEVEL, quality: 20, fromItem: true });
     expect({ cold: q20.cold, overCap: q20.coldOverCap }).toEqual({ cold: q20.coldTotal, overCap: 0 });
 
     const q0 = await measure('pg114-sceptre-q0.xml', swap(fixture('pg114-sceptre.xml'), 'Quality: 20', 'Quality: 0'));
-    expect(granted(q0).skill).toEqual({ name: 'Purity of Ice', level: 20, quality: 0, fromItem: true });
+    expect(granted(q0).skill).toEqual({ name: 'Purity of Ice', level: GRANTED_LEVEL, quality: 0, fromItem: true });
     expect(q20.cold - q0.cold).toBe(8);
   }, ENGINE_TIMEOUT);
 
@@ -152,26 +165,28 @@ engineDescribe("AC-W137 (WU-154): a granted skill's quality from its wand, staff
     expect(staff.skill.quality).toBe(20);
   }, ENGINE_TIMEOUT);
 
-  it("a quality 20 quarterstaff passes none: its granted skill keeps PoB's 0; so does another base's (a quality 20 spear's Spear Throw)", async () => {
+  it("a quality 20 quarterstaff passes none: its granted skill keeps PoB's 0; so does another base's (a quality 20 spear's Spear Throw, a default attack at PoB 0.25)", async () => {
     const quarterstaff = granted(await measure('pg114-quarterstaff.xml'));
     expect(quarterstaff.group).toEqual({ source: 'Item:1:Storm Pole, Long Quarterstaff', base: 'Staff/Warstaff', gem: 'Firebolt', quality: 0 });
     expect(quarterstaff.skill.quality).toBe(0);
-    const spear = granted(await measure('pg114-spear.xml'));
-    expect(spear.group).toEqual({ source: 'Item:1:Hardwood Spear', base: 'Spear', gem: 'Spear Throw', quality: 0 });
-    expect(spear.skill.quality).toBe(0);
+    // PoB 0.25 gives a spear Spear Throw as a default attack beside Spear Stab (source "Default Attack"), not as the
+    // item's granted skill; it still carries no quality.
+    const spear = await measure('pg114-spear.xml');
+    expect(spear.groups.filter((g) => g.gem === 'Spear Throw')).toEqual([{ source: 'Default Attack', base: false, gem: 'Spear Throw', quality: 0 }]);
+    expect(spear.skills.filter((s) => s.name === 'Spear Throw').map((s) => s.quality)).toEqual([0]);
   }, ENGINE_TIMEOUT);
 
   describe("PG-115's check on the fixture wand (§8)", () => {
     it("PoB gives the wand's granted Chaos Bolt the wand's +2 to Level of all Spell Skills and a quality modifier on top of the item's quality: PG-115 doesn't hold at the pin", async () => {
       const plain = granted(await measure('pg114-wand.xml'));
-      expect(plain.skill).toEqual({ name: 'Chaos Bolt', level: 22, quality: 20, fromItem: true });
+      expect(plain.skill).toEqual({ name: 'Chaos Bolt', level: GRANTED_LEVEL + 2, quality: 20, fromItem: true });
       // A quality modifier, "+5% to Quality of all Skills" (Data/ModCache.lua's GemProperty line), as a custom modifier.
       const withQuality = swap(
         fixture('pg114-wand.xml'),
         '<ConfigSet id="1" title="Default"/>',
         '<ConfigSet id="1" title="Default">\n\t\t\t<Input name="customMods" string="+5% to Quality of all Skills"/>\n\t\t</ConfigSet>',
       );
-      expect(granted(await measure('pg114-wand-quality.xml', withQuality)).skill).toEqual({ name: 'Chaos Bolt', level: 22, quality: 25, fromItem: true });
+      expect(granted(await measure('pg114-wand-quality.xml', withQuality)).skill).toEqual({ name: 'Chaos Bolt', level: GRANTED_LEVEL + 2, quality: 25, fromItem: true });
       // Why: the granted gem has PoB's gem data, which applyGemMods needs (CalcSetup.lua:1892-1895).
       expect(
         await evalLua<boolean>(`

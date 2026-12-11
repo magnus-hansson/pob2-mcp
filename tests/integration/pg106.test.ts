@@ -1,17 +1,19 @@
 /**
  * AC-W134 (WU-152, amendment 16 §6, D-510, PG-106; engine, Lua-direct): the bridge's gem-group recount.
  *
- * PoB's skills tab counts a group against the skill slots once any enabled gem in it is granted by neither an item nor
- * the tree, supports included (`Classes/SkillsTab.lua`:1577-1582), so a support placed in a granted skill counts the
- * group (PG-106). The game's rule, which `pob-api/API/Patches.lua`'s PG-106 entry applies over PoB's own count: an
- * enabled group counts when its first enabled active gem (not a support) isn't granted; a group the compile marks
- * switched (`Patches.SWITCHED`, D-518) counts as if enabled.
+ * PoB v0.23.1's skills tab counted a group against the skill slots once any enabled gem in it was granted by neither an
+ * item nor the tree, supports included, so a support placed in a granted skill counted the group (PG-106). PoB 0.25.0
+ * lets supports decide nothing (`Classes/SkillsTab.lua`, UpdateGlobalGemCountAssignments), so its own count is the
+ * game's on these fixtures. `pob-api/API/Patches.lua`'s PG-106 entry still applies the game's rule over PoB's count for
+ * the one case PoB can't know: a group the compile marks switched (`Patches.SWITCHED`, D-518) counts as if enabled.
+ * The rule: an enabled group counts when its first enabled active gem (not a support) isn't granted.
  *
  * The fixtures (`tests/fixtures/builds/pg106-*.xml`) are written from the pinned game data, in PG-108's shape: a Witch
  * holding a Shrine Sceptre, "Grants Skill: Level 20 Purity of Ice" (`Data/Bases/sceptre.lua`:65-73), whose skill PoB
  * marks `fromItem` (`Data/Skills/act_int.lua`:16240), so PoB adds its own granted group from the sceptre; beside it
  * nine plain one-gem groups and a plain Purity of Ice copy carrying Clarity I, as an import writes one
- * (`Classes/ImportTab.lua`:1062-1078). `pg106-switched.xml` adds a tenth plain group, Shield Charge, disabled. The
+ * (`Classes/ImportTab.lua`). PoB 0.25 takes a plain group holding the item's skill at its level as its own granted group
+ * (`Modules/CalcSetup.lua`, the legacy group match), so the copy becomes the sceptre's group, support and all. `pg106-switched.xml` adds a tenth plain group, Shield Charge, disabled. The
  * skill slots are PoB's 9 (`Modules/CalcSetup.lua`:728). Every count is PoB's own `GlobalGemAssignments.GemGroupCount`
  * and every warning PoB's own line, read through the engine's `get_warnings` (which refreshes the count as every
  * calculation does, D-428).
@@ -107,13 +109,10 @@ engineDescribe('AC-W134 (WU-152): the gem-group recount, by the game\'s rule (D-
     async () => {
       await load('pg106-purity-copy.xml');
       const { count, slotWarnings } = await measure();
-      // The fixture as PoB holds it: nine plain groups, the copy with its support, and PoB's own group from the sceptre.
+      // The fixture as PoB holds it: nine plain groups, and the copy with its support taken as the sceptre's own group.
       expect(count.list.filter((g) => !g.source && g.gems.length === 1).map((g) => g.label)).toHaveLength(9);
-      expect(count.list.filter((g) => g.label === 'Purity of Ice copy')).toEqual([
-        { label: 'Purity of Ice copy', source: false, enabled: true, gems: ['Purity of Ice', 'Clarity I'] },
-      ]);
-      expect(count.list.filter((g) => g.source).map((g) => ({ source: /^Item:1:/.test(String(g.source)), gems: g.gems })))
-        .toEqual([{ source: true, gems: ['Purity of Ice'] }]);
+      expect(count.list.filter((g) => g.source).map((g) => ({ label: g.label, source: /^Item:1:/.test(String(g.source)), gems: g.gems })))
+        .toEqual([{ label: 'Purity of Ice copy', source: true, gems: ['Purity of Ice', 'Clarity I'] }]);
       expect({ allowed: count.allowed, groups: count.groups, slotWarnings }).toEqual({ allowed: 9, groups: 9, slotWarnings: [] });
       // PoB's lineage bookkeeping is PoB's own: the copy's support is counted once.
       expect(count.clarity).toBe(1);
@@ -179,31 +178,36 @@ engineDescribe('AC-W134 (WU-152): the gem-group recount, by the game\'s rule (D-
   );
 
   describe('with the patch reverted', () => {
-    let pobOwn: number | undefined;
+    let pobOwn: { copy: number; switched: number } | undefined;
 
     it(
-      "reverts PG-106, reads PoB's own count of the first fixture, and applies the patch again",
+      "reverts PG-106, reads PoB's own counts of both fixtures (the switched group marked), and applies the patch again",
       async () => {
         expect(await evalLua<string[]>(`return require('API.Patches').applied()`)).toContain('PG-106');
         try {
           expect(await evalLua<boolean>(`return require('API.Patches').revert('PG-106')`)).toBe(true);
           await load('pg106-purity-copy.xml');
-          pobOwn = (await measure()).count.groups;
+          const copy = (await measure()).count.groups;
+          await load('pg106-switched.xml');
+          expect(await evalLua<number>(MARK('Switched'))).toBe(1);
+          pobOwn = { copy, switched: (await measure()).count.groups };
         } finally {
           await evalLua(`require('API.Patches').apply('PG-106') return true`);
         }
         expect(await evalLua<string[]>(`return require('API.Patches').applied()`)).toContain('PG-106');
-        expect((await measure()).count.groups).toBe(9);
+        expect((await measure()).count.groups).toBe(10);
+        // PoB 0.25 counts the supported copy as the game does: the support-in-a-granted-skill bug is gone upstream.
+        expect(pobOwn.copy).toBe(9);
       },
       ENGINE_TIMEOUT,
     );
 
     it(
-      "with the patch reverted, PoB's own count of the first fixture is 10 (if this fails, PoB no longer counts a granted skill's supports: remove PG-106's entry from pob-api/API/Patches.lua)",
+      "with the patch reverted, PoB's own count leaves out a disabled group marked switched (if this fails, PoB counts switched groups itself: remove PG-106's entry from pob-api/API/Patches.lua)",
       () => {
-        // Unset only when the case before failed, which carries the setup error (D-509): this case asserts the bug alone.
+        // Unset only when the case before failed, which carries the setup error (D-509): this case asserts the gap alone.
         if (pobOwn === undefined) return;
-        expect(pobOwn).toBe(10);
+        expect(pobOwn.switched).toBe(9);
       },
     );
   });

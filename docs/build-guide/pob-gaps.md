@@ -695,10 +695,10 @@ Legionnaire), read in the session; nothing copied. The user sees the first two o
     `SkillsTabClass:UpdateGlobalGemCountAssignments`, keeps PoB's lineage bookkeeping, and recounts by the rule the
     character shows: a group counts when its first enabled active gem (not a support) isn't granted, and a group the
     compile marks switched (D-518) counts as if enabled. Its retirement test, `tests/integration/pg106.test.ts`, fails
-    once a release counts the group itself.
-  - **Upstream:** fixed on PoB's `dev` after our pin (PR #2411, 2026-08-26), in no release yet (`pob-upstream.md`).
-    Its rule skips supports, which gives the same count on the character; the two differ for a group whose granted
-    active gem comes before an ungranted one, so re-check that case when a release carries it.
+    once PoB counts a switched group itself.
+  - **Upstream:** fixed in PoB 0.25.0 (PR #2411): supports decide nothing, and PoB's count of the fixtures is the game's
+    (9). The wrap stays only for D-518's switched groups, which PoB can't know; the two rules still differ for a group
+    whose granted active gem comes before an ungranted one (PoB's last active gem decides, the wrap's first).
 - **PG-107, an imported character has every skill turned on.** gap, confirmed in code.
   - **Where:** the importer makes each skill of the game's character data an enabled group of enabled gems
     (`Classes/ImportTab.lua:990`, `:1062-1078`) and reads no on or off state.
