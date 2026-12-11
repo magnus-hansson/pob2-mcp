@@ -8,7 +8,7 @@
   "versions": {
     "pobTag": "v0.23.1",
     "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
-    "treeVersion": "0_5",
+    "treeVersion": "1_0",
     "enginePatch": "0.5.4",
     "externalPatch": "0.5.5"
   },
@@ -646,22 +646,22 @@
         "nodes": [
           3936,
           46325,
-          13397,
           33556,
           55473,
           39581,
           6839,
           5710,
           43164,
-          53443,
-          59767,
           38323,
           22928,
           27373,
           16725,
           54811,
           57703,
-          26725
+          16845,
+          21387,
+          53719,
+          63114
         ],
         "ascendancyNodes": [],
         "weaponSetNodes": {
@@ -669,10 +669,6 @@
           "set2": []
         },
         "attributeChoices": [
-          {
-            "node": 13397,
-            "attribute": "strength"
-          },
           {
             "node": 38323,
             "attribute": "strength"
@@ -695,6 +691,22 @@
           },
           {
             "node": 57703,
+            "attribute": "strength"
+          },
+          {
+            "node": 16845,
+            "attribute": "strength"
+          },
+          {
+            "node": 21387,
+            "attribute": "strength"
+          },
+          {
+            "node": 53719,
+            "attribute": "strength"
+          },
+          {
+            "node": 63114,
             "attribute": "strength"
           }
         ]
@@ -723,12 +735,7 @@
             "text": "Rarity: Normal\nCrimson Amulet"
           }
         ],
-        "treeJewels": [
-          {
-            "node": 26725,
-            "text": "Rarity: Magic\nClashing Ruby\n10% increased Melee Damage"
-          }
-        ],
+        "treeJewels": [],
         "toggles": [
           {
             "slot": "Flask 1",
@@ -911,7 +918,6 @@
         "nodes": [
           3936,
           46325,
-          13397,
           33556,
           55473,
           39581,
@@ -924,7 +930,8 @@
           16725,
           54811,
           57703,
-          26725
+          16845,
+          63114
         ],
         "ascendancyNodes": [],
         "weaponSetNodes": {
@@ -932,10 +939,6 @@
           "set2": []
         },
         "attributeChoices": [
-          {
-            "node": 13397,
-            "attribute": "strength"
-          },
           {
             "node": 38323,
             "attribute": "strength"
@@ -958,6 +961,14 @@
           },
           {
             "node": 57703,
+            "attribute": "strength"
+          },
+          {
+            "node": 16845,
+            "attribute": "strength"
+          },
+          {
+            "node": 63114,
             "attribute": "strength"
           }
         ]
@@ -990,12 +1001,7 @@
             "text": "Rarity: Normal\nWooden Club"
           }
         ],
-        "treeJewels": [
-          {
-            "node": 26725,
-            "text": "Rarity: Magic\nClashing Ruby\n10% increased Melee Damage"
-          }
-        ],
+        "treeJewels": [],
         "toggles": [
           {
             "slot": "Flask 1",

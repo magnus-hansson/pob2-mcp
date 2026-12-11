@@ -4,7 +4,7 @@
   "versions": {
     "pobTag": "v0.23.1",
     "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
-    "treeVersion": "0_5",
+    "treeVersion": "1_0",
     "enginePatch": "0.5.4",
     "externalPatch": "0.5.5"
   },
@@ -23,22 +23,28 @@
         "ascendancyPoints": { "kind": "judgment", "ref": "the third trial opens from Act 4 (data:campaign/ascendancy.json#trial.3.available-from), so six points by the campaign's end; the fourth is an endgame trial", "confidence": "M" }
       },
       "tree": {
-        "nodes": [3936,13397,1207,38323,6015,35426,48631,22616,14654,58295,47263,18448,30141,55190,1200,59785,33452,52796,30371,27687,22928,27373,16725,54811,57703,26725,63114,18073,49952,13856,18496,22975,27439,8600,43778,36894,33137,36163,31609,48670,41646,7628,55231,37361,40043,54990,45969,28510,10247,28370,63526,49657,58109,14340,26786,18882,30047,21280,28050,63888,35901,60735,11825,54984,34015,48116,2582,56847,28835,43088,36027,51749,36629,51921,13241,51052,22558,55933,32194,28002,49938,18822,47790,17625,10873,25162,64489,6952,750,44406,63451,21017,55789,41665,50562,26176,43650],
+        "nodes": [3936, 13397, 1207, 38323, 6015, 35426, 48631, 22616, 14654, 58295, 47263, 18448, 30141, 55190, 1200, 59785, 33452, 52796, 30371, 27687, 22928, 27373, 16725, 54811, 57703, 26725, 63114, 18073, 49952, 13856, 18496, 22975, 27439, 8600, 48670, 41646, 7628, 28370, 63526, 49657, 58109, 14340, 26786, 18882, 30047, 21280, 28050, 63888, 35901, 60735, 11825, 54984, 34015, 51749, 36629, 51921, 13241, 51052, 22558, 55933, 32194, 28002, 49938, 18822, 47790, 17625, 10873, 25162, 64489, 6952, 750, 44406, 63451, 21017, 55789, 41665, 50562, 26176, 43650, 5410, 12276, 13937, 13980, 14511, 14693, 16845, 18207, 20874, 27296, 27500, 28268, 29941, 30780, 53261, 53719, 59777, 61104],
         "ascendancyNodes": [51690,12000,19424,60634,27418,30115],
         "weaponSetNodes": {
           "set1": [25162,64489,6952,750,44406,63451],
           "set2": [21017,55789,41665,50562,26176,43650]
         },
         "attributeChoices": [
-          {"node":13397,"attribute":"dexterity"},{"node":1207,"attribute":"dexterity"},{"node":38323,"attribute":"dexterity"},{"node":6015,"attribute":"dexterity"},{"node":35426,"attribute":"dexterity"},{"node":48631,"attribute":"dexterity"},{"node":22616,"attribute":"dexterity"},{"node":14654,"attribute":"dexterity"},{"node":58295,"attribute":"dexterity"},{"node":47263,"attribute":"dexterity"},{"node":18448,"attribute":"dexterity"},{"node":30141,"attribute":"dexterity"},{"node":1200,"attribute":"dexterity"},{"node":59785,"attribute":"dexterity"},
-          {"node":22975,"attribute":"strength"},{"node":27439,"attribute":"strength"},{"node":8600,"attribute":"strength"},{"node":22928,"attribute":"strength"},{"node":27373,"attribute":"strength"},{"node":16725,"attribute":"strength"},{"node":54811,"attribute":"strength"},{"node":57703,"attribute":"strength"},{"node":63114,"attribute":"strength"},{"node":48670,"attribute":"strength"},{"node":41646,"attribute":"strength"},{"node":7628,"attribute":"strength"},{"node":45969,"attribute":"strength"},{"node":28510,"attribute":"strength"},{"node":10247,"attribute":"strength"},{"node":28370,"attribute":"strength"},{"node":63526,"attribute":"strength"},{"node":49657,"attribute":"strength"},{"node":58109,"attribute":"strength"},{"node":14340,"attribute":"strength"},{"node":26786,"attribute":"strength"},{"node":18882,"attribute":"strength"},{"node":30047,"attribute":"strength"},{"node":21280,"attribute":"strength"},{"node":28050,"attribute":"strength"},{"node":63888,"attribute":"strength"},{"node":35901,"attribute":"strength"},{"node":11825,"attribute":"strength"},{"node":54984,"attribute":"strength"},{"node":34015,"attribute":"strength"},{"node":48116,"attribute":"strength"},{"node":2582,"attribute":"strength"},{"node":36629,"attribute":"strength"},{"node":51921,"attribute":"strength"},{"node":13241,"attribute":"strength"},{"node":51052,"attribute":"strength"},{"node":22558,"attribute":"strength"},{"node":55933,"attribute":"strength"},{"node":32194,"attribute":"strength"},{"node":28002,"attribute":"strength"},{"node":49938,"attribute":"strength"}
+          {"node":13397,"attribute":"dexterity"}, {"node":1207,"attribute":"dexterity"}, {"node":38323,"attribute":"dexterity"}, {"node":6015,"attribute":"dexterity"}, {"node":35426,"attribute":"dexterity"}, {"node":48631,"attribute":"dexterity"}, {"node":22616,"attribute":"dexterity"}, {"node":14654,"attribute":"dexterity"}, {"node":58295,"attribute":"dexterity"}, {"node":47263,"attribute":"dexterity"}, {"node":18448,"attribute":"dexterity"}, {"node":30141,"attribute":"dexterity"}, {"node":1200,"attribute":"dexterity"}, {"node":59785,"attribute":"dexterity"},
+          {"node":22975,"attribute":"strength"}, {"node":27439,"attribute":"strength"}, {"node":8600,"attribute":"strength"}, {"node":22928,"attribute":"strength"}, {"node":27373,"attribute":"strength"}, {"node":16725,"attribute":"strength"}, {"node":54811,"attribute":"strength"}, {"node":57703,"attribute":"strength"}, {"node":63114,"attribute":"strength"}, {"node":48670,"attribute":"strength"}, {"node":41646,"attribute":"strength"}, {"node":7628,"attribute":"strength"}, {"node":28370,"attribute":"strength"}, {"node":63526,"attribute":"strength"}, {"node":49657,"attribute":"strength"}, {"node":58109,"attribute":"strength"}, {"node":14340,"attribute":"strength"}, {"node":26786,"attribute":"strength"}, {"node":18882,"attribute":"strength"}, {"node":30047,"attribute":"strength"}, {"node":21280,"attribute":"strength"}, {"node":28050,"attribute":"strength"}, {"node":63888,"attribute":"strength"}, {"node":35901,"attribute":"strength"}, {"node":11825,"attribute":"strength"}, {"node":54984,"attribute":"strength"}, {"node":34015,"attribute":"strength"}, {"node":36629,"attribute":"strength"}, {"node":51921,"attribute":"strength"}, {"node":13241,"attribute":"strength"}, {"node":51052,"attribute":"strength"}, {"node":22558,"attribute":"strength"}, {"node":55933,"attribute":"strength"}, {"node":32194,"attribute":"strength"}, {"node":28002,"attribute":"strength"}, {"node":49938,"attribute":"strength"},
+          { "node": 16845, "attribute": "strength" },
+          { "node": 20874, "attribute": "strength" },
+          { "node": 27296, "attribute": "strength" },
+          { "node": 27500, "attribute": "strength" },
+          { "node": 53719, "attribute": "strength" },
+          { "node": 59777, "attribute": "strength" }
         ],
         "scales": "physical damage, bleed and ailment magnitude, Rage, melee skill levels and shield armour, shared by Rake and Shield Wall; poison chance and magnitude for Rake and Herald of Blood alone; crit damage on weapon set 2 for the walls alone",
         "needs": [
           {"nodes":[750],"claim":"m-need-splash"},
           {"nodes":[47790,17625,10873],"claim":"m-need-rage"},
           {"nodes":[13397,1207,38323,6015,35426,48631,22616,14654,58295,47263,18448,30141,1200,59785],"stat":"Dex","claim":"m-need-dex"},
-          {"nodes":[22975,27439,8600,22928,27373,16725,54811,57703,63114,36629,51921,13241,51052,22558,55933,32194,28002,49938,48670,41646,7628,45969],"stat":"Str","claim":"m-need-str"},
+          {"nodes":[22975, 27439, 8600, 22928, 27373, 16725, 54811, 57703, 63114, 36629, 51921, 13241, 51052, 22558, 55933, 32194, 28002, 49938, 48670, 41646, 7628],"stat":"Str","claim":"m-need-str"},
           {"nodes":[51749],"claim":"m-need-blood-magic"},
           {"nodes":[44406,63451],"claim":"m-need-cranial"},
           {"nodes":[21017,55789,41665,50562,26176,43650],"claim":"m-need-crit-set2"}
@@ -189,26 +195,38 @@
         "ascendancyPoints": { "kind": "judgment", "ref": "the fourth trial is an endgame trial a T15 player has done", "confidence": "M" }
       },
       "tree": {
-        "nodes": [3936,13397,1207,38323,6015,35426,48631,22616,14654,58295,47263,18448,30141,55190,1200,59785,33452,52796,30371,27687,22928,27373,16725,54811,57703,26725,63114,18073,49952,13856,18496,22975,27439,8600,43778,36894,33137,36163,31609,48670,41646,7628,55231,37361,40043,54990,45969,28510,10247,28370,63526,49657,58109,14340,26786,18882,30047,21280,28050,63888,35901,60735,11825,54984,34015,48116,2582,56847,28835,43088,42250,16484,18923,61976,36298,8510,13030,55,51749,48635,21755,54127,36027,45090,52298,52126,21885,1352,36629,51921,13241,51052,22558,55933,32194,28002,49938,18822,47790,17625,10873,25162,64489,6952,750,56978,21274,22188,38763,27859,57190,44406,63451,21017,55789,41665,50562,51299,19802,64399,2511,26176,43650,21070,57388],
+        "nodes": [3936, 13397, 1207, 38323, 6015, 35426, 48631, 22616, 14654, 58295, 47263, 18448, 30141, 55190, 1200, 59785, 33452, 52796, 30371, 27687, 22928, 27373, 16725, 54811, 57703, 26725, 63114, 18073, 49952, 13856, 18496, 22975, 27439, 8600, 48670, 41646, 7628, 28370, 63526, 49657, 58109, 14340, 26786, 18882, 30047, 60735, 42250, 16484, 18923, 61976, 36298, 8510, 13030, 55, 51749, 48635, 21755, 54127, 52298, 52126, 21885, 1352, 36629, 51921, 13241, 51052, 22558, 55933, 32194, 28002, 49938, 18822, 47790, 17625, 10873, 25162, 64489, 6952, 750, 22188, 38763, 27859, 57190, 44406, 63451, 21017, 55789, 41665, 50562, 51299, 19802, 64399, 2511, 26176, 43650, 21070, 2847, 3717, 5410, 7062, 12276, 13937, 13980, 14511, 14693, 16845, 17118, 18207, 19998, 20874, 27296, 28268, 28722, 29941, 30780, 38814, 44430, 52125, 53261, 53719, 54282, 55802, 56608, 59777, 61104],
         "ascendancyNodes": [51690,12000,19424,60634,27418,30115,29323,24807],
         "weaponSetNodes": {
-          "set1": [25162,64489,6952,750,56978,21274,22188,38763,27859,57190,44406,63451],
-          "set2": [21017,55789,41665,50562,51299,19802,64399,2511,26176,43650,21070,57388]
+          "set1": [25162, 64489, 6952, 750, 22188, 38763, 27859, 57190, 44406, 63451, 17118, 38814],
+          "set2": [21017, 55789, 41665, 50562, 51299, 19802, 64399, 2511, 26176, 43650, 21070, 28722]
         },
         "attributeChoices": [
-          {"node":13397,"attribute":"dexterity"},{"node":1207,"attribute":"dexterity"},{"node":38323,"attribute":"dexterity"},{"node":6015,"attribute":"dexterity"},{"node":35426,"attribute":"dexterity"},{"node":48631,"attribute":"dexterity"},{"node":22616,"attribute":"dexterity"},{"node":14654,"attribute":"dexterity"},{"node":58295,"attribute":"dexterity"},{"node":47263,"attribute":"dexterity"},{"node":18448,"attribute":"dexterity"},{"node":30141,"attribute":"dexterity"},{"node":1200,"attribute":"dexterity"},{"node":59785,"attribute":"dexterity"},
-          {"node":22975,"attribute":"strength"},{"node":27439,"attribute":"strength"},{"node":8600,"attribute":"strength"},{"node":22928,"attribute":"strength"},{"node":27373,"attribute":"strength"},{"node":16725,"attribute":"strength"},{"node":54811,"attribute":"strength"},{"node":57703,"attribute":"strength"},{"node":63114,"attribute":"strength"},{"node":48670,"attribute":"strength"},{"node":41646,"attribute":"strength"},{"node":7628,"attribute":"strength"},{"node":45969,"attribute":"strength"},{"node":28510,"attribute":"dexterity"},{"node":10247,"attribute":"dexterity"},{"node":28370,"attribute":"dexterity"},{"node":63526,"attribute":"strength"},{"node":49657,"attribute":"strength"},{"node":58109,"attribute":"strength"},{"node":14340,"attribute":"strength"},{"node":26786,"attribute":"strength"},{"node":18882,"attribute":"strength"},{"node":30047,"attribute":"strength"},{"node":21280,"attribute":"strength"},{"node":28050,"attribute":"strength"},{"node":63888,"attribute":"strength"},{"node":35901,"attribute":"strength"},{"node":11825,"attribute":"strength"},{"node":54984,"attribute":"strength"},{"node":34015,"attribute":"strength"},{"node":48116,"attribute":"strength"},{"node":2582,"attribute":"strength"},{"node":42250,"attribute":"strength"},{"node":16484,"attribute":"strength"},{"node":18923,"attribute":"strength"},{"node":61976,"attribute":"strength"},{"node":48635,"attribute":"strength"},{"node":21755,"attribute":"strength"},{"node":52298,"attribute":"strength"},{"node":56978,"attribute":"strength"},{"node":21274,"attribute":"strength"},{"node":36629,"attribute":"strength"},{"node":51921,"attribute":"strength"},{"node":13241,"attribute":"strength"},{"node":51052,"attribute":"strength"},{"node":22558,"attribute":"strength"},{"node":55933,"attribute":"strength"},{"node":32194,"attribute":"strength"},{"node":28002,"attribute":"strength"},{"node":49938,"attribute":"strength"},{"node":51299,"attribute":"strength"}
+          {"node":13397,"attribute":"dexterity"}, {"node":1207,"attribute":"dexterity"}, {"node":38323,"attribute":"dexterity"}, {"node":6015,"attribute":"dexterity"}, {"node":35426,"attribute":"dexterity"}, {"node":48631,"attribute":"dexterity"}, {"node":22616,"attribute":"dexterity"}, {"node":14654,"attribute":"dexterity"}, {"node":58295,"attribute":"dexterity"}, {"node":47263,"attribute":"dexterity"}, {"node":18448,"attribute":"dexterity"}, {"node":30141,"attribute":"dexterity"}, {"node":1200,"attribute":"dexterity"}, {"node":59785,"attribute":"dexterity"},
+          {"node":22975,"attribute":"strength"}, {"node":27439,"attribute":"strength"}, {"node":8600,"attribute":"strength"}, {"node":22928,"attribute":"strength"}, {"node":27373,"attribute":"strength"}, {"node":16725,"attribute":"strength"}, {"node":54811,"attribute":"strength"}, {"node":57703,"attribute":"strength"}, {"node":63114,"attribute":"strength"}, {"node":48670,"attribute":"strength"}, {"node":41646,"attribute":"strength"}, {"node":7628,"attribute":"strength"}, {"node":28370,"attribute":"dexterity"}, {"node":63526,"attribute":"strength"}, {"node":49657,"attribute":"strength"}, {"node":58109,"attribute":"strength"}, {"node":14340,"attribute":"strength"}, {"node":26786,"attribute":"strength"}, {"node":18882,"attribute":"strength"}, {"node":30047,"attribute":"strength"}, {"node":42250,"attribute":"strength"}, {"node":16484,"attribute":"strength"}, {"node":18923,"attribute":"strength"}, {"node":61976,"attribute":"strength"}, {"node":48635,"attribute":"strength"}, {"node":21755,"attribute":"strength"}, {"node":52298,"attribute":"strength"}, {"node":36629,"attribute":"strength"}, {"node":51921,"attribute":"strength"}, {"node":13241,"attribute":"strength"}, {"node":51052,"attribute":"strength"}, {"node":22558,"attribute":"strength"}, {"node":55933,"attribute":"strength"}, {"node":32194,"attribute":"strength"}, {"node":28002,"attribute":"strength"}, {"node":49938,"attribute":"strength"}, {"node":51299,"attribute":"strength"},
+          { "node": 2847, "attribute": "strength" },
+          { "node": 16845, "attribute": "strength" },
+          { "node": 17118, "attribute": "strength" },
+          { "node": 20874, "attribute": "strength" },
+          { "node": 27296, "attribute": "strength" },
+          { "node": 38814, "attribute": "strength" },
+          { "node": 52125, "attribute": "strength" },
+          { "node": 53719, "attribute": "strength" },
+          { "node": 54282, "attribute": "strength" },
+          { "node": 55802, "attribute": "strength" },
+          { "node": 56608, "attribute": "strength" },
+          { "node": 59777, "attribute": "strength" }
         ],
         "scales": "physical damage, bleed and ailment magnitude, Rage, melee skill levels and shield armour, shared by Rake and Shield Wall; poison chance and magnitude for Rake and Herald of Blood alone; crit damage on weapon set 2 for the walls alone",
         "needs": [
           {"nodes":[750],"claim":"b-need-splash"},
           {"nodes":[47790,17625,10873],"claim":"b-need-rage"},
-          {"nodes":[13397,1207,38323,6015,35426,48631,22616,14654,58295,47263,18448,30141,1200,59785,28510,10247,28370],"stat":"Dex","claim":"b-need-dex"},
-          {"nodes":[22975,27439,8600,22928,27373,16725,54811,57703,63114,36629,51921,13241,51052,22558,55933,32194,28002,49938,48670,41646,7628,45969],"stat":"Str","claim":"b-need-str"},
+          {"nodes":[13397, 1207, 38323, 6015, 35426, 48631, 22616, 14654, 58295, 47263, 18448, 30141, 1200, 59785, 28370],"stat":"Dex","claim":"b-need-dex"},
+          {"nodes":[22975, 27439, 8600, 22928, 27373, 16725, 54811, 57703, 63114, 36629, 51921, 13241, 51052, 22558, 55933, 32194, 28002, 49938, 48670, 41646, 7628],"stat":"Str","claim":"b-need-str"},
           {"nodes":[57190],"claim":"b-need-doomsayer"},
           {"nodes":[51749],"claim":"b-need-blood-magic"},
           {"nodes":[44406,63451],"claim":"b-need-cranial"},
-          {"nodes":[21017,55789,41665,50562,51299,19802,64399,2511,26176,43650,21070,57388],"claim":"b-need-crit-set2"},
+          {"nodes":[21017, 55789, 41665, 50562, 51299, 19802, 64399, 2511, 26176, 43650, 21070],"claim":"b-need-crit-set2"},
           {"nodes":[52298,52126,21885,1352],"stat":"Life","claim":"b-need-unbending"}
         ]
       },
@@ -234,8 +252,7 @@
           { "node": 26725, "text": "Rarity: Rare\nGore Spark\nDiamond\n10% increased Magnitude of Ailments you inflict\n10% increased Magnitude of Bleeding you inflict\nDamaging Ailments deal damage 5% faster" }
         ],
         "toggles": [],
-        "useSecondWeaponSet": false,
-        "anoint": { "notable": "Thaumaturgic Generator", "reason": "Thaumaturgical Dynamism, the walls' Endurance Charge supply in the boss fight: a random charge every 5 s, weighted by the socketed skill gems' attribute requirements, each doubled by Serpent's Egg. PoB applies none of the line (unparsed), so b and n measured the same with it (Rake 94,828 and 170,138 against map monsters, EHP 16,946 and 17,585); it sits on no tree path (distance none from the Warrior start), so only the anoint grants it" }
+        "useSecondWeaponSet": false
       },
       "skills": {
         "groups": [
@@ -344,26 +361,34 @@
         "ascendancyPoints": { "kind": "judgment", "ref": "all four trials done, eight points", "confidence": "H" }
       },
       "tree": {
-        "nodes": [3936,13397,1207,38323,6015,35426,48631,22616,14654,58295,47263,18448,30141,55190,1200,59785,33452,52796,30371,27687,22928,27373,16725,54811,57703,26725,63114,18073,49952,13856,18496,22975,27439,8600,43778,36894,33137,36163,31609,48670,41646,7628,55231,37361,40043,54990,45969,28510,10247,28370,63526,49657,58109,14340,26786,18882,30047,21280,28050,63888,35901,60735,11825,54984,34015,48116,2582,56847,28835,43088,42250,16484,18923,61976,36298,8510,13030,55,51749,48635,21755,54127,54282,52125,2847,55802,58814,51048,17702,27262,49110,54746,14343,36629,51921,13241,51052,22558,55933,32194,28002,49938,18822,47790,17625,10873,25162,64489,6952,750,56978,21274,22188,38763,27859,57190,44406,63451,21017,55789,41665,50562,51299,19802,64399,2511,26176,43650,21070,57388],
+        "nodes": [3936, 13397, 1207, 38323, 6015, 35426, 48631, 22616, 14654, 58295, 47263, 18448, 30141, 55190, 1200, 59785, 33452, 52796, 30371, 27687, 22928, 27373, 16725, 54811, 57703, 26725, 63114, 18073, 49952, 13856, 18496, 22975, 27439, 8600, 48670, 41646, 7628, 28370, 63526, 49657, 58109, 14340, 26786, 18882, 30047, 21280, 28050, 60735, 42250, 16484, 18923, 61976, 36298, 8510, 13030, 55, 51749, 48635, 21755, 54127, 54282, 52125, 2847, 55802, 58814, 51048, 17702, 27262, 49110, 54746, 14343, 36629, 51921, 13241, 51052, 22558, 55933, 32194, 28002, 49938, 18822, 47790, 17625, 10873, 25162, 64489, 6952, 750, 22188, 38763, 27859, 57190, 44406, 63451, 21017, 55789, 41665, 50562, 51299, 19802, 64399, 2511, 26176, 43650, 21070, 3717, 5410, 7062, 12276, 13937, 13980, 14511, 14693, 16845, 17118, 18207, 19998, 20874, 27296, 28268, 28722, 29941, 30780, 38814, 44430, 53261, 53719, 56608, 59777, 61104],
         "ascendancyNodes": [51690,12000,19424,60634,27418,30115,29323,24807],
         "weaponSetNodes": {
-          "set1": [25162,64489,6952,750,56978,21274,22188,38763,27859,57190,44406,63451],
-          "set2": [21017,55789,41665,50562,51299,19802,64399,2511,26176,43650,21070,57388]
+          "set1": [25162, 64489, 6952, 750, 22188, 38763, 27859, 57190, 44406, 63451, 17118, 38814],
+          "set2": [21017, 55789, 41665, 50562, 51299, 19802, 64399, 2511, 26176, 43650, 21070, 28722]
         },
         "attributeChoices": [
-          {"node":13397,"attribute":"dexterity"},{"node":1207,"attribute":"dexterity"},{"node":38323,"attribute":"dexterity"},{"node":6015,"attribute":"dexterity"},{"node":35426,"attribute":"dexterity"},{"node":48631,"attribute":"dexterity"},{"node":22616,"attribute":"dexterity"},{"node":14654,"attribute":"dexterity"},{"node":58295,"attribute":"dexterity"},{"node":47263,"attribute":"dexterity"},{"node":18448,"attribute":"dexterity"},{"node":30141,"attribute":"dexterity"},{"node":1200,"attribute":"dexterity"},{"node":59785,"attribute":"dexterity"},
-          {"node":22975,"attribute":"strength"},{"node":27439,"attribute":"strength"},{"node":8600,"attribute":"strength"},{"node":22928,"attribute":"strength"},{"node":27373,"attribute":"strength"},{"node":16725,"attribute":"strength"},{"node":54811,"attribute":"strength"},{"node":57703,"attribute":"strength"},{"node":63114,"attribute":"strength"},{"node":48670,"attribute":"strength"},{"node":41646,"attribute":"strength"},{"node":7628,"attribute":"strength"},{"node":45969,"attribute":"strength"},{"node":28510,"attribute":"dexterity"},{"node":10247,"attribute":"dexterity"},{"node":28370,"attribute":"dexterity"},{"node":63526,"attribute":"strength"},{"node":49657,"attribute":"strength"},{"node":58109,"attribute":"strength"},{"node":14340,"attribute":"strength"},{"node":26786,"attribute":"strength"},{"node":18882,"attribute":"strength"},{"node":30047,"attribute":"strength"},{"node":21280,"attribute":"strength"},{"node":28050,"attribute":"strength"},{"node":63888,"attribute":"strength"},{"node":35901,"attribute":"strength"},{"node":11825,"attribute":"strength"},{"node":54984,"attribute":"strength"},{"node":34015,"attribute":"strength"},{"node":48116,"attribute":"strength"},{"node":2582,"attribute":"strength"},{"node":42250,"attribute":"strength"},{"node":16484,"attribute":"strength"},{"node":18923,"attribute":"strength"},{"node":61976,"attribute":"strength"},{"node":48635,"attribute":"strength"},{"node":21755,"attribute":"strength"},{"node":54282,"attribute":"strength"},{"node":52125,"attribute":"strength"},{"node":2847,"attribute":"strength"},{"node":55802,"attribute":"strength"},{"node":58814,"attribute":"strength"},{"node":51048,"attribute":"strength"},{"node":17702,"attribute":"strength"},{"node":56978,"attribute":"strength"},{"node":21274,"attribute":"strength"},{"node":36629,"attribute":"strength"},{"node":51921,"attribute":"strength"},{"node":13241,"attribute":"strength"},{"node":51052,"attribute":"strength"},{"node":22558,"attribute":"strength"},{"node":55933,"attribute":"strength"},{"node":32194,"attribute":"strength"},{"node":28002,"attribute":"strength"},{"node":49938,"attribute":"strength"},{"node":51299,"attribute":"strength"}
+          {"node":13397,"attribute":"dexterity"}, {"node":1207,"attribute":"dexterity"}, {"node":38323,"attribute":"dexterity"}, {"node":6015,"attribute":"dexterity"}, {"node":35426,"attribute":"dexterity"}, {"node":48631,"attribute":"dexterity"}, {"node":22616,"attribute":"dexterity"}, {"node":14654,"attribute":"dexterity"}, {"node":58295,"attribute":"dexterity"}, {"node":47263,"attribute":"dexterity"}, {"node":18448,"attribute":"dexterity"}, {"node":30141,"attribute":"dexterity"}, {"node":1200,"attribute":"dexterity"}, {"node":59785,"attribute":"dexterity"},
+          {"node":22975,"attribute":"strength"}, {"node":27439,"attribute":"strength"}, {"node":8600,"attribute":"strength"}, {"node":22928,"attribute":"strength"}, {"node":27373,"attribute":"strength"}, {"node":16725,"attribute":"strength"}, {"node":54811,"attribute":"strength"}, {"node":57703,"attribute":"strength"}, {"node":63114,"attribute":"strength"}, {"node":48670,"attribute":"strength"}, {"node":41646,"attribute":"strength"}, {"node":7628,"attribute":"strength"}, {"node":28370,"attribute":"dexterity"}, {"node":63526,"attribute":"strength"}, {"node":49657,"attribute":"strength"}, {"node":58109,"attribute":"strength"}, {"node":14340,"attribute":"strength"}, {"node":26786,"attribute":"strength"}, {"node":18882,"attribute":"strength"}, {"node":30047,"attribute":"strength"}, {"node":21280,"attribute":"strength"}, {"node":28050,"attribute":"strength"}, {"node":42250,"attribute":"strength"}, {"node":16484,"attribute":"strength"}, {"node":18923,"attribute":"strength"}, {"node":61976,"attribute":"strength"}, {"node":48635,"attribute":"strength"}, {"node":21755,"attribute":"strength"}, {"node":54282,"attribute":"strength"}, {"node":52125,"attribute":"strength"}, {"node":2847,"attribute":"strength"}, {"node":55802,"attribute":"strength"}, {"node":58814,"attribute":"strength"}, {"node":51048,"attribute":"strength"}, {"node":17702,"attribute":"strength"}, {"node":36629,"attribute":"strength"}, {"node":51921,"attribute":"strength"}, {"node":13241,"attribute":"strength"}, {"node":51052,"attribute":"strength"}, {"node":22558,"attribute":"strength"}, {"node":55933,"attribute":"strength"}, {"node":32194,"attribute":"strength"}, {"node":28002,"attribute":"strength"}, {"node":49938,"attribute":"strength"}, {"node":51299,"attribute":"strength"},
+          { "node": 16845, "attribute": "strength" },
+          { "node": 17118, "attribute": "strength" },
+          { "node": 20874, "attribute": "strength" },
+          { "node": 27296, "attribute": "strength" },
+          { "node": 38814, "attribute": "strength" },
+          { "node": 53719, "attribute": "strength" },
+          { "node": 56608, "attribute": "strength" },
+          { "node": 59777, "attribute": "strength" }
         ],
         "scales": "physical damage, bleed and ailment magnitude, Rage, melee skill levels and shield armour, shared by Rake and Shield Wall; poison chance and magnitude for Rake and Herald of Blood alone; crit damage on weapon set 2 for the walls alone",
         "needs": [
           {"nodes":[750],"claim":"n-need-splash"},
           {"nodes":[47790,17625,10873],"claim":"n-need-rage"},
-          {"nodes":[13397,1207,38323,6015,35426,48631,22616,14654,58295,47263,18448,30141,1200,59785,28510,10247,28370],"stat":"Dex","claim":"n-need-dex"},
-          {"nodes":[22975,27439,8600,22928,27373,16725,54811,57703,63114,36629,51921,13241,51052,22558,55933,32194,28002,49938,48670,41646,7628,45969],"stat":"Str","claim":"n-need-str"},
+          {"nodes":[13397, 1207, 38323, 6015, 35426, 48631, 22616, 14654, 58295, 47263, 18448, 30141, 1200, 59785, 28370],"stat":"Dex","claim":"n-need-dex"},
+          {"nodes":[22975, 27439, 8600, 22928, 27373, 16725, 54811, 57703, 63114, 36629, 51921, 13241, 51052, 22558, 55933, 32194, 28002, 49938, 48670, 41646, 7628],"stat":"Str","claim":"n-need-str"},
           {"nodes":[57190],"claim":"n-need-doomsayer"},
           {"nodes":[51749],"claim":"n-need-blood-magic"},
           {"nodes":[44406,63451],"claim":"n-need-cranial"},
-          {"nodes":[21017,55789,41665,50562,51299,19802,64399,2511,26176,43650,21070,57388],"claim":"n-need-crit-set2"}
+          {"nodes":[21017, 55789, 41665, 50562, 51299, 19802, 64399, 2511, 26176, 43650, 21070],"claim":"n-need-crit-set2"}
         ]
       },
       "items": {
@@ -388,8 +413,7 @@
           { "node": 26725, "text": "Rarity: Rare\nDread Spark\nDiamond\n15% increased Magnitude of Ailments you inflict\n15% increased Magnitude of Bleeding you inflict\nDamaging Ailments deal damage 7% faster\n4% increased Attack Speed" }
         ],
         "toggles": [],
-        "useSecondWeaponSet": false,
-        "anoint": { "notable": "Thaumaturgic Generator", "reason": "Thaumaturgical Dynamism, the walls' Endurance Charge supply in the boss fight: a random charge every 5 s, weighted by the socketed skill gems' attribute requirements, each doubled by Serpent's Egg. PoB applies none of the line (unparsed), so b and n measured the same with it (Rake 94,828 and 170,138 against map monsters, EHP 16,946 and 17,585); it sits on no tree path (distance none from the Warrior start), so only the anoint grants it" }
+        "useSecondWeaponSet": false
       },
       "skills": {
         "groups": [

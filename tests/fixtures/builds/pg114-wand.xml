@@ -3,7 +3,7 @@
 	<Build level="90" targetVersion="0_1" className="Witch" ascendClassName="None" mainSocketGroup="1" viewMode="SKILLS" characterLevelAutoMode="false">
 	</Build>
 	<Tree activeSpec="1">
-		<Spec title="Default" treeVersion="0_5" classId="1" ascendClassId="0" secondaryAscendClassId="nil" nodes="" masteryEffects="">
+		<Spec title="Default" treeVersion="1_0" classId="1" ascendClassId="0" secondaryAscendClassId="nil" nodes="" masteryEffects="">
 		</Spec>
 	</Tree>
 	<Skills activeSkillSet="1">

@@ -6,7 +6,7 @@
 	</Notes>
 	<Party destination="All" append="false" ShowAdvanceTools="false"/>
 	<Tree activeSpec="1">
-		<Spec classInternalId="1" classId="1" ascendClassId="3" secondaryAscendClassId="nil" ascendancyInternalId="Witch3" masteryEffects="" treeVersion="0_5" nodes="54447,4739,18845,23710">
+		<Spec classInternalId="1" classId="1" ascendClassId="3" secondaryAscendClassId="nil" ascendancyInternalId="Witch3" masteryEffects="" treeVersion="1_0" nodes="54447,4739,18845,23710">
 		</Spec>
 	</Tree>
 	<Import exportParty="false"/>

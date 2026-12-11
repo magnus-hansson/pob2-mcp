@@ -142,6 +142,14 @@ what the script does and what is left:
    `pob-api/API/Compile.lua`: a read plan's configuration callout reads PoB's option gate in `Classes/ConfigTab.lua`
    through `debug.getupvalue` (D-519). If a release renames that upvalue, the callout reports nothing, and
    `tests/integration/compileReadPlan.test.ts` fails.
+9. When the release brings a new passive tree (PoB 0.25's `1_0` for PoE2 1.0), move the test fixtures onto it; there
+   is no backward compatibility to keep. `pnpm build`, then
+   `node scripts/retree-fixtures.mjs <plan.json|build.xml>...` re-paths each fixture's trees on the newest tree, within
+   the points each tree spent before, and prints per tree what it dropped, trimmed and added; `--check` exits 1 while a
+   fixture is not on it (or a plan no longer reads). It leaves out the golden build (`grenadator*.xml`, whose recorded
+   stats are PoB's own: re-save it in the desktop PoB of the new pin) and a fixture whose shape a test asserts by node
+   (re-author those by hand). Fixtures that copy one of these byte for byte (a run folder's plan, a sha1) are regenerated
+   after.
 
 **League launch.** Commit the new league's digest before or at its launch: the readers take only running leagues, so
 an early digest waits for its start (D-507). Re-run the digest script when poe2db's dates move; it rewrites the other

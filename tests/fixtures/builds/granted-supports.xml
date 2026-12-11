@@ -3,7 +3,7 @@
 	<Build level="60" targetVersion="0_1" className="Mercenary" ascendClassName="Gemling Legionnaire" mainSocketGroup="1" viewMode="SKILLS" characterLevelAutoMode="false">
 	</Build>
 	<Tree activeSpec="1">
-		<Spec title="Granted" treeVersion="0_5" classId="9" ascendClassId="3" secondaryAscendClassId="nil" nodes="34882,11641" masteryEffects="">
+		<Spec title="Granted" treeVersion="1_0" classId="9" ascendClassId="3" secondaryAscendClassId="nil" nodes="34882,11641" masteryEffects="">
 		</Spec>
 	</Tree>
 	<Skills activeSkillSet="1" defaultGemLevel="normalMaximum" defaultGemQuality="0" sortGemsByDPS="true" showSupportGemTypes="ALL" showLegacyGems="false" sortGemsByDPSField="CombinedDPS">

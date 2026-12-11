@@ -7,7 +7,7 @@ Written by hand from the game data for /pob2:pricing's tests (WU-163); no player
 	</Notes>
 	<Party destination="All" append="false" ShowAdvanceTools="false"/>
 	<Tree activeSpec="1">
-		<Spec title="Endgame" classInternalId="1" classId="1" ascendClassId="3" secondaryAscendClassId="nil" ascendancyInternalId="Witch3" masteryEffects="" treeVersion="0_5" nodes="54447,4739,18845,23710">
+		<Spec title="Endgame" classInternalId="1" classId="1" ascendClassId="3" secondaryAscendClassId="nil" ascendancyInternalId="Witch3" masteryEffects="" treeVersion="1_0" nodes="54447,4739,18845,23710">
 		</Spec>
 	</Tree>
 	<Import lastRealm="PoE2" lastLeague="Forbidden Rites" exportParty="false"/>
