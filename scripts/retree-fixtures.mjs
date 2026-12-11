@@ -132,11 +132,42 @@ function pathTo(tree, from, target, through, prefer) {
 }
 
 /**
+ * The fewest unallocated nodes joining the allocated nodes `from` to the nearest main-tree jewel socket not in `taken`,
+ * through nodes `through` allows: { id, path }, or null when none can be reached.
+ */
+function nearestSocket(tree, from, through, prefer, taken) {
+  const prev = new Map();
+  const queue = [];
+  for (const id of [...from].sort((a, b) => a - b)) {
+    prev.set(id, null);
+    queue.push(id);
+  }
+  for (let head = 0; head < queue.length; head++) {
+    const id = queue[head];
+    const node = tree.nodes.get(id);
+    for (const next of [...node.edges].sort((a, b) => (prefer.has(b) - prefer.has(a)) || a - b)) {
+      if (prev.has(next)) continue;
+      const n = tree.nodes.get(next);
+      const socket = n.rank === 3 && n.asc === null && !taken.has(next);
+      if (!through(node, n, socket)) continue;
+      prev.set(next, id);
+      if (socket) {
+        const out = [];
+        for (let at = next; at !== null && !from.has(at); at = prev.get(at)) out.unshift(at);
+        return { id: next, path: out };
+      }
+      queue.push(next);
+    }
+  }
+  return null;
+}
+
+/**
  * One tree re-pathed: `want` (main and ascendancy nodes, starts left out), `tags` (node → 1|2), `prefer` (nodes a
  * path of equal length goes through first, the previous stage's), on `tree` for `className`/`ascendancy`. Returns the
  * new allocation (starts left out), the tags, the dropped and the added nodes (those not in `want`).
  */
-export function repath(tree, { className, ascendancy, want, tags = new Map(), prefer = new Set(), avoid = new Set(), variants = [] }) {
+export function repath(tree, { className, ascendancy, want, tags = new Map(), prefer = new Set(), avoid = new Set(), variants = [], sockets = new Set(), relocate = new Map(), moving = true }) {
   const start = classStartOf(tree, className);
   const ascStart = ascStartOf(tree, ascendancy);
   const starts = new Set([start, ...(ascStart !== null ? [ascStart] : [])]);
@@ -155,9 +186,21 @@ export function repath(tree, { className, ascendancy, want, tags = new Map(), pr
     const opens = tree.options.get(option)?.opens;
     if (opens && opens !== className && want.includes(node)) starts.add(classStartOf(tree, opens));
   }
+  // A socket that holds a jewel stays (`sockets`, by the old ids): where an earlier stage moved its jewel (`relocate`,
+  // old id → new, shared across a file's stages), the jewel's new socket; otherwise it's placed, or, when a nearer free
+  // socket joins the tree for fewer points (or the old one isn't a socket any more), that one, and `relocate` records it.
+  const origin = new Map();
+  want = want.map((id) => {
+    const to = relocate.get(id) ?? id;
+    if (sockets.has(id)) origin.set(to, id);
+    return to;
+  });
+  const pinned = new Set(origin.keys());
+  const relocated = [];
   for (const id of want) {
     const n = tree.nodes.get(id);
-    if (!n || isStart(n) || (n.asc !== null && n.asc !== ascendancy)) dropped.push(id);
+    if (pinned.has(id) && !relocate.has(origin.get(id))) kept.push(id);
+    else if (!n || isStart(n) || (n.asc !== null && n.asc !== ascendancy)) dropped.push(id);
     else kept.push(id);
   }
   const placed = new Set();
@@ -189,7 +232,30 @@ export function repath(tree, { className, ascendancy, want, tags = new Map(), pr
       const from = sources();
       const paths = [];
       for (const id of [...left].sort((a, b) => a - b)) {
-        const p = pathTo(tree, from, id, through, prefer);
+        const n = tree.nodes.get(id);
+        const p = n && n.rank === 3 || !pinned.has(id) ? pathTo(tree, from, id, through, prefer) : null;
+        // A socket an earlier stage fixed moves again only when this stage can't reach it.
+        if (pinned.has(id) && (!relocate.has(origin.get(id)) || p === null)) {
+          const taken = new Set([...placed, ...pinned].filter((x) => x !== id));
+          const near = nearestSocket(tree, from, through, prefer, taken);
+          // Only a move onto a new tree picks the nearer socket; on its own tree a file moves a jewel only off a socket
+          // it can't reach, so a second run changes nothing.
+          if (near && near.id !== id && (p === null || (moving && near.path.length < p.length))) {
+            const old = origin.get(id);
+            relocate.set(old, near.id);
+            relocated.push([old, near.id]);
+            pinned.delete(id);
+            pinned.add(near.id);
+            origin.delete(id);
+            origin.set(near.id, old);
+            kept.splice(kept.indexOf(id), 1, near.id);
+            left.delete(id);
+            left.add(near.id);
+            paths.push({ id: near.id, path: near.path });
+            continue;
+          }
+          if (p !== null) relocate.set(origin.get(id), id);
+        }
         if (p === null) {
           dropped.push(id);
           left.delete(id);
@@ -217,10 +283,12 @@ export function repath(tree, { className, ascendancy, want, tags = new Map(), pr
     const over = [...spent].filter(([k, n]) => n > (budget.get(k) ?? 0)).map(([k]) => k);
     if (over.length === 0) break;
     const kindOf = (id) => (tree.nodes.get(id).asc ? 'asc' : `set${tagOf.get(id) ?? 0}`);
-    const leaves = [...placed].filter((id) => over.includes(kindOf(id))
+    // A socket holding a jewel is never trimmed; a node the previous stage held goes last, so no stage respecs it.
+    const leaves = [...placed].filter((id) => over.includes(kindOf(id)) && !pinned.has(id)
       && [...tree.nodes.get(id).edges].filter((e) => placed.has(e) || starts.has(e)).length <= 1);
     if (leaves.length === 0) break;
-    leaves.sort((a, b) => tree.nodes.get(a).rank - tree.nodes.get(b).rank
+    leaves.sort((a, b) => (prefer.has(a) ? 1 : 0) - (prefer.has(b) ? 1 : 0)
+      || tree.nodes.get(a).rank - tree.nodes.get(b).rank
       || (kept.includes(a) ? 1 : 0) - (kept.includes(b) ? 1 : 0) || b - a);
     const id = leaves[0];
     placed.delete(id);
@@ -229,7 +297,7 @@ export function repath(tree, { className, ascendancy, want, tags = new Map(), pr
     else added.splice(added.indexOf(id), 1);
   }
   const variantChoices = [...choices].filter(([node]) => placed.has(node)).sort(([a], [b]) => a - b).map(([node, option]) => ({ node, option }));
-  return { nodes: [...placed], tags: tagOf, dropped: dropped.sort((a, b) => a - b), overBudget: overBudget.sort((a, b) => a - b), added, variantChoices };
+  return { nodes: [...placed], tags: tagOf, dropped: dropped.sort((a, b) => a - b), overBudget: overBudget.sort((a, b) => a - b), added, variantChoices, relocated };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -246,6 +314,8 @@ function mostChosen(choices) {
 function retreePlan(plan, tree, log) {
   const { className, ascendancy } = plan.roll ?? {};
   let previous = null;
+  const relocate = new Map();
+  const moving = plan.versions?.treeVersion !== tree.version;
   for (const stage of plan.stages ?? []) {
     const t = stage.tree;
     if (!t || !Array.isArray(t.nodes)) continue;
@@ -255,7 +325,10 @@ function retreePlan(plan, tree, log) {
     const want = [...t.nodes, ...(t.ascendancyNodes ?? [])];
     // A plan's excluded nodes (D-490) are never a connector.
     const avoid = new Set((t.exclude ?? []).flatMap((e) => e.nodes ?? []));
-    const r = repath(tree, { className, ascendancy: ascendancy || null, want, tags, prefer: new Set(previous?.now ?? []), avoid, variants: t.variantChoices ?? [] });
+    const sockets = new Set((stage.items?.treeJewels ?? []).map((j) => j.node));
+    const r = repath(tree, { className, ascendancy: ascendancy || null, want, tags, prefer: new Set(previous?.now ?? []), avoid, variants: t.variantChoices ?? [], sockets, relocate, moving });
+    for (const j of stage.items?.treeJewels ?? []) if (relocate.has(j.node)) j.node = relocate.get(j.node);
+    if (Array.isArray(t.needs)) for (const need of t.needs) if (Array.isArray(need.nodes)) need.nodes = need.nodes.map((id) => relocate.get(id) ?? id);
     if (r.variantChoices.length || t.variantChoices) t.variantChoices = r.variantChoices;
     const isAsc = (id) => tree.nodes.get(id)?.asc !== null;
     const order = (ids, old) => [...old.filter((id) => ids.includes(id)), ...ids.filter((id) => !old.includes(id)).sort((a, b) => a - b)];
@@ -298,7 +371,7 @@ function retreePlan(plan, tree, log) {
       lost.push(...list.filter((j) => !keep.includes(j)).map((j) => `jewel ${j.node}`));
       stage.items[key] = keep;
     }
-    log(`stage ${stage.id}: ${want.length} → ${r.nodes.length} nodes, dropped [${r.dropped.join(',')}]${r.overBudget.length ? `, over budget [${r.overBudget.join(',')}]` : ''}, added [${r.added.join(',')}]${lost.length ? `, lost ${lost.join(', ')}` : ''}`);
+    log(`stage ${stage.id}: ${want.length} → ${r.nodes.length} nodes, dropped [${r.dropped.join(',')}]${r.overBudget.length ? `, over budget [${r.overBudget.join(',')}]` : ''}, added [${r.added.join(',')}]${r.relocated.length ? `, jewel moved ${r.relocated.map(([a, b]) => `${a}→${b}`).join(', ')}` : ''}${lost.length ? `, lost ${lost.join(', ')}` : ''}`);
     previous = { now: r.nodes, choices: t.attributeChoices ?? [] };
   }
   if (plan.versions) plan.versions.treeVersion = tree.version;
@@ -316,6 +389,7 @@ const setAttr = (tag, name, value) => tag.replace(new RegExp(`(\\s${name}=")[^"]
 const ids = (s) => (s ?? '').split(',').map((x) => x.trim()).filter((x) => /^\d+$/.test(x)).map(Number);
 
 function retreeBuild(xml, tree, log) {
+  const relocate = new Map();
   return xml.replace(/<Spec\b[^>]*?(\/>|>[\s\S]*?<\/Spec>)/g, (spec) => {
     const open = /^<Spec\b[^>]*>/.exec(spec)[0];
     if (attr(open, 'treeVersion') === tree.version && !process.env.RETREE_FORCE) return spec;
@@ -338,9 +412,11 @@ function retreeBuild(xml, tree, log) {
       for (const id of ids(m?.[1])) tags.set(id, set);
     }
     const want = all.filter((id) => !(tree.nodes.get(id) && isStart(tree.nodes.get(id))));
-    const r = repath(tree, { className: cls.name, ascendancy: asc, want, tags });
+    const sockets = new Set([...spec.matchAll(/<Socket\b[^>]*\/>/g)].filter((m) => !/itemId="0"/.test(m[0]))
+      .map((m) => Number(attr(m[0], 'nodeId'))));
+    const r = repath(tree, { className: cls.name, ascendancy: asc, want, tags, sockets, relocate });
     const startIds = all.filter((id) => tree.nodes.get(id) && isStart(tree.nodes.get(id)));
-    const order = [...all.filter((id) => startIds.includes(id) || r.nodes.includes(id)), ...r.added];
+    const order = [...all.filter((id) => startIds.includes(id) || r.nodes.includes(id)), ...r.nodes.filter((id) => !all.includes(id))];
     let out = setAttr(setAttr(open, 'nodes', order.join(',')), 'treeVersion', tree.version) + spec.slice(open.length);
     const keepIds = new Set(order);
     for (const [el, set] of [['WeaponSet1', 1], ['WeaponSet2', 2]]) {
@@ -366,12 +442,16 @@ function retreeBuild(xml, tree, log) {
       else if (/<Overrides\/>/.test(out)) out = out.replace(/<Overrides\/>/, `<Overrides>${line}</Overrides>`);
       else lost.push(`variant ${v.node} (no <Overrides> to write it in)`);
     }
+    out = out.replace(/<Socket\b[^>]*\/>/g, (tag) => {
+      const id = Number(attr(tag, 'nodeId'));
+      return relocate.has(id) && !/itemId="0"/.test(tag) ? setAttr(tag, 'nodeId', String(relocate.get(id))) : tag;
+    });
     out = out.replace(/\s*<Socket\b[^>]*nodeId="(\d+)"[^>]*\/>/g, (tag, id) => {
       if (keepIds.has(Number(id))) return tag;
       lost.push(`socket ${id}`);
       return '';
     });
-    log(`spec "${attr(open, 'title') ?? ''}": ${want.length} → ${r.nodes.length} nodes, dropped [${r.dropped.join(',')}]${r.overBudget.length ? `, over budget [${r.overBudget.join(',')}]` : ''}, added [${r.added.join(',')}]${lost.length ? `, lost ${lost.join(', ')}` : ''}`);
+    log(`spec "${attr(open, 'title') ?? ''}": ${want.length} → ${r.nodes.length} nodes, dropped [${r.dropped.join(',')}]${r.overBudget.length ? `, over budget [${r.overBudget.join(',')}]` : ''}, added [${r.added.join(',')}]${r.relocated.length ? `, jewel moved ${r.relocated.map(([a, b]) => `${a}→${b}`).join(', ')}` : ''}${lost.length ? `, lost ${lost.join(', ')}` : ''}`);
     return out;
   });
 }

@@ -4,8 +4,8 @@
  * the schema rows `tests/unit/planSchema8.test.ts`.
  *
  * - **A schema-7 plan compiles as before** (§22). `tests/fixtures/plans/schema7-ladder/plan.json` is the schema-6 ladder
- *   (`schema6-ladder`) at schema 7, its `b` respecing `m`'s Armour branch (6529, 32416) for a path of six attribute nodes
- *   to the jewel socket 26725, which holds a magic Ruby (`Data/Bases/jewel.lua`; `Data/ModJewel.lua`'s Clashing line), with
+ *   (`schema6-ladder`) at schema 7, moved onto the 1.0 tree by `scripts/retree-fixtures.mjs`, its `b` respecing `m`'s
+ *   Armour branch (6529, 32416) for a path through Price of Freedom (9908) to the jewel socket 15484, which holds a magic Ruby (`Data/Bases/jewel.lua`; `Data/ModJewel.lua`'s Clashing line), with
  *   Elemental Weakness at gem level 16; its `n` keeps `b`'s tree less the Area Damage branch (53443, 59767) with no respec,
  *   with Despair at 14 and the custom line "+1000 to maximum Energy Shield" whose reason has no coverage result. Each
  *   fixture's `record-before-schema8.json` is its compile record from the build before WU-119 (M-25's integration head,
@@ -21,10 +21,11 @@
  *   Level of all Spell Skills" (`Data/ModItem.lua`'s GlobalSpellGemsLevel lines), and on a card skeleton.
  * - **Radius jewels** (B3): From Nothing (`Data/Uniques/Special/Generated.lua`, Radius: Small, "Passives in radius of
  *   Resolute Technique can be Allocated without being connected to your tree") and Controlled Metamorphosis
- *   (`Data/Uniques/jewel.lua`, Medium Ring) in the socket 26725 above, and the node 17138 (Melee Damage), which lies in
+ *   (`Data/Uniques/jewel.lua`, Medium Ring) in the socket 58953 (off Brutal, 5710, through five attribute nodes and the
+ *   Totem branch), and the node 46674 (Attack Area), which lies in
  *   both radii and isn't linked to the stage's tree.
  * - **Granted sockets** (B3, the fix round): Voices (`Data/Uniques/jewel.lua`, "Allocates 2 Sinister Jewel sockets") in
- *   26725 grants the Sinister Jewel sockets aliased voices_jewel_slot1 and 2 (`TreeData/0_5/tree.lua`: 62152 and 26178,
+ *   58953 grants the Sinister Jewel sockets aliased voices_jewel_slot1 and 2 (`TreeData/1_0/tree.lua`: 62152 and 26178,
  *   no links), which PoB allocates itself (`Classes/PassiveSpec.lua`:1075-1225); the magic Ruby above sits in 62152.
  * - **The custom lines** (the fix round): damage lines PoB parses to the enemy's side ("Your hits can't be evaded",
  *   "Hits ignore enemy Fire Resistance", "Critical Hits ignore Enemy Monster Elemental Resistances") and a damage-taken
@@ -49,11 +50,14 @@ const judgment = (ref: string) => ({ kind: 'judgment', ref, confidence: 'L' });
 const gem = (name: string, level: number) => ({ name, level, quality: 0, enabled: true });
 const read = (file: string): Json => JSON.parse(fs.readFileSync(file, 'utf8')) as Json;
 
-/** The path from the two-stage tree's Brutal (5710) to the jewel socket 26725: six attribute nodes. */
-const SOCKET_PATH = [38323, 22928, 27373, 16725, 54811, 57703];
-const SOCKET = 26725;
-/** Melee Damage: in Resolute Technique's small radius and in 26725's Medium Ring, linked to neither tree. */
-const RADIUS_NODE = 17138;
+/** The path from the two-stage tree's Brutal (5710) to the jewel socket 58953: five attribute nodes, then the Totem branch. */
+const SOCKET_PATH = [38323, 22928, 27373, 16725, 54811, 4882, 38172, 60568, 46748, 9417, 48121];
+/** SOCKET_PATH's attribute nodes, each given a choice. */
+const SOCKET_ATTRIBUTES = [38323, 22928, 27373, 16725, 54811];
+const SOCKET = 58953;
+/** Attack Area: in Resolute Technique's small radius and in 58953's Medium Ring, linked to neither tree. */
+const RADIUS_NODE = 46674;
+const RADIUS_NAME = 'Attack Area';
 const FROM_NOTHING =
   'Rarity: Unique\nFrom Nothing\nDiamond\nRadius: Small\nPassives in radius of Resolute Technique can be Allocated without being connected to your tree\nCorrupted';
 const METAMORPHOSIS =
@@ -149,23 +153,23 @@ function cursesPlan(): Json {
   ]);
 }
 
-/** A campaign stage with the path to 26725, `jewel` in it (or none) and the radius node. */
+/** A campaign stage with the path to 58953, `jewel` in it (or none) and the radius node. */
 function radiusStage(id: string, jewel: string | null): Json {
   return stageFrom(id, 'campaign', (s) => {
     s.tree.nodes.push(...SOCKET_PATH, SOCKET, RADIUS_NODE);
-    for (const n of SOCKET_PATH) s.tree.attributeChoices.push({ node: n, attribute: 'strength' });
+    for (const n of SOCKET_ATTRIBUTES) s.tree.attributeChoices.push({ node: n, attribute: 'strength' });
     s.items.treeJewels = jewel === null ? [] : [{ node: SOCKET, text: jewel }];
   });
 }
 
 /**
- * A campaign stage with the path to 26725, `jewel` in it (or none), the Sinister sockets `listed`, and the Ruby in 62152
+ * A campaign stage with the path to 58953, `jewel` in it (or none), the Sinister sockets `listed`, and the Ruby in 62152
  * when `ruby`.
  */
 function sinisterStage(id: string, jewel: string | null, listed: number[], ruby: boolean): Json {
   return stageFrom(id, 'campaign', (s) => {
     s.tree.nodes.push(...SOCKET_PATH, SOCKET, ...listed);
-    for (const n of SOCKET_PATH) s.tree.attributeChoices.push({ node: n, attribute: 'strength' });
+    for (const n of SOCKET_ATTRIBUTES) s.tree.attributeChoices.push({ node: n, attribute: 'strength' });
     s.items.treeJewels = [...(jewel === null ? [] : [{ node: SOCKET, text: jewel }]), ...(ruby ? [{ node: SINISTER[0], text: RUBY }] : [])];
   });
 }
@@ -284,13 +288,20 @@ engineDescribe('WU-119: plan schema 8 and V1 through compile_plan (amendment 12 
       const continuity = (record: CompileRecord) =>
         Object.fromEntries(Object.keys(record.stages).map((id) => [id, codesOf(record, id, 'tree-continuity').map((x) => x.data)]));
       expect(continuity(trees8)).toEqual({ 1: [], 2: [], m: [], b: [], tmpb1: [], n: [] });
+      // What each stage drops of its predecessor, from the plan: b respecs m's Armour branch (6529, 32416) and, on the
+      // 1.0 tree, two more of m's nodes (13397, 59767) for its longer path to the socket; n drops b's Area Damage (53443).
+      const plan = treesPlan(7);
+      const nodes = (id: string) => new Set<number>(plan.stages.find((s: Json) => s.id === id).tree.nodes);
+      const dropped = (from: string, to: string) => [...nodes(from)].filter((x) => !nodes(to).has(x)).sort((x, y) => x - y);
+      expect(dropped('m', 'b')).toEqual(expect.arrayContaining([6529, 32416]));
+      expect(dropped('b', 'n')).toContain(53443);
       expect(continuity(trees7)).toEqual({
         1: [],
         2: [],
         m: [],
-        b: [{ predecessor: 'm', dropped: [6529, 32416] }],
+        b: [{ predecessor: 'm', dropped: dropped('m', 'b') }],
         tmpb1: [],
-        n: [{ predecessor: 'b', dropped: [53443, 59767] }],
+        n: [{ predecessor: 'b', dropped: dropped('b', 'n') }],
       });
     });
 
@@ -300,7 +311,8 @@ engineDescribe('WU-119: plan schema 8 and V1 through compile_plan (amendment 12 
       const [m, b, n] = [nodes('m'), nodes('b'), nodes('n')];
       const refunded = [...m].filter((x) => !b.has(x)).length;
       const added = [...b].filter((x) => !m.has(x)).length;
-      expect([refunded, added]).toEqual([2, 7]);
+      // On the 1.0 tree b refunds four of m's nodes and adds nine (its path to the socket 15484 and the socket).
+      expect([refunded, added]).toEqual([4, 9]);
       expect(trees8.stages.b.treeChange).toEqual({ from: 'm', refunded, added });
       expect(trees8.stages.n.treeChange).toEqual({ from: 'b', refunded: [...b].filter((x) => !n.has(x)).length, added: 0 });
       expect(trees8.stages.tmpb1.treeChange).toEqual({ from: 'b', refunded: 0, added: 0 });
@@ -367,7 +379,7 @@ engineDescribe('WU-119: plan schema 8 and V1 through compile_plan (amendment 12 
     });
 
     it('AC-P83: the same node without the jewel is refused as before', () => {
-      expect(unlinked).toContain(`stage fn: node ${RADIUS_NODE} (Melee Damage) is not connected to its start through untagged nodes`);
+      expect(unlinked).toContain(`stage fn: node ${RADIUS_NODE} (${RADIUS_NAME}) is not connected to its start through untagged nodes`);
     });
 
     it('§15: Voices in a connected socket grants its Sinister sockets: listed, they compile, and a jewel in one raises the stage\'s damage', () => {

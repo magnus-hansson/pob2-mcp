@@ -15,10 +15,11 @@ Written by hand from the game data for plan_from_build's tests; no player's buil
 		<ImportedBuffs name="Aura">Purity of Fire</ImportedBuffs>
 	</Party>
 	<Tree activeSpec="1">
-		<Spec title="Endgame" classInternalId="9" classId="9" ascendClassId="3" secondaryAscendClassId="nil" ascendancyInternalId="Mercenary3" masteryEffects="" treeVersion="1_0" nodes="50986,59915,7741,42500,59881,54417,49657,63526,48635,21755,43578,19223,55536,34882,11641,56608">
+		<Spec title="Endgame" classInternalId="9" classId="9" ascendClassId="3" secondaryAscendClassId="nil" ascendancyInternalId="Mercenary3" masteryEffects="" treeVersion="1_0" nodes="50986,59915,7741,42500,59881,54417,49657,63526,48635,21755,43578,19223,55536,34882,11641,28370,7628,41646,14091,23993,42981,11753">
 			<WeaponSet1 nodes="43578"/>
 			<WeaponSet2 nodes="19223"/>
 			<Sockets>
+				<Socket nodeId="11753" itemId="15"/>
 			</Sockets>
 			<Overrides>
 				<AttributeOverride strNodes="7741,42500,59881" dexNodes="54417,49657,63526" intNodes="48635,21755"/>

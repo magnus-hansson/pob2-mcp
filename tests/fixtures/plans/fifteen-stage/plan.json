@@ -1725,16 +1725,17 @@
           5710,
           22928,
           27373,
-          16725,
-          54811,
-          57703,
           43164,
           7721,
           16168,
           44659,
           6529,
-          16845,
-          63114
+          9908,
+          15484,
+          16090,
+          50302,
+          53405,
+          63470
         ],
         "ascendancyNodes": [
           13715,
@@ -1785,18 +1786,6 @@
             "attribute": "intelligence"
           },
           {
-            "node": 16725,
-            "attribute": "strength"
-          },
-          {
-            "node": 54811,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 57703,
-            "attribute": "intelligence"
-          },
-          {
             "node": 16168,
             "attribute": "strength"
           },
@@ -1805,11 +1794,7 @@
             "attribute": "dexterity"
           },
           {
-            "node": 16845,
-            "attribute": "strength"
-          },
-          {
-            "node": 63114,
+            "node": 53405,
             "attribute": "strength"
           }
         ]
@@ -1889,7 +1874,12 @@
             "text": "Rarity: NORMAL\nGrand Mana Flask\nQuality: +4%"
           }
         ],
-        "treeJewels": [],
+        "treeJewels": [
+          {
+            "node": 15484,
+            "text": "Rarity: RARE\nStage 4 Jewel 26725\nSapphire\n8% increased Melee Damage\n+7 to Strength\n4% increased maximum Life"
+          }
+        ],
         "toggles": [
           {
             "slot": "Flask 1",
@@ -2353,29 +2343,29 @@
           63393,
           54232,
           5710,
+          6015,
           22928,
           27373,
           16725,
-          54811,
-          57703,
           43164,
           7721,
           16168,
           44659,
+          6529,
+          35426,
           18629,
           18742,
           27726,
           25374,
           36629,
+          9908,
           13241,
-          13937,
-          14693,
-          16845,
-          21387,
+          15484,
+          16090,
+          50302,
           51921,
-          53719,
-          59777,
-          63114
+          53405,
+          63470
         ],
         "ascendancyNodes": [
           13715,
@@ -2420,6 +2410,10 @@
             "attribute": "intelligence"
           },
           {
+            "node": 6015,
+            "attribute": "strength"
+          },
+          {
             "node": 22928,
             "attribute": "dexterity"
           },
@@ -2432,20 +2426,16 @@
             "attribute": "strength"
           },
           {
-            "node": 54811,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 57703,
-            "attribute": "intelligence"
-          },
-          {
             "node": 16168,
             "attribute": "strength"
           },
           {
             "node": 44659,
             "attribute": "dexterity"
+          },
+          {
+            "node": 35426,
+            "attribute": "intelligence"
           },
           {
             "node": 25374,
@@ -2460,27 +2450,11 @@
             "attribute": "strength"
           },
           {
-            "node": 16845,
-            "attribute": "strength"
-          },
-          {
-            "node": 21387,
-            "attribute": "strength"
-          },
-          {
             "node": 51921,
             "attribute": "strength"
           },
           {
-            "node": 53719,
-            "attribute": "strength"
-          },
-          {
-            "node": 59777,
-            "attribute": "strength"
-          },
-          {
-            "node": 63114,
+            "node": 53405,
             "attribute": "strength"
           }
         ]
@@ -2560,7 +2534,12 @@
             "text": "Rarity: NORMAL\nGiant Mana Flask\nQuality: +5%"
           }
         ],
-        "treeJewels": [],
+        "treeJewels": [
+          {
+            "node": 15484,
+            "text": "Rarity: RARE\nStage 5 Jewel 26725\nSapphire\n9% increased Melee Damage\n+8 to Strength\n4% increased maximum Life"
+          }
+        ],
         "toggles": [
           {
             "slot": "Flask 1",
@@ -3049,13 +3028,20 @@
           39594,
           51369,
           53405,
-          13937,
-          14693,
+          4527,
+          9908,
+          10100,
+          14654,
+          15484,
+          16311,
           16845,
-          21387,
-          53719,
-          59777,
-          63114
+          20303,
+          23307,
+          32600,
+          47263,
+          52298,
+          58295,
+          59945
         ],
         "ascendancyNodes": [
           13715,
@@ -3149,23 +3135,39 @@
             "attribute": "dexterity"
           },
           {
+            "node": 4527,
+            "attribute": "strength"
+          },
+          {
+            "node": 10100,
+            "attribute": "strength"
+          },
+          {
+            "node": 14654,
+            "attribute": "strength"
+          },
+          {
             "node": 16845,
             "attribute": "strength"
           },
           {
-            "node": 21387,
+            "node": 23307,
             "attribute": "strength"
           },
           {
-            "node": 53719,
+            "node": 47263,
             "attribute": "strength"
           },
           {
-            "node": 59777,
+            "node": 52298,
             "attribute": "strength"
           },
           {
-            "node": 63114,
+            "node": 58295,
+            "attribute": "strength"
+          },
+          {
+            "node": 59945,
             "attribute": "strength"
           }
         ]
@@ -3245,7 +3247,12 @@
             "text": "Rarity: NORMAL\nColossal Mana Flask\nQuality: +6%"
           }
         ],
-        "treeJewels": [],
+        "treeJewels": [
+          {
+            "node": 15484,
+            "text": "Rarity: RARE\nStage 6 Jewel 26725\nSapphire\n10% increased Melee Damage\n+9 to Strength\n5% increased maximum Life"
+          }
+        ],
         "toggles": [
           {
             "slot": "Flask 1",
@@ -3713,24 +3720,26 @@
           22928,
           27373,
           16725,
-          54811,
-          57703,
-          26725,
           43164,
           7721,
           16168,
           44659,
           6529,
+          53443,
           58528,
           35426,
+          51248,
           18629,
           18742,
           27726,
           25374,
           36629,
           32416,
+          59767,
           45363,
           8406,
+          48631,
+          38292,
           48305,
           37629,
           55933,
@@ -3742,15 +3751,13 @@
           64327,
           62732,
           45969,
-          12276,
-          13937,
-          13980,
-          14693,
-          16845,
-          21387,
-          53719,
-          59777,
-          63114
+          9908,
+          14654,
+          15484,
+          16311,
+          20303,
+          22616,
+          32600
         ],
         "ascendancyNodes": [
           13715,
@@ -3816,14 +3823,6 @@
             "attribute": "strength"
           },
           {
-            "node": 54811,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 57703,
-            "attribute": "intelligence"
-          },
-          {
             "node": 16168,
             "attribute": "strength"
           },
@@ -3846,6 +3845,10 @@
           {
             "node": 8406,
             "attribute": "intelligence"
+          },
+          {
+            "node": 48631,
+            "attribute": "strength"
           },
           {
             "node": 48305,
@@ -3880,23 +3883,11 @@
             "attribute": "intelligence"
           },
           {
-            "node": 16845,
+            "node": 14654,
             "attribute": "strength"
           },
           {
-            "node": 21387,
-            "attribute": "strength"
-          },
-          {
-            "node": 53719,
-            "attribute": "strength"
-          },
-          {
-            "node": 59777,
-            "attribute": "strength"
-          },
-          {
-            "node": 63114,
+            "node": 22616,
             "attribute": "strength"
           }
         ]
@@ -3978,7 +3969,7 @@
         ],
         "treeJewels": [
           {
-            "node": 26725,
+            "node": 15484,
             "text": "Rarity: RARE\nStage 7 Jewel 26725\nSapphire\n11% increased Melee Damage\n+10 to Strength\n5% increased maximum Life"
           }
         ],
@@ -4445,7 +4436,6 @@
           63393,
           54232,
           5710,
-          6015,
           22928,
           27373,
           16725,
@@ -4457,7 +4447,6 @@
           44659,
           6529,
           53443,
-          35426,
           18629,
           18742,
           27726,
@@ -4467,13 +4456,7 @@
           36629,
           32416,
           59767,
-          8406,
-          48305,
-          37629,
-          55933,
-          32194,
-          28002,
-          49938,
+          53405,
           64284,
           64327,
           62732,
@@ -4488,15 +4471,24 @@
           53373,
           20645,
           8600,
+          9908,
+          15484,
+          16090,
           16845,
           17294,
           22975,
           27439,
-          30494,
+          29041,
+          31388,
           31903,
           35265,
           38876,
-          61490
+          50302,
+          51394,
+          52298,
+          58953,
+          61490,
+          63470
         ],
         "ascendancyNodes": [
           13715,
@@ -4548,10 +4540,6 @@
             "attribute": "intelligence"
           },
           {
-            "node": 6015,
-            "attribute": "strength"
-          },
-          {
             "node": 22928,
             "attribute": "dexterity"
           },
@@ -4580,10 +4568,6 @@
             "attribute": "dexterity"
           },
           {
-            "node": 35426,
-            "attribute": "intelligence"
-          },
-          {
             "node": 25374,
             "attribute": "strength"
           },
@@ -4592,32 +4576,8 @@
             "attribute": "dexterity"
           },
           {
-            "node": 8406,
-            "attribute": "intelligence"
-          },
-          {
-            "node": 48305,
+            "node": 53405,
             "attribute": "dexterity"
-          },
-          {
-            "node": 37629,
-            "attribute": "intelligence"
-          },
-          {
-            "node": 55933,
-            "attribute": "strength"
-          },
-          {
-            "node": 32194,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 28002,
-            "attribute": "intelligence"
-          },
-          {
-            "node": 49938,
-            "attribute": "strength"
           },
           {
             "node": 45969,
@@ -4648,10 +4608,6 @@
             "attribute": "strength"
           },
           {
-            "node": 30494,
-            "attribute": "strength"
-          },
-          {
             "node": 31903,
             "attribute": "strength"
           },
@@ -4661,6 +4617,10 @@
           },
           {
             "node": 38876,
+            "attribute": "strength"
+          },
+          {
+            "node": 52298,
             "attribute": "strength"
           },
           {
@@ -4744,7 +4704,16 @@
             "text": "Rarity: NORMAL\nGargantuan Mana Flask\nQuality: +8%"
           }
         ],
-        "treeJewels": [],
+        "treeJewels": [
+          {
+            "node": 15484,
+            "text": "Rarity: RARE\nStage 8 Jewel 26725\nSapphire\n12% increased Melee Damage\n+11 to Strength\n6% increased maximum Life"
+          },
+          {
+            "node": 58953,
+            "text": "Rarity: RARE\nStage 8 Jewel 26196\nSapphire\n12% increased Melee Damage\n+11 to Strength\n6% increased maximum Life"
+          }
+        ],
         "toggles": [
           {
             "slot": "Flask 1",
@@ -5213,6 +5182,7 @@
           27373,
           16725,
           54811,
+          57703,
           43164,
           7721,
           16168,
@@ -5225,6 +5195,7 @@
           27726,
           25374,
           45916,
+          55478,
           36629,
           32416,
           59767,
@@ -5234,16 +5205,12 @@
           38292,
           39594,
           51369,
-          48305,
-          37629,
-          55933,
-          32194,
-          28002,
-          49938,
+          53405,
           64284,
           53589,
           19330,
           27501,
+          48006,
           51921,
           53373,
           20645,
@@ -5256,19 +5223,21 @@
           36163,
           45503,
           56061,
-          1130,
-          11741,
+          9908,
+          15484,
+          16090,
+          16845,
           17294,
-          30494,
-          32474,
-          33393,
+          29041,
+          31388,
           35265,
-          39131,
-          42914,
-          47931,
           48670,
-          50847,
-          51299
+          50302,
+          51299,
+          51394,
+          52298,
+          58953,
+          63470
         ],
         "ascendancyNodes": [
           13715,
@@ -5340,6 +5309,10 @@
             "attribute": "dexterity"
           },
           {
+            "node": 57703,
+            "attribute": "intelligence"
+          },
+          {
             "node": 16168,
             "attribute": "strength"
           },
@@ -5368,28 +5341,8 @@
             "attribute": "strength"
           },
           {
-            "node": 48305,
+            "node": 53405,
             "attribute": "dexterity"
-          },
-          {
-            "node": 37629,
-            "attribute": "intelligence"
-          },
-          {
-            "node": 55933,
-            "attribute": "strength"
-          },
-          {
-            "node": 32194,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 28002,
-            "attribute": "intelligence"
-          },
-          {
-            "node": 49938,
-            "attribute": "strength"
           },
           {
             "node": 53589,
@@ -5404,27 +5357,11 @@
             "attribute": "intelligence"
           },
           {
-            "node": 11741,
-            "attribute": "strength"
-          },
-          {
-            "node": 30494,
-            "attribute": "strength"
-          },
-          {
-            "node": 32474,
+            "node": 16845,
             "attribute": "strength"
           },
           {
             "node": 35265,
-            "attribute": "strength"
-          },
-          {
-            "node": 39131,
-            "attribute": "strength"
-          },
-          {
-            "node": 47931,
             "attribute": "strength"
           },
           {
@@ -5433,6 +5370,10 @@
           },
           {
             "node": 51299,
+            "attribute": "strength"
+          },
+          {
+            "node": 52298,
             "attribute": "strength"
           }
         ]
@@ -5512,7 +5453,16 @@
             "text": "Rarity: NORMAL\nTranscendent Mana Flask\nQuality: +9%"
           }
         ],
-        "treeJewels": [],
+        "treeJewels": [
+          {
+            "node": 15484,
+            "text": "Rarity: RARE\nStage 9 Jewel 26725\nSapphire\n13% increased Melee Damage\n+12 to Strength\n6% increased maximum Life"
+          },
+          {
+            "node": 58953,
+            "text": "Rarity: RARE\nStage 9 Jewel 26196\nSapphire\n13% increased Melee Damage\n+12 to Strength\n6% increased maximum Life"
+          }
+        ],
         "toggles": [
           {
             "slot": "Flask 1",
@@ -5981,6 +5931,7 @@
           27373,
           16725,
           54811,
+          57703,
           43164,
           7721,
           16168,
@@ -5995,21 +5946,15 @@
           27726,
           25374,
           45916,
+          55478,
           36629,
           32416,
           59767,
           45363,
-          8406,
           48631,
           38292,
           39594,
           51369,
-          48305,
-          37629,
-          55933,
-          32194,
-          28002,
-          49938,
           53405,
           64284,
           64327,
@@ -6017,6 +5962,7 @@
           53589,
           19330,
           27501,
+          48006,
           53373,
           20645,
           19011,
@@ -6036,17 +5982,21 @@
           31419,
           39517,
           64192,
-          1130,
-          11741,
+          11753,
+          14091,
+          16845,
           17294,
-          30494,
-          32474,
+          23993,
+          29041,
+          31388,
           35265,
-          39131,
-          47931,
+          41646,
+          42981,
           48670,
-          50847,
-          51299
+          51299,
+          51394,
+          52298,
+          58953
         ],
         "ascendancyNodes": [
           13715,
@@ -6122,6 +6072,10 @@
             "attribute": "dexterity"
           },
           {
+            "node": 57703,
+            "attribute": "intelligence"
+          },
+          {
             "node": 16168,
             "attribute": "strength"
           },
@@ -6142,35 +6096,7 @@
             "attribute": "dexterity"
           },
           {
-            "node": 8406,
-            "attribute": "intelligence"
-          },
-          {
             "node": 48631,
-            "attribute": "strength"
-          },
-          {
-            "node": 48305,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 37629,
-            "attribute": "intelligence"
-          },
-          {
-            "node": 55933,
-            "attribute": "strength"
-          },
-          {
-            "node": 32194,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 28002,
-            "attribute": "intelligence"
-          },
-          {
-            "node": 49938,
             "attribute": "strength"
           },
           {
@@ -6206,15 +6132,7 @@
             "attribute": "dexterity"
           },
           {
-            "node": 11741,
-            "attribute": "strength"
-          },
-          {
-            "node": 30494,
-            "attribute": "strength"
-          },
-          {
-            "node": 32474,
+            "node": 16845,
             "attribute": "strength"
           },
           {
@@ -6222,11 +6140,7 @@
             "attribute": "strength"
           },
           {
-            "node": 39131,
-            "attribute": "strength"
-          },
-          {
-            "node": 47931,
+            "node": 41646,
             "attribute": "strength"
           },
           {
@@ -6235,6 +6149,10 @@
           },
           {
             "node": 51299,
+            "attribute": "strength"
+          },
+          {
+            "node": 52298,
             "attribute": "strength"
           }
         ]
@@ -6314,7 +6232,16 @@
             "text": "Rarity: NORMAL\nTranscendent Mana Flask\nQuality: +10%"
           }
         ],
-        "treeJewels": [],
+        "treeJewels": [
+          {
+            "node": 11753,
+            "text": "Rarity: RARE\nStage 10 Jewel 26725\nSapphire\n14% increased Melee Damage\n+13 to Strength\n7% increased maximum Life"
+          },
+          {
+            "node": 58953,
+            "text": "Rarity: RARE\nStage 10 Jewel 26196\nSapphire\n14% increased Melee Damage\n+13 to Strength\n7% increased maximum Life"
+          }
+        ],
         "toggles": [
           {
             "slot": "Flask 1",
@@ -6802,21 +6729,14 @@
           32416,
           59767,
           45363,
-          8406,
           48631,
           38292,
           39594,
-          48305,
-          37629,
-          55933,
-          32194,
-          28002,
-          49938,
-          26196,
           53405,
           64284,
           64327,
           62732,
+          45969,
           53589,
           52574,
           51921,
@@ -6838,26 +6758,41 @@
           39517,
           64192,
           24880,
+          28510,
           48670,
           17294,
           5920,
-          1130,
-          11741,
+          2864,
+          7628,
+          8600,
+          11753,
+          13279,
+          14091,
+          15182,
           16845,
-          21387,
-          30494,
-          32474,
-          33393,
+          21755,
+          22975,
+          23993,
+          27439,
+          28370,
+          29041,
+          31388,
+          31903,
           35265,
+          37612,
           38501,
-          39131,
-          41747,
-          42914,
-          47931,
-          50847,
-          51299,
+          38876,
+          41646,
+          42981,
+          48635,
+          51394,
+          52298,
+          54818,
+          56608,
+          58953,
+          61490,
           62640,
-          63114
+          63526
         ],
         "ascendancyNodes": [
           13715,
@@ -6879,12 +6814,12 @@
           ],
           "set2": [
             24880,
+            28510,
             48670,
             17294,
             5920,
             35265,
             38501,
-            51299,
             62640
           ]
         },
@@ -6958,40 +6893,16 @@
             "attribute": "dexterity"
           },
           {
-            "node": 8406,
-            "attribute": "intelligence"
-          },
-          {
             "node": 48631,
-            "attribute": "strength"
-          },
-          {
-            "node": 48305,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 37629,
-            "attribute": "intelligence"
-          },
-          {
-            "node": 55933,
-            "attribute": "strength"
-          },
-          {
-            "node": 32194,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 28002,
-            "attribute": "intelligence"
-          },
-          {
-            "node": 49938,
             "attribute": "strength"
           },
           {
             "node": 53405,
             "attribute": "dexterity"
+          },
+          {
+            "node": 45969,
+            "attribute": "intelligence"
           },
           {
             "node": 53589,
@@ -7030,11 +6941,31 @@
             "attribute": "intelligence"
           },
           {
+            "node": 28510,
+            "attribute": "strength"
+          },
+          {
             "node": 48670,
             "attribute": "dexterity"
           },
           {
-            "node": 11741,
+            "node": 2864,
+            "attribute": "strength"
+          },
+          {
+            "node": 7628,
+            "attribute": "strength"
+          },
+          {
+            "node": 8600,
+            "attribute": "strength"
+          },
+          {
+            "node": 13279,
+            "attribute": "strength"
+          },
+          {
+            "node": 15182,
             "attribute": "strength"
           },
           {
@@ -7042,15 +6973,23 @@
             "attribute": "strength"
           },
           {
-            "node": 21387,
+            "node": 21755,
             "attribute": "strength"
           },
           {
-            "node": 30494,
+            "node": 22975,
             "attribute": "strength"
           },
           {
-            "node": 32474,
+            "node": 27439,
+            "attribute": "strength"
+          },
+          {
+            "node": 28370,
+            "attribute": "strength"
+          },
+          {
+            "node": 31903,
             "attribute": "strength"
           },
           {
@@ -7058,19 +6997,39 @@
             "attribute": "strength"
           },
           {
-            "node": 39131,
+            "node": 37612,
             "attribute": "strength"
           },
           {
-            "node": 47931,
+            "node": 38876,
             "attribute": "strength"
           },
           {
-            "node": 51299,
+            "node": 41646,
             "attribute": "strength"
           },
           {
-            "node": 63114,
+            "node": 48635,
+            "attribute": "strength"
+          },
+          {
+            "node": 52298,
+            "attribute": "strength"
+          },
+          {
+            "node": 54818,
+            "attribute": "strength"
+          },
+          {
+            "node": 56608,
+            "attribute": "strength"
+          },
+          {
+            "node": 61490,
+            "attribute": "strength"
+          },
+          {
+            "node": 63526,
             "attribute": "strength"
           }
         ]
@@ -7152,7 +7111,11 @@
         ],
         "treeJewels": [
           {
-            "node": 26196,
+            "node": 11753,
+            "text": "Rarity: RARE\nStage 11 Jewel 26725\nSapphire\n15% increased Melee Damage\n+14 to Strength\n7% increased maximum Life"
+          },
+          {
+            "node": 58953,
             "text": "Rarity: RARE\nStage 11 Jewel 26196\nSapphire\n15% increased Melee Damage\n+14 to Strength\n7% increased maximum Life"
           }
         ],
@@ -7624,7 +7587,7 @@
           27373,
           16725,
           54811,
-          26725,
+          57703,
           43164,
           7721,
           16168,
@@ -7648,11 +7611,11 @@
           38292,
           39594,
           48305,
-          26196,
           53405,
           64284,
           64327,
           62732,
+          45969,
           53589,
           52574,
           51921,
@@ -7664,15 +7627,12 @@
           59006,
           33397,
           53294,
-          14654,
-          58295,
-          47263,
-          18448,
-          30141,
+          16090,
           17468,
           39517,
           64192,
           24880,
+          28510,
           48670,
           17294,
           5920,
@@ -7686,30 +7646,41 @@
           41615,
           51052,
           37956,
-          1130,
-          1200,
-          12276,
-          13937,
-          13980,
-          14511,
-          14693,
-          20874,
-          27296,
-          28982,
-          29611,
-          32474,
-          33393,
+          2864,
+          7628,
+          8600,
+          9908,
+          11753,
+          13279,
+          14091,
+          15182,
+          15484,
+          16845,
+          21755,
+          22975,
+          23993,
+          27439,
+          28370,
+          29041,
+          31388,
+          31903,
           35265,
+          37612,
           38501,
-          41747,
-          41768,
-          42914,
-          50847,
-          51299,
-          53719,
-          59777,
-          59785,
-          62640
+          38876,
+          41646,
+          42981,
+          48635,
+          50302,
+          51394,
+          52298,
+          54818,
+          56608,
+          58953,
+          61490,
+          62640,
+          63470,
+          63526
         ],
         "ascendancyNodes": [
           13715,
@@ -7722,13 +7693,13 @@
         "weaponSetNodes": {
           "set1": [
             24880,
+            28510,
             48670,
             17294,
             5920,
             4882,
             35265,
             38501,
-            51299,
             62640
           ],
           "set2": [
@@ -7789,6 +7760,10 @@
             "attribute": "dexterity"
           },
           {
+            "node": 57703,
+            "attribute": "intelligence"
+          },
+          {
             "node": 16168,
             "attribute": "strength"
           },
@@ -7825,6 +7800,10 @@
             "attribute": "dexterity"
           },
           {
+            "node": 45969,
+            "attribute": "intelligence"
+          },
+          {
             "node": 53589,
             "attribute": "strength"
           },
@@ -7837,28 +7816,12 @@
             "attribute": "intelligence"
           },
           {
-            "node": 14654,
-            "attribute": "strength"
-          },
-          {
-            "node": 58295,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 47263,
-            "attribute": "intelligence"
-          },
-          {
-            "node": 18448,
-            "attribute": "strength"
-          },
-          {
-            "node": 30141,
-            "attribute": "dexterity"
-          },
-          {
             "node": 17468,
             "attribute": "intelligence"
+          },
+          {
+            "node": 28510,
+            "attribute": "strength"
           },
           {
             "node": 48670,
@@ -7877,27 +7840,47 @@
             "attribute": "dexterity"
           },
           {
-            "node": 1200,
+            "node": 2864,
             "attribute": "strength"
           },
           {
-            "node": 20874,
+            "node": 7628,
             "attribute": "strength"
           },
           {
-            "node": 27296,
+            "node": 8600,
             "attribute": "strength"
           },
           {
-            "node": 28982,
+            "node": 13279,
             "attribute": "strength"
           },
           {
-            "node": 29611,
+            "node": 15182,
             "attribute": "strength"
           },
           {
-            "node": 32474,
+            "node": 16845,
+            "attribute": "strength"
+          },
+          {
+            "node": 21755,
+            "attribute": "strength"
+          },
+          {
+            "node": 22975,
+            "attribute": "strength"
+          },
+          {
+            "node": 27439,
+            "attribute": "strength"
+          },
+          {
+            "node": 28370,
+            "attribute": "strength"
+          },
+          {
+            "node": 31903,
             "attribute": "strength"
           },
           {
@@ -7905,23 +7888,39 @@
             "attribute": "strength"
           },
           {
-            "node": 41768,
+            "node": 37612,
             "attribute": "strength"
           },
           {
-            "node": 51299,
+            "node": 38876,
             "attribute": "strength"
           },
           {
-            "node": 53719,
+            "node": 41646,
             "attribute": "strength"
           },
           {
-            "node": 59777,
+            "node": 48635,
             "attribute": "strength"
           },
           {
-            "node": 59785,
+            "node": 52298,
+            "attribute": "strength"
+          },
+          {
+            "node": 54818,
+            "attribute": "strength"
+          },
+          {
+            "node": 56608,
+            "attribute": "strength"
+          },
+          {
+            "node": 61490,
+            "attribute": "strength"
+          },
+          {
+            "node": 63526,
             "attribute": "strength"
           }
         ]
@@ -8003,12 +8002,16 @@
         ],
         "treeJewels": [
           {
-            "node": 26725,
+            "node": 11753,
             "text": "Rarity: RARE\nStage 12 Jewel 26725\nSapphire\n16% increased Melee Damage\n+15 to Strength\n8% increased maximum Life"
           },
           {
-            "node": 26196,
+            "node": 58953,
             "text": "Rarity: RARE\nStage 12 Jewel 26196\nSapphire\n16% increased Melee Damage\n+15 to Strength\n8% increased maximum Life"
+          },
+          {
+            "node": 15484,
+            "text": "Rarity: RARE\nStage 12 Jewel 55190\nSapphire\n16% increased Melee Damage\n+15 to Strength\n8% increased maximum Life"
           }
         ],
         "toggles": [
@@ -8479,6 +8482,7 @@
           27373,
           16725,
           54811,
+          57703,
           43164,
           7721,
           16168,
@@ -8503,7 +8507,6 @@
           38292,
           39594,
           48305,
-          26196,
           53405,
           64284,
           64327,
@@ -8512,6 +8515,7 @@
           53589,
           19330,
           27501,
+          48006,
           52574,
           51921,
           53373,
@@ -8526,11 +8530,11 @@
           14654,
           58295,
           47263,
-          18448,
-          30141,
+          16090,
           17468,
           39517,
           64192,
+          24880,
           28510,
           48670,
           17294,
@@ -8555,26 +8559,25 @@
           4128,
           13474,
           34210,
-          1130,
-          1200,
-          12276,
-          13937,
-          13980,
-          14693,
-          20874,
-          27296,
-          28982,
-          29611,
-          32474,
-          33393,
+          9908,
+          11753,
+          14091,
+          15484,
+          16845,
+          23993,
+          29041,
+          31388,
           35265,
-          41747,
-          41768,
-          42914,
-          50847,
+          38501,
+          41646,
+          42981,
+          50302,
           51299,
-          59777,
-          59785
+          51394,
+          52298,
+          58953,
+          62640,
+          63470
         ],
         "ascendancyNodes": [
           13715,
@@ -8658,6 +8661,10 @@
             "attribute": "dexterity"
           },
           {
+            "node": 57703,
+            "attribute": "intelligence"
+          },
+          {
             "node": 16168,
             "attribute": "strength"
           },
@@ -8722,14 +8729,6 @@
             "attribute": "intelligence"
           },
           {
-            "node": 18448,
-            "attribute": "strength"
-          },
-          {
-            "node": 30141,
-            "attribute": "dexterity"
-          },
-          {
             "node": 17468,
             "attribute": "intelligence"
           },
@@ -8774,27 +8773,7 @@
             "attribute": "strength"
           },
           {
-            "node": 1200,
-            "attribute": "strength"
-          },
-          {
-            "node": 20874,
-            "attribute": "strength"
-          },
-          {
-            "node": 27296,
-            "attribute": "strength"
-          },
-          {
-            "node": 28982,
-            "attribute": "strength"
-          },
-          {
-            "node": 29611,
-            "attribute": "strength"
-          },
-          {
-            "node": 32474,
+            "node": 16845,
             "attribute": "strength"
           },
           {
@@ -8802,7 +8781,7 @@
             "attribute": "strength"
           },
           {
-            "node": 41768,
+            "node": 41646,
             "attribute": "strength"
           },
           {
@@ -8810,11 +8789,7 @@
             "attribute": "strength"
           },
           {
-            "node": 59777,
-            "attribute": "strength"
-          },
-          {
-            "node": 59785,
+            "node": 52298,
             "attribute": "strength"
           }
         ]
@@ -8896,8 +8871,16 @@
         ],
         "treeJewels": [
           {
-            "node": 26196,
+            "node": 11753,
+            "text": "Rarity: RARE\nStage 13 Jewel 26725\nSapphire\n17% increased Melee Damage\n+16 to Strength\n8% increased maximum Life"
+          },
+          {
+            "node": 58953,
             "text": "Rarity: RARE\nStage 13 Jewel 26196\nSapphire\n17% increased Melee Damage\n+16 to Strength\n8% increased maximum Life"
+          },
+          {
+            "node": 15484,
+            "text": "Rarity: RARE\nStage 13 Jewel 55190\nSapphire\n17% increased Melee Damage\n+16 to Strength\n8% increased maximum Life"
           }
         ],
         "toggles": [
@@ -9367,7 +9350,6 @@
           27373,
           16725,
           54811,
-          26725,
           43164,
           7721,
           16168,
@@ -9393,7 +9375,6 @@
           39594,
           51369,
           48305,
-          26196,
           53405,
           64284,
           64327,
@@ -9402,11 +9383,13 @@
           53589,
           19330,
           27501,
+          48006,
           52574,
           51921,
           53373,
           20645,
           19011,
+          5692,
           22616,
           59006,
           33397,
@@ -9415,10 +9398,6 @@
           45503,
           56061,
           14654,
-          58295,
-          47263,
-          18448,
-          30141,
           16090,
           17468,
           26798,
@@ -9430,10 +9409,11 @@
           48670,
           17294,
           5920,
+          4882,
           13241,
           10247,
           28370,
-          63526,
+          6898,
           52319,
           19122,
           41615,
@@ -9455,26 +9435,29 @@
           61438,
           49280,
           1865,
-          1130,
-          1200,
-          12276,
-          13937,
-          13980,
-          14693,
-          20874,
-          27296,
-          28982,
-          29611,
-          32474,
-          33393,
+          9417,
+          9908,
+          11753,
+          14091,
+          14205,
+          15484,
+          16311,
+          19598,
+          20303,
+          23993,
+          25753,
+          25990,
+          32600,
           35265,
-          41747,
-          41768,
-          42914,
-          50847,
+          38172,
+          41646,
+          42981,
+          43461,
+          46748,
+          48121,
           51299,
-          59777,
-          59785
+          58953,
+          60568
         ],
         "ascendancyNodes": [
           13715,
@@ -9615,22 +9598,6 @@
             "attribute": "strength"
           },
           {
-            "node": 58295,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 47263,
-            "attribute": "intelligence"
-          },
-          {
-            "node": 18448,
-            "attribute": "strength"
-          },
-          {
-            "node": 30141,
-            "attribute": "dexterity"
-          },
-          {
             "node": 17468,
             "attribute": "intelligence"
           },
@@ -9655,10 +9622,6 @@
             "attribute": "dexterity"
           },
           {
-            "node": 63526,
-            "attribute": "intelligence"
-          },
-          {
             "node": 52319,
             "attribute": "intelligence"
           },
@@ -9671,47 +9634,15 @@
             "attribute": "dexterity"
           },
           {
-            "node": 1200,
-            "attribute": "strength"
-          },
-          {
-            "node": 20874,
-            "attribute": "strength"
-          },
-          {
-            "node": 27296,
-            "attribute": "strength"
-          },
-          {
-            "node": 28982,
-            "attribute": "strength"
-          },
-          {
-            "node": 29611,
-            "attribute": "strength"
-          },
-          {
-            "node": 32474,
-            "attribute": "strength"
-          },
-          {
             "node": 35265,
             "attribute": "strength"
           },
           {
-            "node": 41768,
+            "node": 41646,
             "attribute": "strength"
           },
           {
             "node": 51299,
-            "attribute": "strength"
-          },
-          {
-            "node": 59777,
-            "attribute": "strength"
-          },
-          {
-            "node": 59785,
             "attribute": "strength"
           }
         ]
@@ -9793,12 +9724,20 @@
         ],
         "treeJewels": [
           {
-            "node": 26725,
+            "node": 11753,
             "text": "Rarity: RARE\nStage 14 Jewel 26725\nSapphire\n18% increased Melee Damage\n+17 to Strength\n9% increased maximum Life"
           },
           {
-            "node": 26196,
+            "node": 58953,
             "text": "Rarity: RARE\nStage 14 Jewel 26196\nSapphire\n18% increased Melee Damage\n+17 to Strength\n9% increased maximum Life"
+          },
+          {
+            "node": 15484,
+            "text": "Rarity: RARE\nStage 14 Jewel 55190\nSapphire\n18% increased Melee Damage\n+17 to Strength\n9% increased maximum Life"
+          },
+          {
+            "node": 19598,
+            "text": "Rarity: RARE\nStage 14 Jewel 54127\nSapphire\n18% increased Melee Damage\n+17 to Strength\n9% increased maximum Life"
           }
         ],
         "toggles": [
@@ -10268,6 +10207,7 @@
           27373,
           16725,
           54811,
+          57703,
           43164,
           7721,
           16168,
@@ -10292,7 +10232,11 @@
           38292,
           39594,
           51369,
-          26196,
+          48305,
+          37629,
+          55933,
+          32194,
+          28002,
           53405,
           64284,
           64327,
@@ -10314,10 +10258,6 @@
           45503,
           56061,
           14654,
-          58295,
-          47263,
-          18448,
-          30141,
           16090,
           17468,
           26798,
@@ -10361,34 +10301,40 @@
           39732,
           2863,
           33601,
-          1130,
-          1200,
-          2847,
-          2864,
           7628,
-          13279,
-          15182,
-          20874,
+          7720,
+          8600,
+          9908,
+          15484,
+          16311,
+          16845,
+          19598,
+          20303,
+          22975,
           23650,
-          27296,
-          28982,
-          29611,
+          25482,
+          27439,
+          29041,
+          29372,
+          31388,
           31903,
-          32474,
-          33393,
+          32600,
           35265,
-          37612,
-          41747,
-          41768,
-          42914,
-          50847,
-          52125,
-          54282,
-          54818,
-          55802,
+          36389,
+          37509,
+          38876,
+          42452,
+          51394,
+          51702,
+          51743,
+          52298,
+          53989,
           56608,
-          58814,
-          59785
+          57242,
+          57617,
+          58953,
+          61472,
+          61490
         ],
         "ascendancyNodes": [
           13715,
@@ -10426,7 +10372,7 @@
             33601,
             7628,
             23650,
-            58814
+            56608
           ]
         },
         "attributeChoices": [
@@ -10475,6 +10421,10 @@
             "attribute": "dexterity"
           },
           {
+            "node": 57703,
+            "attribute": "intelligence"
+          },
+          {
             "node": 16168,
             "attribute": "strength"
           },
@@ -10503,6 +10453,26 @@
             "attribute": "strength"
           },
           {
+            "node": 48305,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 37629,
+            "attribute": "intelligence"
+          },
+          {
+            "node": 55933,
+            "attribute": "strength"
+          },
+          {
+            "node": 32194,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 28002,
+            "attribute": "intelligence"
+          },
+          {
             "node": 53405,
             "attribute": "dexterity"
           },
@@ -10525,22 +10495,6 @@
           {
             "node": 14654,
             "attribute": "strength"
-          },
-          {
-            "node": 58295,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 47263,
-            "attribute": "intelligence"
-          },
-          {
-            "node": 18448,
-            "attribute": "strength"
-          },
-          {
-            "node": 30141,
-            "attribute": "dexterity"
           },
           {
             "node": 17468,
@@ -10591,43 +10545,23 @@
             "attribute": "strength"
           },
           {
-            "node": 1200,
-            "attribute": "strength"
-          },
-          {
-            "node": 2847,
-            "attribute": "strength"
-          },
-          {
-            "node": 2864,
-            "attribute": "strength"
-          },
-          {
             "node": 7628,
             "attribute": "strength"
           },
           {
-            "node": 13279,
+            "node": 8600,
             "attribute": "strength"
           },
           {
-            "node": 15182,
+            "node": 16845,
             "attribute": "strength"
           },
           {
-            "node": 20874,
+            "node": 22975,
             "attribute": "strength"
           },
           {
-            "node": 27296,
-            "attribute": "strength"
-          },
-          {
-            "node": 28982,
-            "attribute": "strength"
-          },
-          {
-            "node": 29611,
+            "node": 27439,
             "attribute": "strength"
           },
           {
@@ -10635,35 +10569,15 @@
             "attribute": "strength"
           },
           {
-            "node": 32474,
-            "attribute": "strength"
-          },
-          {
             "node": 35265,
             "attribute": "strength"
           },
           {
-            "node": 37612,
+            "node": 38876,
             "attribute": "strength"
           },
           {
-            "node": 41768,
-            "attribute": "strength"
-          },
-          {
-            "node": 52125,
-            "attribute": "strength"
-          },
-          {
-            "node": 54282,
-            "attribute": "strength"
-          },
-          {
-            "node": 54818,
-            "attribute": "strength"
-          },
-          {
-            "node": 55802,
+            "node": 52298,
             "attribute": "strength"
           },
           {
@@ -10671,11 +10585,7 @@
             "attribute": "strength"
           },
           {
-            "node": 58814,
-            "attribute": "strength"
-          },
-          {
-            "node": 59785,
+            "node": 61490,
             "attribute": "strength"
           }
         ]
@@ -10757,8 +10667,20 @@
         ],
         "treeJewels": [
           {
-            "node": 26196,
+            "node": 57242,
+            "text": "Rarity: RARE\nStage 15 Jewel 26725\nSapphire\n19% increased Melee Damage\n+18 to Strength\n9% increased maximum Life"
+          },
+          {
+            "node": 58953,
             "text": "Rarity: RARE\nStage 15 Jewel 26196\nSapphire\n19% increased Melee Damage\n+18 to Strength\n9% increased maximum Life"
+          },
+          {
+            "node": 15484,
+            "text": "Rarity: RARE\nStage 15 Jewel 55190\nSapphire\n19% increased Melee Damage\n+18 to Strength\n9% increased maximum Life"
+          },
+          {
+            "node": 19598,
+            "text": "Rarity: RARE\nStage 15 Jewel 54127\nSapphire\n19% increased Melee Damage\n+18 to Strength\n9% increased maximum Life"
           }
         ],
         "toggles": [
