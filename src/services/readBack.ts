@@ -52,7 +52,10 @@ export interface PobSet {
 export interface PobItemSet extends PobSet {
   /** Slot name → item id, for the slots that hold an item. */
   slots: Map<string, string>;
-  /** D-517: the set's `useSecondWeaponSet`, true only for "true", as PoB reads it (`Classes/ItemsTab.lua`:1153). */
+  /**
+   * D-517: whether weapon set 2 is the set's active one, as PoB reads it (`Classes/ItemsTab.lua` loadWeaponSet):
+   * `weaponSet="2"` (PoB 0.24+), else `useSecondWeaponSet="true"`.
+   */
   useSecondWeaponSet: boolean;
   /** D-517: slot name → its `active` flag (a flask's or charm's activation), for the slots that hold an item. */
   active: Map<string, boolean>;
@@ -124,7 +127,22 @@ export interface PobFile {
 
 const ARRAYS = new Set([
   'Spec', 'Socket', 'AttributeOverride', 'Item', 'ItemSet', 'Slot', 'SkillSet', 'Skill', 'Gem', 'ConfigSet', 'Input', 'ModRange',
+  'CustomModifierBlock',
 ]);
+
+/**
+ * PoB 0.24+ saves a config set's custom modifiers as `<CustomModifierBlock title enabled>` elements, each holding its
+ * lines, not as the `customMods` input. Read as that input: the enabled blocks' lines in order, each trimmed (PoB's
+ * BuildModList trims each line), blank ones left out; undefined when the set has no block with text.
+ */
+function customModsOfBlocks(n: Node): string | undefined {
+  const lines: string[] = [];
+  for (const block of asNodes(n.CustomModifierBlock)) {
+    if (str(block.enabled) === 'false') continue;
+    for (const line of str(block['#text']).split(/\r?\n/)) if (line.trim() !== '') lines.push(line.trim());
+  }
+  return lines.length > 0 ? lines.join('\n') : undefined;
+}
 
 type Node = Record<string, unknown>;
 
@@ -203,7 +221,11 @@ export function parsePobXml(xml: string): PobFile {
         active.set(str(slot.name), str(slot.active) === 'true');
       }
     }
-    return { id: str(set.id), title: str(set.title) || 'Default', slots, useSecondWeaponSet: str(set.useSecondWeaponSet) === 'true', active };
+    // PoB 0.24+ saves the active weapon set as `weaponSet` (1-3), an older file `useSecondWeaponSet`; PoB reads the
+    // first when it is a number (ItemsTab loadWeaponSet). Set 3 reads as false: a plan knows sets 1 and 2.
+    const weaponSet = Number(str(set.weaponSet));
+    const second = str(set.weaponSet) !== '' && Number.isFinite(weaponSet) ? weaponSet === 2 : str(set.useSecondWeaponSet) === 'true';
+    return { id: str(set.id), title: str(set.title) || 'Default', slots, useSecondWeaponSet: second, active };
   });
 
   const skillsNode = child(root, 'Skills');
@@ -245,6 +267,8 @@ export function parsePobXml(xml: string): PobFile {
       const value = input.string ?? input.number ?? input.boolean;
       inputs.set(str(input.name), str(value));
     }
+    const blocks = customModsOfBlocks(n);
+    if (blocks !== undefined) inputs.set(CUSTOM_MODS_INPUT, blocks);
     return inputs;
   };
   // D-517: each input typed as its attribute names it, as PoB's ConfigTab:Load reads it.
@@ -259,6 +283,8 @@ export function parsePobXml(xml: string): PobFile {
       } else if (input.boolean !== undefined) typed.set(name, str(input.boolean) === 'true');
       else if (input.string !== undefined) typed.set(name, str(input.string));
     }
+    const blocks = customModsOfBlocks(n);
+    if (blocks !== undefined) typed.set(CUSTOM_MODS_INPUT, blocks);
     return typed;
   };
   let configSets: PobConfigSet[] = asNodes(configNode?.ConfigSet).map((set) => ({

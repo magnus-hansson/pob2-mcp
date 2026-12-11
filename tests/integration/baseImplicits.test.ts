@@ -98,7 +98,7 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
   /** PoB's parse of an item text, its quality normalised as PoB's paste path does (ItemsTab:CreateDisplayItemFromRaw). */
   async function parsed(text: string): Promise<Json> {
     return lua(`${ITEM_FACTS}
-      local item = new('Item', ${JSON.stringify(text)})
+      local item = require('API.Util').construct('Item', ${JSON.stringify(text)})
       item:NormaliseQuality()
       item:BuildModList()
       return facts(item)`);

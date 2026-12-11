@@ -208,7 +208,7 @@ engineDescribe('WU-92: get_node_power and get_passive_upgrades on node power (D-
           if (n.allocMode or 0) ~= 0 then tags[id] = n.allocMode end
         end
       end
-      local copy = new('PassiveSpec', build, spec.treeVersion)
+      local copy = require('API.Util').construct('PassiveSpec', build, spec.treeVersion)
       copy.jewels = copyTable(spec.jewels or {})
       copy:ImportFromNodeList(nil, spec.curClassId, spec.curAscendClassId, spec.curSecondaryAscendClassId or 0, ids, tags,
         copyTable(spec.hashOverrides or {}, true), {})

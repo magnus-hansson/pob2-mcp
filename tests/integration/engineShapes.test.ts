@@ -259,7 +259,7 @@ engineDescribe('engine data shapes on the golden build (WU-09)', () => {
       expect((await f.call('lua_new_build')).isError).toBe(false);
       // ItemsTab:AddItem auto-equips without ItemSlotControl:Populate, so the socket flags are stale.
       const stale = await luaQuery<{ slot: string; inactive: boolean }>(`
-local item = new('Item', ${JSON.stringify(SOCKETED_ARMOUR)})
+local item = require('API.Util').construct('Item', ${JSON.stringify(SOCKETED_ARMOUR)})
 build.itemsTab:AddItem(item, false)
 local slot = build.itemsTab.slots['Body Armour']
 return { slot = tostring(slot.selItemId == item.id), inactive = slot.jewelSocketList[1].inactive == true }`);

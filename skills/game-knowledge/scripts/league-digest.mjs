@@ -82,6 +82,7 @@
 // Exit 0: written. Exit 1: refused (stderr), the digest unwritten (pages fetched so far stay saved). Exit 2: usage error.
 
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -577,7 +578,11 @@ export function pinFromVendor(src) {
   const versions = /treeVersionList\s*=\s*\{([^}]*)\}/.exec(read('GameVersions.lua'));
   const latest = versions && [...versions[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).pop();
   if (!latest) throw new Refusal("GameVersions.lua's treeVersionList names no tree");
-  const tree = JSON.parse(read('TreeData', latest, 'tree.json'));
+  // tree.json, or tree.lua for a tree that ships only that (PoB 0.25's 1_0), read as the same JSON by the server's
+  // own reader (build/services/luaTable.js, an ES module Node 22+ requires synchronously).
+  const tree = fs.existsSync(path.join(src, 'TreeData', latest, 'tree.json'))
+    ? JSON.parse(read('TreeData', latest, 'tree.json'))
+    : createRequire(import.meta.url)(path.join(REPO, 'build', 'services', 'luaTable.js')).parseLuaTable(read('TreeData', latest, 'tree.lua'));
   const ascendancy = (tree.classes ?? []).flatMap((c) => (c.ascendancies ?? []).map((a) => a.name ?? a.id));
   const passive = Object.values(tree.nodes ?? {})
     .map((n) => n.name)

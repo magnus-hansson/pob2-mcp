@@ -107,7 +107,7 @@ for _, k in ipairs(keys) do
     local okPlain, plain = pcall(new, 'Item', 'Rarity: Normal\\n' .. base .. '\\nSockets: S')
     row.plain = okPlain and plain.base ~= nil
     local okRune, item = pcall(function()
-      local it = new('Item', 'Rarity: Normal\\n' .. base .. '\\nSockets: S\\nRune: ${TEST_RUNE}\\n{rune}+1 to maximum Life')
+      local it = require('API.Util').construct('Item', 'Rarity: Normal\\n' .. base .. '\\nSockets: S\\nRune: ${TEST_RUNE}\\n{rune}+1 to maximum Life')
       it:UpdateRunes()
       return it
     end)

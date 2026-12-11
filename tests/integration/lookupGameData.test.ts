@@ -1223,7 +1223,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   }
 
   /**
-   * PoB's own answer for one mod: every base of PoB's base lists made into a real item (`new("Item", …)`),
+   * PoB's own answer for one mod: every base of PoB's base lists made into a real item (`require("API.Util").construct("Item", …)`),
    * and whether `item:GetModSpawnWeight(mod) > 0`. `weighed`: PoB's item crafter weighs the mod at all,
    * which it does for the item's own affix table (`item.affixes`: Item, Flask, Charm, Jewel; only on those
    * items), the corrupted-enchant list (Corruption) and the desecrated list (Desecrated mods with a
@@ -1243,7 +1243,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       local entries, affixTables = {}, {}
       for listName, list in pairs(data.itemBaseLists) do
         for _, entry in ipairs(list) do
-          local item = _G.__wu60Items[entry.name] or new('Item', 'Rarity: Rare\\nProbe\\n' .. entry.name)
+          local item = _G.__wu60Items[entry.name] or require('API.Util').construct('Item', 'Rarity: Rare\\nProbe\\n' .. entry.name)
           _G.__wu60Items[entry.name] = item
           affixTables[item.affixes] = true
           table.insert(entries, { list = listName, name = entry.name, item = item })
@@ -2451,7 +2451,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
 
   /**
    * PoB's own tiers of the "+(a-b) to maximum Life" prefix (the IncreasedLife group of the Item mods) on one base of an
-   * item type: a real item of the base (`new("Item", …)`), every mod of the family it gives a non-zero spawn weight
+   * item type: a real item of the base (`require("API.Util").construct("Item", …)`), every mod of the family it gives a non-zero spawn weight
    * (`item:GetModSpawnWeight`), the highest item level first.
    */
   const lifeTiers = (itemType: string) =>
@@ -2462,7 +2462,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
           if not base and e.base.type == ${JSON.stringify(itemType)} then base = e end
         end
       end
-      local item = new('Item', 'Rarity: RARE\\nTier Test\\n' .. base.name)
+      local item = require('API.Util').construct('Item', 'Rarity: RARE\\nTier Test\\n' .. base.name)
       local out = {}
       for id, mod in pairs(data.itemMods.Item) do
         if mod.group == 'IncreasedLife' and mod.type == 'Prefix' and type(mod[1]) == 'string'
@@ -2562,7 +2562,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       }
       // PoB reads the text back: one variant fewer, each variant's line naming its own skill, the same selected variant.
       const back = await luaQuery<{ count: number; bad: string[]; lines: number; selected: string }>(`
-        local item = new('Item', ${JSON.stringify(raw)})
+        local item = require('API.Util').construct('Item', ${JSON.stringify(raw)})
         local bad, lines = {}, 0
         for _, ml in ipairs(item.explicitModLines) do
           if ml.variantList then

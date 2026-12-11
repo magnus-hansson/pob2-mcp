@@ -70,11 +70,11 @@ engineDescribe('WU-102 fix round: a group on a weapon set takes the slot whose i
       end
       local out = { slot = plan.slot or '', slotSet = plan.slot and build.itemsTab.slots[plan.slot].weaponSet or 0, enabled = {} }
       for _, two in ipairs({ false, true }) do
-        set.useSecondWeaponSet = two
+        set.useSecondWeaponSet = two; set.weaponSet = two and 2 or 1
         rebuild()
         out.enabled[two and 'two' or 'one'] = plan.slotEnabled == true
       end
-      set.useSecondWeaponSet = false
+      set.useSecondWeaponSet = false; set.weaponSet = 1
       local function spearDps()
         build.mainSocketGroup = spear
         build.skillsTab.socketGroupList[spear].mainActiveSkill = 1

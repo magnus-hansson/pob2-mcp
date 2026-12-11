@@ -87,10 +87,10 @@ engineDescribe('WU-101: weapon set 2 measured, Spirit on both sets, and pool mov
       build.characterLevelAutoMode = false
       build.configTab:BuildModList()
       local set = build.itemsTab.activeItemSet
-      local prior = set.useSecondWeaponSet
+      local prior, priorSet = set.useSecondWeaponSet, set.weaponSet
       local warnings = {}
       local function measure(two, key)
-        set.useSecondWeaponSet = two
+        set.useSecondWeaponSet = two; set.weaponSet = two and 2 or 1
         wipeGlobalCache()
         build.buildFlag = true
         build.calcsTab:BuildOutput()
@@ -109,7 +109,7 @@ engineDescribe('WU-101: weapon set 2 measured, Spirit on both sets, and pool mov
       end
       local two = measure(true, 'two')
       local one = measure(false, 'one')
-      set.useSecondWeaponSet = prior
+      set.useSecondWeaponSet = prior; set.weaponSet = priorSet
       return { one = one, two = two, warnings = warnings }`);
   }
 

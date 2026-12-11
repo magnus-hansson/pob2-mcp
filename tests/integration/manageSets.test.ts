@@ -388,7 +388,7 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
   // AC-K26
 
   it(
-    'AC-K26: use_second_weapon_set writes useSecondWeaponSet="true" on the new item set; with set_type skill it is an error',
+    'AC-K26: use_second_weapon_set makes weapon set 2 the new item set\'s active set (PoB 0.24+ saves weaponSet="2"); with set_type skill it is an error',
     async () => {
       await freshGolden();
       const text = await sets({ set_type: 'item', action: 'create', title: 'Swap', use_second_weapon_set: true });
@@ -396,9 +396,9 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
       expect(listed.find((s) => s.title === 'Swap')).toMatchObject({ id: 2, detail: 'second weapon set: yes' });
       expect(listed.find((s) => s.id === 1)).toMatchObject({ detail: 'second weapon set: no' });
       const d = await doc();
-      expect(setById(d, 'item', 2)).toMatchObject({ title: 'Swap', useSecondWeaponSet: 'true' });
-      expect(await luaQuery<boolean>('return build.itemsTab.itemSets[2].useSecondWeaponSet == true')).toBe(true);
-      expect(await luaQuery<boolean>('return build.itemsTab.itemSets[1].useSecondWeaponSet == true')).toBe(false);
+      expect(setById(d, 'item', 2)).toMatchObject({ title: 'Swap', weaponSet: '2' });
+      expect(await luaQuery<boolean>('return build.itemsTab.itemSets[2].weaponSet == 2')).toBe(true);
+      expect(await luaQuery<boolean>('return build.itemsTab.itemSets[1].weaponSet == 2')).toBe(false);
 
       const revision = f.session.revision;
       const bad = await f.call('manage_sets', { set_type: 'skill', action: 'create', title: 'Swap', use_second_weapon_set: true });
@@ -575,7 +575,7 @@ engineDescribe('L1 sets: manage_sets and the auto-level flag on the golden build
         specs: d.specs.map((s) => s.title ?? 'Default'),
         active: d.active,
         // PoB writes an unset flag as "nil" and, once reloaded, as "false": the value is whether it is "true".
-        item: d.sets.item.map((s) => ({ id: s.id, title: s.title, secondWeaponSet: s.useSecondWeaponSet === 'true', content: content('item', s) })),
+        item: d.sets.item.map((s) => ({ id: s.id, title: s.title, secondWeaponSet: s.weaponSet === '2', content: content('item', s) })),
         skill: d.sets.skill.map((s) => ({ id: s.id, title: s.title, content: content('skill', s) })),
         config: d.sets.config.map((s) => ({ id: s.id, title: s.title, content: content('config', s) })),
       });

@@ -13,6 +13,7 @@
  *
  * The script's check and join on fixtures are in tests/unit/rulesIndex.test.ts.
  */
+import { readTreeRaw } from '../../src/services/treeFile';
 import { describe, it, expect } from '@jest/globals';
 import { spawnSync } from 'child_process';
 import fs from 'fs';
@@ -38,7 +39,8 @@ function treeNodes(): Map<string, string> {
   const versions = /treeVersionList = \{([^}]*)\}/.exec(fs.readFileSync(path.join(POB_SRC, 'GameVersions.lua'), 'utf8'))![1];
   const latest = [...versions.matchAll(/"([^"]+)"/g)].map((m) => m[1]).pop()!;
   const dir = path.join(POB_SRC, 'TreeData', latest);
-  const tree = JSON.parse(fs.readFileSync(path.join(dir, 'tree.json'), 'utf8')) as { nodes: Record<string, { name: string; ascendancyName?: string; isNotable?: boolean; isKeystone?: boolean }> };
+  // tree.json, or tree.lua read as it for a tree that ships only that (PoB 0.25's 1_0).
+  const tree = readTreeRaw(path.join(POB_SRC, 'TreeData'), latest) as { nodes: Record<string, { name: string; ascendancyName?: string; isNotable?: boolean; isKeystone?: boolean }> };
   const lua = fs.readFileSync(path.join(dir, 'tree.lua'), 'utf8');
   const out = new Map<string, string>();
   for (const [id, node] of Object.entries(tree.nodes)) {

@@ -12,6 +12,7 @@
  * - config options: `Modules/ConfigOptions` as PoB loads it;
  * - constants: `data.gameConstants`, `data.characterConstants` and `data.monsterConstants`.
  */
+import { readTreeRaw } from '../../src/services/treeFile';
 import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
@@ -124,7 +125,8 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
     // build's tree version.
     treeVersion = await luaQuery<string>('return build.spec.treeVersion');
     expect(f.session.loaded?.path ?? null).toBeNull();
-    rawTree = JSON.parse(fs.readFileSync(path.join(TREE_DATA, treeVersion, 'tree.json'), 'utf8'));
+    // tree.json, or tree.lua for a tree that ships only that (PoB 0.25's 1_0).
+    rawTree = readTreeRaw(TREE_DATA, treeVersion);
   }, ENGINE_TIMEOUT);
 
   afterAll(async () => {

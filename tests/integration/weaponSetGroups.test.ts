@@ -105,7 +105,7 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
       build.characterLevelAutoMode = false
       build.configTab:BuildModList()
       local set = build.itemsTab.activeItemSet
-      local prior, priorMain = set.useSecondWeaponSet, build.mainSocketGroup
+      local prior, priorSet, priorMain = set.useSecondWeaponSet, set.weaponSet, build.mainSocketGroup
       local groups = {}
       for i, g in ipairs(build.skillsTab.socketGroupList) do
         if not g.source then groups[#groups + 1] = { index = i, g = g } end
@@ -122,7 +122,7 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
       end
       for _, two in ipairs({ false, true }) do
         local key = two and 'two' or 'one'
-        set.useSecondWeaponSet = two
+        set.useSecondWeaponSet = two; set.weaponSet = two and 2 or 1
         build.mainSocketGroup = priorMain
         rebuild()
         local en, names = {}, {}
@@ -142,7 +142,7 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
         end
         out.figures[key] = figs
       end
-      set.useSecondWeaponSet = prior
+      set.useSecondWeaponSet = prior; set.weaponSet = priorSet
       build.mainSocketGroup = priorMain
       rebuild()
       return out`);

@@ -1,4 +1,3 @@
-import fs from "fs";
 import path from "path";
 import type {
   PassiveTreeNode,
@@ -12,6 +11,7 @@ import type {
 } from "../types.js";
 import { BuildService } from "./buildService.js";
 import { resolvePobSrc, type PobPathEnv } from "../engine/pobPath.js";
+import { readTreeRaw, treeFileOf, treeVersionsIn } from "./treeFile.js";
 
 export class TreeService {
   private treeDataCache: Map<string, TreeDataCache> = new Map();
@@ -27,7 +27,7 @@ export class TreeService {
    * Load the PoE2 passive tree graph for the given version.
    *
    * Tree data is read from the local PathOfBuilding-PoE2 checkout
-   * (<resolvePobSrc>/TreeData/<version>/tree.json) so the pathing/optimization
+   * (<resolvePobSrc>/TreeData/<version>/tree.json, or tree.lua when it ships only that) so the pathing/optimization
    * tools use the EXACT same tree the live engine does. If the requested
    * version isn't present locally (e.g. 'Unknown', or a PoE1 version string
    * from an older build), we fall back to the newest version in the checkout.
@@ -62,21 +62,14 @@ export class TreeService {
 
   private hasLocalVersion(version: string): boolean {
     if (!version || !/^\d+_\d+$/.test(version)) return false;
-    return fs.existsSync(path.join(this.getForkTreeDataDir(), version, "tree.json"));
+    return treeFileOf(this.getForkTreeDataDir(), version) !== null;
   }
 
   /** Newest PoE2 tree version present in the checkout (e.g. '0_5'). */
   private resolveDefaultVersion(): string {
     try {
-      const dir = this.getForkTreeDataDir();
-      const versions = fs
-        .readdirSync(dir)
-        .filter((v) => /^\d+_\d+$/.test(v) && fs.existsSync(path.join(dir, v, "tree.json")))
-        .sort((a, b) => {
-          const [am, an] = a.split("_").map(Number);
-          const [bm, bn] = b.split("_").map(Number);
-          return am - bm || an - bn;
-        });
+      // tree.json, or tree.lua for a version that ships only that (PoB 0.25's 1_0): treeFile.ts.
+      const versions = treeVersionsIn(this.getForkTreeDataDir());
       if (versions.length) return versions[versions.length - 1];
     } catch {
       // fall through to default
@@ -90,14 +83,14 @@ export class TreeService {
   }
 
   private loadTreeDataFromLocal(version: string): PassiveTreeData {
-    const file = path.join(this.getForkTreeDataDir(), version, "tree.json");
-    if (!fs.existsSync(file)) {
+    const dir = this.getForkTreeDataDir();
+    if (treeFileOf(dir, version) === null) {
       throw new Error(
-        `PoE2 passive tree data not found at ${file}. ` +
+        `PoE2 passive tree data not found at ${path.join(dir, version)} (tree.json or tree.lua). ` +
           "Run `mise run pob:fetch` to fetch the pinned PathOfBuilding-PoE2 checkout."
       );
     }
-    const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+    const raw = readTreeRaw(dir, version);
     const treeData = this.buildTreeDataFromJson(raw, version);
     console.error(
       `[Tree Data] Loaded ${treeData.nodes.size} nodes for version ${version} from local checkout`

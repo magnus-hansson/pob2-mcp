@@ -555,12 +555,12 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-/** A tree's newest passive tree (`TreeData/<n>_<n>/tree.json`), as the tree service takes it. */
+/** A tree's newest passive tree (`TreeData/<n>_<n>/tree.json`, or `tree.lua` alone as PoB 0.25's 1_0), as the tree service takes it. */
 function newestTree(src) {
   try {
     const versions = fs
       .readdirSync(path.join(src, 'TreeData'))
-      .filter((v) => /^\d+_\d+$/.test(v) && fs.existsSync(path.join(src, 'TreeData', v, 'tree.json')))
+      .filter((v) => /^\d+_\d+$/.test(v) && ['tree.json', 'tree.lua'].some((f) => fs.existsSync(path.join(src, 'TreeData', v, f))))
       .sort((a, b) => {
         const [am, an] = a.split('_').map(Number);
         const [bm, bn] = b.split('_').map(Number);
