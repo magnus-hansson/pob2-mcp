@@ -83,11 +83,14 @@ function wandStage(id: string, text: string): Json {
   return s;
 }
 
-/** The quality of each Chaos Bolt gem in a plan group (no `source`) of each skill set in a compiled file, by set title. */
+/**
+ * The quality of each Chaos Bolt gem in the plan's copy (the group labelled Chaos Bolt) of each skill set in a compiled
+ * file, by set title. PoB 0.25 takes the copy as the wand's own group (its `source` the wand, Modules/CalcSetup.lua:1945-1985).
+ */
 function copyQualities(xml: string): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const set of xml.matchAll(/<SkillSet [^>]*title="([^"]*)"[^>]*>([\s\S]*?)<\/SkillSet>/g)) {
-    out[set[1]] = [...set[2].matchAll(/<Skill (?![^>]*source=)[^>]*>([\s\S]*?)<\/Skill>/g)].flatMap((g) =>
+    out[set[1]] = [...set[2].matchAll(/<Skill [^>]*label="Chaos Bolt"[^>]*>([\s\S]*?)<\/Skill>/g)].flatMap((g) =>
       [...g[1].matchAll(/<Gem [^>]*nameSpec="Chaos Bolt"[^>]*>/g)].map((m) => /quality="(\d+)"/.exec(m[0])![1]),
     );
   }
@@ -233,9 +236,10 @@ engineDescribe('AC-W137 (WU-154): a granted skill\'s quality through compile_pla
       expect(Object.entries(q).find(([title]) => title.includes('{w20}'))?.[1]).toEqual(['20']);
     });
 
-    it("at schema 10 the copy keeps the plan's quality 0: the two stages measure alike and share one skill set (§26)", () => {
-      expect(speed('copy10', 'w20')).toBe(speed('copy10', 'w0'));
-      expect(speed('copy10', 'w20')).toBe(speed('copy11', 'w0'));
+    it("at schema 10 PoB 0.25 gives the copy its wand's quality too (it takes the copy as the wand's group): the stages measure as schema 11's and share one skill set", () => {
+      expect(speed('copy10', 'w20')).toBe(speed('copy11', 'w20'));
+      expect(speed('copy10', 'w0')).toBe(speed('copy11', 'w0'));
+      // One skill set; the file holds it as the last stage, beside the corrupted wand, left it.
       expect(Object.values(copyQualities(files.copy10))).toEqual([['0']]);
     });
   });

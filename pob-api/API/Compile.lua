@@ -1584,9 +1584,11 @@ local function granted_by(tree, st)
   local function add(skillId, source)
     if skillId ~= nil and out[skillId] == nil then out[skillId] = source end
   end
+  local bySlot = {}
   for _, it in ipairs(list(st.items)) do
     if it.sameAs == nil then
       local ok, item = pcall(construct, 'Item', item_text(it))
+      if ok and item then bySlot[tostring(it.slot)] = item end
       if ok and item and type(item.grantedSkills) == 'table' then
         -- The item's quality as PoB holds it once the compile adds it (BuildOps.add_item_text's NormaliseQuality; an owned
         -- item keeps its text's, D-519, keepQuality).
@@ -1597,6 +1599,25 @@ local function granted_by(tree, st)
         end
         for _, g in ipairs(item.grantedSkills) do add(g.skillId, { item = item, where = 'in ' .. tostring(it.slot) }) end
       end
+    end
+  end
+  -- PoB 0.25's default attacks: each weapon set's main-hand weapon grants the skills `data.characterMeleeSkills` lists for
+  -- it and its off hand (Modules/CalcSetup.lua:1906-1921, getCharacterMeleeSkillClass :708-717: a spear's Spear Throw).
+  local function melee_class(item)
+    if item and item.base then
+      if item.base.tags and item.base.tags.buckler then return 'Buckler' end
+      if item.base.weapon then return item.base.subType or item.base.type end
+    end
+    return 'Unarmed'
+  end
+  for _, it in ipairs(list(st.items)) do
+    if it.sameAs ~= nil then bySlot[tostring(it.slot)] = bySlot[tostring(it.sameAs)] end
+  end
+  for _, pair in ipairs({ { 'Weapon 1', 'Weapon 2' }, { 'Weapon 1 Swap', 'Weapon 2 Swap' }, { 'Weapon 1 Set 3', 'Weapon 2 Set 3' } }) do
+    local main = bySlot[pair[1]]
+    local skills = main and data.characterMeleeSkills and data.characterMeleeSkills[melee_class(main)]
+    for _, gemData in ipairs(skills and skills[melee_class(bySlot[pair[2]])] or {}) do
+      if gemData then add(gemData.grantedEffectId, { item = main, where = 'in ' .. pair[1] }) end
     end
   end
   for _, j in ipairs(parse_jewels(st)) do
@@ -1970,6 +1991,12 @@ local function build_skills(st, fresh)
       label = group.label, enabled = group.enabled ~= false, includeInFullDPS = group.includeInFullDPS == true,
       groupCount = group.groupCount, slot = slot,
     }))
+    -- PoB 0.25 takes a sourceless group whose first gem is a skill the stage grants, at the grant's level, as that grant's
+    -- group (Modules/CalcSetup.lua:1945-1985: the legacy group keeps its gems and gets the grant's `source`), so the
+    -- plan's copy of a granted skill (PG-108) is marked as the plan's (is_plan_group).
+    local made = build.skillsTab.socketGroupList[created.index]
+    made.planGroup = gi
+    made.planSlot = slot or false
     for _, gem in ipairs(list(group.gems)) do
       local captured = beast ~= nil and is_companion_gem(BuildOps.resolve_gem(gem.name))
       local added = must(('adding gem "%s" to group %d'):format(tostring(gem.name), gi), BuildOps.add_gem({
@@ -1992,18 +2019,53 @@ local function build_skills(st, fresh)
         instance.skillMinionCalcs = beast
       end
     end
+    -- The plan's first gem as the compile made it, which release_plan_groups puts back.
+    local first = made.gemList[1]
+    if first then
+      made.planFirstGem = {}
+      for k, v in pairs(first) do made.planFirstGem[k] = v end
+    end
   end
 end
 
--- D-382: the plan's groups in the active skill set are its groups without a `source`, in order. PoB's own groups
--- (a skill the tree or an item grants, Thorns, monster explosions) have one, and a MAIN-mode calculation adds them
+-- The active skill set's plan groups PoB took as a grant's group, handed back before a stage's first calculation: a later
+-- stage that keeps the skill set with another item in the slot would see the group's grant gone and remove it (CalcSetup's stale granted
+-- groups, Modules/CalcSetup.lua:2143-2150). Without its `source`, and with its first gem as the compile made it, the
+-- group is the plan's again, which this stage's grant takes as before, or which stays a copy beside it.
+local function release_plan_groups()
+  local set = build.skillsTab.skillSets and build.skillsTab.skillSets[build.skillsTab.activeSkillSetId or 1]
+  do
+    for _, group in ipairs(set and set.socketGroupList or {}) do
+      if group.planGroup ~= nil and group.source then
+        group.source, group.sourceItem, group.sourceNode = nil, nil, nil
+        group.slot = group.planSlot or nil
+        -- PoB wrote the grant's level and quality on the group's first gem (CalcSetup:2005-2028): the plan's is put back.
+        if group.planFirstGem then
+          local gem = {}
+          for k, v in pairs(group.planFirstGem) do gem[k] = v end
+          group.gemList[1] = gem
+        end
+      end
+    end
+  end
+end
+
+-- Whether `group` is the plan's: one the compile built (`planGroup`, kept when PoB takes it as a grant's group), or one
+-- without a `source` (a loaded build's own).
+local function is_plan_group(group)
+  return group.planGroup ~= nil or not group.source
+end
+M.is_plan_group = is_plan_group
+
+-- D-382: the plan's groups in the active skill set are its groups (is_plan_group), in order. PoB's own groups
+-- (a skill the tree or an item grants, Thorns, monster explosions) have a `source`, and a MAIN-mode calculation adds them
 -- at the end of the list and removes stale ones (vendor Modules/CalcSetup.lua:1501-1663), so they come before the
 -- plan's groups when a calculation runs before those are built. Returns PoB's index of each plan group, and each
 -- PoB group's number in the reply: the plan's groups first, in plan order, then PoB's own, in PoB's order.
 local function group_indices()
   local pob, number, own = {}, {}, {}
   for i, group in ipairs(build.skillsTab.socketGroupList or {}) do
-    if group.source then
+    if not is_plan_group(group) then
       own[#own + 1] = i
     else
       pob[#pob + 1] = i
@@ -2028,7 +2090,7 @@ local function plan_groups_first()
   if type(groups) ~= 'table' then return end
   local plan, own = {}, {}
   for _, group in ipairs(groups) do
-    if group.source then own[#own + 1] = group else plan[#plan + 1] = group end
+    if is_plan_group(group) then plan[#plan + 1] = group else own[#own + 1] = group end
   end
   for i, group in ipairs(plan) do groups[i] = group end
   for k, group in ipairs(own) do groups[#plan + k] = group end
@@ -2904,7 +2966,7 @@ local function companion_measure(st)
   local env = build.calcsTab and build.calcsTab.mainEnv
   local _, number = group_indices()
   for i, group in ipairs(build.skillsTab.socketGroupList or {}) do
-    if not group.source and number[i] then
+    if is_plan_group(group) and number[i] then
       for k, skill in ipairs(group.displaySkillList or {}) do
         local effect = skill.activeEffect
         local ge = effect and effect.grantedEffect
@@ -2944,7 +3006,7 @@ local function stage_spirit(st, output)
   local _, number = group_indices()
   local buffs = {}
   for i, group in ipairs(build.skillsTab.socketGroupList or {}) do
-    if not group.source and number[i] then
+    if is_plan_group(group) and number[i] then
       for k, skill in ipairs(group.displaySkillList or {}) do
         local effect = skill.activeEffect
         local measured = nil
@@ -3341,6 +3403,7 @@ function M.compile_stage(st)
       -- D-382: the stage's own skill set, before its first calculation (the off-hands' below), so the groups PoB
       -- adds for what this stage's tree and items grant go into it, not into the set the last stage left active.
       skillSetId, skillsFresh = stage_set('skill', st.skillSet, st.first)
+      release_plan_groups()
     end)
     -- The off-hands, checked against this stage's own tree and items (an item can grant a flag).
     if fresh then
