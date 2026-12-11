@@ -27,11 +27,17 @@ export const ITEM_SLOTS = [
 
 /**
  * The pinned passive tree's jewel sockets (C-46): every node with `type == "Socket"` or `containJewelSocket`
- * in `build.latestTree.nodes`, ascending, as PoB's ItemsTab orders their `Jewel <id>` slots (19 at the pin).
+ * in `build.latestTree.nodes`, ascending, as PoB's ItemsTab orders their `Jewel <id>` slots (67 at the pin: PoB 0.25's 1_0
+ * tree; the six Sinister sockets Voices grants and the Lich's Crystalline Phylactery among them).
  */
 export const TREE_JEWEL_SOCKETS = [
-  2491, 3367, 7960, 11184, 17788, 21984, 23960, 26178, 26196, 26725,
-  32763, 39087, 46882, 54127, 55190, 60735, 61419, 61834, 62152,
+  344, 2491, 3367, 6230, 7960, 11184, 11753, 13511, 15438, 15484,
+  16878, 17788, 17820, 19598, 20785, 21984, 22613, 23788, 23960, 24912,
+  25809, 25970, 26178, 26196, 26725, 27860, 28475, 28544, 29123, 31683,
+  32671, 32763, 33631, 33989, 34483, 36044, 36130, 36578, 36634, 38296,
+  38615, 39047, 39087, 40415, 41263, 42747, 42961, 45196, 46882, 47055,
+  48768, 50864, 51396, 53779, 54127, 54258, 55190, 57242, 58953, 59740,
+  60028, 60234, 60735, 61419, 61834, 62152, 63132,
 ] as const;
 
 /**
@@ -503,7 +509,7 @@ export function getLuaToolSchemas(): any[] {
     },
     {
       name: "set_tree_state",
-      description: "Set the active passive tree spec's weapon-set passives and attribute choices, without changing which nodes are allocated. weapon_set_nodes replaces the weapon-set tags: the allocated nodes listed under \"1\" or \"2\" are tagged with that weapon set (PoB applies their stats only while that weapon set is in use), and every other allocated node is untagged. attribute_choices sets attribute nodes (\"+5 to any Attribute\") to strength, dexterity or intelligence; every other node keeps its choice. Give at least one of the two. All or nothing: a node that isn't allocated, a weapon-set node PoB never tags (a keystone, an ascendancy node, a jewel socket, a class start node), a node in both weapon sets, a choice on a node that isn't an attribute node, a value other than those listed, or tags that would disconnect a node (PoB connects an untagged node only through untagged nodes, and a tagged node through untagged nodes and nodes of its own set) fails the call, naming each node and the reason, and nothing changes. Returns the tagged nodes per weapon set, the allocated nodes' attribute choices, and the resulting Str, Dex and Int.",
+      description: "Set the active passive tree spec's weapon-set passives and attribute choices, without changing which nodes are allocated. weapon_set_nodes replaces the weapon-set tags: the allocated nodes listed under \"1\" or \"2\" are tagged with that weapon set (PoB applies their stats only while that weapon set is in use), and every other allocated node is untagged. attribute_choices sets attribute nodes (\"+5 to any Attribute\") to strength, dexterity or intelligence; every other node keeps its choice. variant_choices picks an allocated multiple-choice node's option by its id (the 1.0 tree's Path Seeker, 16433: Path of the Sorceress 12795 or Path of the Warrior 57253, each opening that class's start); every other node keeps its option. Give at least one of the three. All or nothing: a node that isn't allocated, a weapon-set node PoB never tags (a keystone, an ascendancy node, a jewel socket, a class start node), a node in both weapon sets, a choice on a node that isn't an attribute node, an option on a node that isn't a multiple-choice node or that the node doesn't have, a value other than those listed, or tags that would disconnect a node (PoB connects an untagged node only through untagged nodes, and a tagged node through untagged nodes and nodes of its own set) fails the call, naming each node and the reason, and nothing changes. Returns the tagged nodes per weapon set, the allocated nodes' attribute choices and options, and the resulting Str, Dex and Int.",
       inputSchema: {
         type: "object",
         properties: {
@@ -520,6 +526,11 @@ export function getLuaToolSchemas(): any[] {
             type: "object",
             description: "Allocated attribute node ID → \"strength\", \"dexterity\" or \"intelligence\", applied over the current choices",
             additionalProperties: { type: "string", enum: ["strength", "dexterity", "intelligence"] },
+          },
+          variant_choices: {
+            type: "object",
+            description: "Allocated multiple-choice node ID → its option's ID (search_tree_nodes lists a node's options), applied over the current options",
+            additionalProperties: { type: "number" },
           },
         },
       },

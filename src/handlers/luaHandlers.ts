@@ -819,6 +819,13 @@ export async function handleSearchTreeNodes(
             textLines.push(`    - ... and ${node.stats.length - 3} more`);
           }
         }
+        // D-526: a multiple-choice node's options, by the id set_tree_state's variant_choices takes.
+        if (node.options && node.options.length > 0) {
+          textLines.push('  Options (choose with set_tree_state variant_choices):');
+          for (const option of node.options) {
+            textLines.push(`    - ${option.name} (option ${option.id})${option.chosen ? ' [CHOSEN]' : ''}: ${option.stats.join('; ')}`);
+          }
+        }
 
         textLines.push('');
       }

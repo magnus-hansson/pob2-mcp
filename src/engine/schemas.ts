@@ -317,6 +317,17 @@ export const treeSchema = z
     jewelStarts: luaArray(
       z.object({ socket: z.number().int(), start: z.number().int(), className: z.string() }).passthrough(),
     ).optional(),
+    /**
+     * D-526: the starts the chosen options of the active spec's multiple-choice nodes open (the 1.0 tree's Path Seeker;
+     * BuildOps `variant_starts`), by node. Optional, so a reply from an engine before it still reads.
+     */
+    variantStarts: luaArray(
+      z
+        .object({ node: z.number().int(), option: z.number().int(), optionName: z.string(), start: z.number().int(), className: z.string() })
+        .passthrough(),
+    ).optional(),
+    /** D-526: each allocated multiple-choice node's chosen option (BuildOps `variant_choices`), by node. */
+    variants: luaArray(z.object({ node: z.number().int(), option: z.number().int(), name: z.string() }).passthrough()).optional(),
   })
   .passthrough();
 export type TreeResult = z.infer<typeof treeSchema>;
@@ -484,6 +495,13 @@ export const searchNodesReply = baseReply.extend({
             orbit: optNumber,
             orbitIndex: optNumber,
             ascendancyName: optString,
+            /**
+             * D-526: a multiple-choice node's options (the 1.0 tree's Path Seeker): each one's id (`set_tree_state`'s
+             * `variant_choices`), name and lines, and whether the build holds it.
+             */
+            options: luaArray(
+              z.object({ id: z.number().int(), name: z.string(), stats: luaArray(z.string()), chosen: z.boolean() }).passthrough(),
+            ).optional(),
             /** PoB's point cost to allocate the node (unallocated, reachable nodes only). */
             pathDist: z.number().int().optional(),
             /** The node ids allocating it takes (PoB's `node.path`, the node itself first). */
@@ -2402,6 +2420,8 @@ export interface ActionParamsMap {
     treeVersion?: string;
     weaponSets?: Record<string, 1 | 2>;
     attributeChoices?: Record<string, AttributeChoice>;
+    /** D-526: a multiple-choice node's option by its effect id, applied over the kept options. */
+    variantChoices?: Record<string, number>;
   };
   /** `validateOnly`: parse the text and check the slot, change nothing (the reply's `id` is 0). */
   add_item_text: { text: string; slotName?: string; noAutoEquip?: boolean; validateOnly?: boolean };

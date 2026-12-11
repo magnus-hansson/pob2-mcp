@@ -413,6 +413,7 @@ async function dispatch(
       return await handleSetTreeState(luaContext, {
         weaponSetNodes: args?.weapon_set_nodes,
         attributeChoices: args?.attribute_choices,
+        variantChoices: args?.variant_choices,
       });
 
     case "create_spec":

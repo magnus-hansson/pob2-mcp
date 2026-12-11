@@ -20,7 +20,7 @@ import { engineDescribe } from '../helpers/engine';
 import { canonicalExport, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import type { EngineKind } from '../../src/engine/session';
 import type { PoBLuaApiClient } from '../../src/pobLuaBridge';
-import { ITEM_SLOTS, getLuaToolSchemas } from '../../src/server/toolSchemas';
+import { ITEM_SLOTS, WEAPON_SET_3_SLOTS, getLuaToolSchemas } from '../../src/server/toolSchemas';
 
 const ENGINE_TIMEOUT = 240_000;
 const FIXTURES = path.resolve(__dirname, '..', 'fixtures');
@@ -393,13 +393,14 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
   );
 
   it(
-    'AC-K35: add_item lists ITEM_SLOTS then Jewel <id>, ascending, for exactly the 19 tree sockets a Lua query finds',
+    'AC-K35: add_item lists ITEM_SLOTS, the third weapon set\'s slots, then Jewel <id>, ascending, for exactly the 67 tree sockets a Lua query finds',
     async () => {
       const ids = await luaQuery<number[]>(TREE_SOCKETS);
-      expect(ids).toHaveLength(19);
+      // PoB 0.25's 1_0 tree: 60 sockets, the six Sinister sockets Voices grants, and the Lich's Crystalline Phylactery.
+      expect(ids).toHaveLength(67);
       const listed = (await f.server.client.listTools()).tools.find((t) => t.name === 'add_item');
       const values = (listed!.inputSchema as { properties: Record<string, { enum?: string[] }> }).properties.slot_name.enum;
-      expect(values).toEqual([...WU11_ITEM_SLOTS, ...ids.map((id) => `Jewel ${id}`)]);
+      expect(values).toEqual([...WU11_ITEM_SLOTS, ...WEAPON_SET_3_SLOTS, ...ids.map((id) => `Jewel ${id}`)]);
       // Each listed socket is a slot PoB's ItemsTab made (`Jewel <id>`).
       const missing = await luaQuery<number[]>(`
         local ids = { ${ids.join(', ')} }
@@ -753,13 +754,14 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
 });
 
 describe('AC-K35: add_item slot enum (static)', () => {
-  it('AC-K35: add_item\'s enum is ITEM_SLOTS followed by 19 Jewel <id> slots, ascending; ITEM_SLOTS and the AC-E38 enums are unchanged (D-223)', () => {
+  it('AC-K35: add_item\'s enum is ITEM_SLOTS, the third weapon set\'s two slots, then 67 Jewel <id> slots, ascending; ITEM_SLOTS and the AC-E38 enums are unchanged (D-223)', () => {
     const schemas = getLuaToolSchemas() as Array<{ name: string; inputSchema: { properties: Record<string, { enum?: string[] }> } }>;
     const values = schemas.find((s) => s.name === 'add_item')!.inputSchema.properties.slot_name.enum!;
     expect([...ITEM_SLOTS]).toEqual(WU11_ITEM_SLOTS);
     expect(values.slice(0, WU11_ITEM_SLOTS.length)).toEqual(WU11_ITEM_SLOTS);
-    const jewels = values.slice(WU11_ITEM_SLOTS.length);
-    expect(jewels).toHaveLength(19);
+    expect(values.slice(WU11_ITEM_SLOTS.length, WU11_ITEM_SLOTS.length + 2)).toEqual([...WEAPON_SET_3_SLOTS]);
+    const jewels = values.slice(WU11_ITEM_SLOTS.length + 2);
+    expect(jewels).toHaveLength(67);
     for (const slot of jewels) expect(slot).toMatch(/^Jewel \d+$/);
     const ids = jewels.map((slot) => Number(slot.slice('Jewel '.length)));
     expect(ids).toEqual(sorted([...new Set(ids)]));

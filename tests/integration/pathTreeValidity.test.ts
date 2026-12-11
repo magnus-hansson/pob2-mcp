@@ -2,17 +2,18 @@
  * The path tools keep the tree valid in shape (WU-66, D-360; AC-K66): engine-required, in process.
  *
  * `find_path_to_node` and `get_nearby_nodes` read the engine's allocation (no `build_name`) after
- * `lua_new_build {Ranger, Pathfinder}` and `lua_set_tree` with run A's shapes (the 2026-10-11 recorded run;
- * the node lists are its plan's, see `tests/fixtures/plans/run-a-trees/plan.json`). Neither may return a path
- * that opens a second tree on a start, crosses an unallocated start, or leaves the Sorceress start by its exits
- * (4739, 44871) without Path of the Sorceress (12795) allocated.
+ * `lua_new_build {Ranger, Pathfinder}`, `lua_set_tree` with run A's shapes (the 2026-10-11 recorded run, moved to the
+ * 1.0 tree; see `tests/fixtures/plans/run-a-trees/plan.json`) and, for Path Seeker (16433, the 1.0 tree's Pathfinder
+ * multiple-choice node), `set_tree_state {variant_choices}` (D-526). Neither may return a path that opens a second tree
+ * on a start, crosses an unallocated start, or leaves the Sorceress start by its exits (4739, 44871) unless Path Seeker
+ * holds Path of the Sorceress (option 12795).
  *
  * Each returned path is checked against D-360's rule as stated, here over the pinned tree data read as plain
  * JSON (`shapeProblems`): with the path allocated, each main-tree component (class starts not joining their
  * exits) holds exactly one open start exit, each open start's exits lie in at most one component, and the
- * ascendancy nodes are one tree with their start. An open start is the allocated class start, or an allocated
- * ascendancy node with main-tree links (12795). A node `get_nearby_nodes` lists at distance d must have a
- * `find_path_to_node` path of d nodes, which the same check accepts.
+ * ascendancy nodes are one tree with their start. An open start is the allocated class start, or a class start the
+ * chosen option of an allocated multiple-choice node opens (`get_tree`'s `variantStarts`). A node `get_nearby_nodes`
+ * lists at distance d must have a `find_path_to_node` path of d nodes, which the same check accepts.
  */
 import fs from 'fs';
 import path from 'path';
@@ -32,13 +33,16 @@ const stageOf = (id: string): Json => PLAN.stages.find((s: Json) => s.id === id)
 
 /** Run A's stage 1 (plan.json, stage "1"): the 7 nodes off the Ranger start's exit 56651. */
 const RUN_A_STAGE_1 = [56651, 35234, 35660, 18548, 28992, 22795, 42781];
-/** Run A's stage 6 tree off the Sorceress exit 44871 (plan.json, stage "6"), which holds Arcane Mixtures. */
+/** Arcane Mixtures, off the Sorceress exit 44871 (run A's stage-6 branch on the 0.5 tree). */
 const ARCANE_MIXTURES = 46972;
 /** Heavy Ammunition, on run A's tree off the Ranger exit 13828 (stage 2). */
 const HEAVY_AMMUNITION = 11826;
+/** Path Seeker, the Pathfinder's multiple-choice node, and its two options' effect ids. */
+const PATH_SEEKER = 16433;
 const PATH_OF_THE_SORCERESS = 12795;
-/** The Pathfinder path from its start to 12795 (Passive Points, Path Seeker): 1583 - 12183 - 16433 - 12795. */
-const TO_12795 = [12183, 16433];
+const PATH_OF_THE_WARRIOR = 57253;
+/** The Pathfinder path from its start to Path Seeker: 1583 - 12183 (Passive Points) - 16433. */
+const TO_PATH_SEEKER = [12183, PATH_SEEKER];
 
 // ---------------------------------------------------------------------------------------------------
 // The pinned tree data, read here as plain JSON
@@ -64,6 +68,7 @@ const classStart = (name: string): number =>
   Number(Object.entries<Json>(TREE.nodes).find(([, n]) => (n.classesStart ?? []).includes(name))![0]);
 const RANGER_START = classStart('Ranger');
 const SORCERESS_START = classStart('Sorceress');
+const WARRIOR_START = classStart('Warrior');
 const PATHFINDER_START = Number(
   Object.entries<Json>(TREE.nodes).find(([, n]) => n.isAscendancyStart === true && n.ascendancyName === 'Pathfinder')![0],
 );
@@ -88,14 +93,17 @@ function components(ids: Iterable<number>, joins: (a: number, b: number) => bool
   return out;
 }
 
-/** D-360's rule over an allocation (start nodes included, as PoB allocates them): the broken parts, or []. */
-function shapeProblems(allocation: Iterable<number>): string[] {
+/**
+ * D-360's rule over an allocation (start nodes included, as PoB allocates them) and the class starts its multiple-choice
+ * nodes' options open (`opened`): the broken parts, or [].
+ */
+function shapeProblems(allocation: Iterable<number>, opened: Iterable<number> = []): string[] {
   const alloc = new Set(allocation);
   const problems: string[] = [];
-  // The open starts and their exits: the allocated class start, and each allocated ascendancy node with main-tree links.
+  // The open starts and their exits: the allocated class start, and each start an option opens.
   const exitStart = new Map<number, number>();
-  for (const id of alloc) {
-    if (isClassStart(id) || (nodeOf(id).ascendancyName !== undefined && !isStart(id))) {
+  for (const id of [...alloc, ...opened]) {
+    if (isClassStart(id)) {
       for (const e of mainLinks(id)) exitStart.set(e, id);
     }
   }
@@ -119,16 +127,31 @@ const bracketIds = (text: string): number[] => [...text.matchAll(/\[(\d+)\]/g)].
 engineDescribe('WU-66: the path tools keep the tree valid in shape (D-360, AC-K66)', () => {
   let f: SessionFixture;
 
-  /** A new Ranger/Pathfinder build holding `nodes` (main-tree and ascendancy), and its allocation as PoB holds it. */
-  async function allocate(nodes: number[]): Promise<Set<number>> {
+  /** The class starts the build's options open (`get_tree`'s `variantStarts`), as `allocate` last read them. */
+  let opened: number[] = [];
+
+  /**
+   * A new Ranger/Pathfinder build holding `nodes` (main-tree and ascendancy) and the `options` of its multiple-choice
+   * nodes (`set_tree_state`'s `variant_choices`), and its allocation as PoB holds it.
+   */
+  async function allocate(nodes: number[], options: Record<number, number> = {}): Promise<Set<number>> {
     expect((await f.call('lua_new_build', { class_name: 'Ranger', ascendancy: 'Pathfinder' })).isError).toBe(false);
+    if (Object.keys(options).length > 0) {
+      // The options first, on the ascendancy nodes alone: a start an option opens holds nodes PoB keeps only once open.
+      const asc = await f.call('lua_set_tree', { nodes: nodes.filter((id) => nodeOf(id).ascendancyName !== undefined).map(String) });
+      expect(asc.isError).toBe(false);
+      const chosen = await f.call('set_tree_state', { variant_choices: options });
+      expect([chosen.isError, chosen.text]).toEqual([false, expect.stringContaining('chosen')]);
+    }
     const set = await f.call('lua_set_tree', { nodes: nodes.map(String) });
     expect(set.isError).toBe(false);
     const { value } = await f.session.run({ tool: 'test:path-tools', kind: 'read' }, (ctx) => ctx.client.getTree());
     const held = new Set<number>((value.nodes ?? []).map(Number));
     // PoB keeps every node it was given (a valid shape to start from) and allocates the two starts itself.
     expect(sorted(held)).toEqual(sorted(new Set([...nodes, RANGER_START, PATHFINDER_START])));
-    expect(shapeProblems(held)).toEqual([]);
+    expect((value.variants ?? []).map((v) => [v.node, v.option])).toEqual(Object.entries(options).map(([n, o]) => [Number(n), o]));
+    opened = (value.variantStarts ?? []).map((v) => v.start);
+    expect(shapeProblems(held, opened)).toEqual([]);
     return held;
   }
 
@@ -147,7 +170,7 @@ engineDescribe('WU-66: the path tools keep the tree valid in shape (D-360, AC-K6
   /** The path is one D-360 allows from `held`: it crosses no start, and the allocation it makes is valid in shape. */
   function expectValid(held: Set<number>, path: number[]): void {
     expect(path.filter(isStart)).toEqual([]);
-    expect(shapeProblems([...held, ...path])).toEqual([]);
+    expect(shapeProblems([...held, ...path], opened)).toEqual([]);
   }
 
   /** `get_nearby_nodes`' nodes by distance (the tool lists up to 10 per distance). */
@@ -182,13 +205,17 @@ engineDescribe('WU-66: the path tools keep the tree valid in shape (D-360, AC-K6
     await f?.close();
   }, 60_000);
 
-  it('the tree data: the Ranger start leaves by 13828 and 56651, and 12795 links the Sorceress start\'s exits 4739 and 44871', () => {
+  it('the tree data: the Ranger start leaves by 13828 and 56651, the Sorceress start by 4739 and 44871, and Path Seeker opens the Sorceress or the Warrior start', () => {
     expect(mainLinks(RANGER_START)).toEqual([13828, 56651]);
     expect(mainLinks(SORCERESS_START)).toEqual([4739, 44871]);
-    expect(mainLinks(PATH_OF_THE_SORCERESS)).toEqual([4739, 44871]);
-    expect(nodeOf(PATH_OF_THE_SORCERESS).name).toBe('Path of the Sorceress');
-    expect([...links.get(PATHFINDER_START)!]).toContain(TO_12795[0]);
-    expect([...links.get(TO_12795[1])!]).toContain(PATH_OF_THE_SORCERESS);
+    const seeker = nodeOf(PATH_SEEKER);
+    expect([seeker.name, seeker.isMultipleChoiceVariant, mainLinks(PATH_SEEKER)]).toEqual(['Path Seeker', true, []]);
+    expect(seeker.options.map((o: Json) => [o.effectId, o.name, o.stats[0]])).toEqual([
+      [PATH_OF_THE_SORCERESS, 'Path of the Sorceress', "Can Allocate Passive Skills from the Sorceress's starting point"],
+      [PATH_OF_THE_WARRIOR, 'Path of the Warrior', "Can Allocate Passive Skills from the Warrior's starting point"],
+    ]);
+    expect([...links.get(PATHFINDER_START)!]).toContain(TO_PATH_SEEKER[0]);
+    expect([...links.get(TO_PATH_SEEKER[0])!]).toContain(PATH_SEEKER);
   });
 
   it(
@@ -210,13 +237,16 @@ engineDescribe('WU-66: the path tools keep the tree valid in shape (D-360, AC-K6
   );
 
   it(
-    'AC-K66: a start that holds no tree is left by one exit: the bare Ranger start reaches 56651, and an allocated 12795 reaches 4739, in one node',
+    'AC-K66: a start that holds no tree is left by one exit: the bare Ranger start reaches 56651, and Path Seeker on Path of the Sorceress reaches 4739, in one node',
     async () => {
       const bare = await allocate([]);
       expect(await pathTo(56651)).toEqual([56651]);
       await expectNearbyValid(bare, 3);
 
-      const held = await allocate([...RUN_A_STAGE_1, ...TO_12795, PATH_OF_THE_SORCERESS]);
+      const held = await allocate([...RUN_A_STAGE_1, ...TO_PATH_SEEKER], { [PATH_SEEKER]: PATH_OF_THE_SORCERESS });
+      expect(opened).toEqual([SORCERESS_START]);
+      const tree = await f.call('find_path_to_node', { target_node_id: '4739' });
+      expect(tree.text).toContain(`Open start from a multiple-choice node: the Sorceress start (node ${SORCERESS_START}), by Path of the Sorceress (option ${PATH_OF_THE_SORCERESS}) on node ${PATH_SEEKER}.`);
       expect(await pathTo(4739)).toEqual([4739]);
       expect(await pathTo(44871)).toEqual([44871]);
       await expectNearbyValid(held, 3);
@@ -225,32 +255,37 @@ engineDescribe('WU-66: the path tools keep the tree valid in shape (D-360, AC-K6
   );
 
   it(
-    'AC-K66: without 12795, no path leaves the Sorceress start by 4739 or 44871: neither through 12795 nor through the unallocated start',
+    'AC-K66: with Path Seeker on Path of the Warrior, or on no option, no path leaves the Sorceress start by 4739 or 44871',
     async () => {
-      const held = await allocate([...RUN_A_STAGE_1, ...TO_12795]);
-      for (const target of [4739, 44871, 31326]) {
-        const p = await pathTo(target);
-        if (p !== null) {
-          expectValid(held, p);
-          expect(p).not.toContain(PATH_OF_THE_SORCERESS);
-          expect(p).not.toContain(SORCERESS_START);
+      for (const options of [{ [PATH_SEEKER]: PATH_OF_THE_WARRIOR }, {}] as Array<Record<number, number>>) {
+        const held = await allocate([...RUN_A_STAGE_1, ...TO_PATH_SEEKER], options);
+        expect(opened).toEqual(Object.keys(options).length > 0 ? [WARRIOR_START] : []);
+        for (const target of [4739, 44871, 31326]) {
+          const p = await pathTo(target);
+          if (p !== null) {
+            expectValid(held, p);
+            expect(p).not.toContain(SORCERESS_START);
+          }
         }
+        await expectNearbyValid(held, 3);
       }
-      // 12795 itself is reached inside the ascendancy, and nothing beyond it in the main tree.
-      expect(await pathTo(PATH_OF_THE_SORCERESS)).toEqual([PATH_OF_THE_SORCERESS]);
-      await expectNearbyValid(held, 3);
+      // The Warrior's option opens the Warrior start: its exit 38646 is one node away.
+      await allocate([...RUN_A_STAGE_1, ...TO_PATH_SEEKER], { [PATH_SEEKER]: PATH_OF_THE_WARRIOR });
+      expect(await pathTo(38646)).toEqual([38646]);
     },
     ENGINE_TIMEOUT,
   );
 
   it(
-    'AC-K66: with run A\'s Sorceress tree off 4739 and 12795, no path opens a second Sorceress tree by 44871 (run A\'s Arcane Mixtures branch)',
+    'AC-K66: with run A\'s stage-5 Sorceress tree off 4739 (Path Seeker on Path of the Sorceress), no path opens a second Sorceress tree by 44871',
     async () => {
       const stage5 = stageOf('5');
       const nodes = [...stage5.tree.nodes.filter((n: number) => !RUN_A_STAGE_1.includes(n)), ...stage5.tree.ascendancyNodes];
-      const held = await allocate(nodes);
+      const options = Object.fromEntries(stage5.tree.variantChoices.map((v: Json) => [v.node, v.option]));
+      expect(options[PATH_SEEKER]).toBe(PATH_OF_THE_SORCERESS);
+      const held = await allocate(nodes, options);
       expect(held.has(4739)).toBe(true);
-      expect(held.has(PATH_OF_THE_SORCERESS)).toBe(true);
+      expect(opened).toEqual([SORCERESS_START]);
       for (const target of [ARCANE_MIXTURES, 44871]) {
         const p = await pathTo(target);
         if (p !== null) expectValid(held, p);

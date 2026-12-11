@@ -14,7 +14,7 @@
  *   finding (it reads the written level, 20). On `m`, and on a support gem (Rage I), V1 reports `corruption`.
  * - **A unique jewel's variant** (§14, the spike): Prism of Belief (`Data/Uniques/Special/Generated.lua`:76-105, a
  *   Diamond, one variant per skill gem, "+(1-3) to Level of all <skill> Skills") written with two of its variants and its
- *   `Selected Variant` line, in the socket 26725 the Warrior's tree reaches (compileSchema8's path): the selected
+ *   `Selected Variant` line, in the socket 15484 the Warrior's tree reaches off Brutal (5710), through Price of Freedom: the selected
  *   variant's line alone applies (Boneshatter's level +3 with variant 1, unchanged with variant 2).
  * - **D1-tree's fields** (§8, §9): `tree.start`, `tree.end` and `tree.search` compile and change no figure.
  */
@@ -36,9 +36,11 @@ const read = (file: string): Json => JSON.parse(fs.readFileSync(file, 'utf8')) a
 const CLUB = 'Rarity: Normal\nWooden Club';
 const SHIELD = 'Rarity: Magic\nHale Splintered Tower Shield\n+40 to maximum Life';
 const MACE = 'Rarity: Normal\nSlim Mace';
-/** The two-stage fixture's path from Brutal (5710) to the jewel socket 26725 (compileSchema8). */
-const SOCKET_PATH = [38323, 22928, 27373, 16725, 54811, 57703];
-const SOCKET = 26725;
+/** The two-stage fixture's path from Brutal (5710) to the jewel socket 15484 on the 1.0 tree (compileSchema9Start's). */
+const SOCKET_PATH = [38323, 22928, 27373, 53405, 16090, 50302, 63470, 9908];
+/** SOCKET_PATH's attribute nodes, each given a choice. */
+const SOCKET_ATTRIBUTES = [38323, 22928, 27373, 53405];
+const SOCKET = 15484;
 
 /** Prism of Belief as `Data/Uniques/Special/Generated.lua` writes it, with two of its variants and the selected one. */
 const prism = (variant: number) =>
@@ -97,10 +99,10 @@ const corrupted = (corrupt: boolean, support = false) => (s: Json) => {
   if (support) gems[1].corrupt = 'plus_one_level';
 };
 
-/** The socket path from Brutal to 26725, `jewel` in it. */
+/** The socket path from Brutal to 15484, `jewel` in it. */
 const socketed = (jewel: string) => (s: Json) => {
   s.tree.nodes.push(...SOCKET_PATH, SOCKET);
-  for (const n of SOCKET_PATH) s.tree.attributeChoices.push({ node: n, attribute: 'strength' });
+  for (const n of SOCKET_ATTRIBUTES) s.tree.attributeChoices.push({ node: n, attribute: 'strength' });
   s.items.treeJewels = [{ node: SOCKET, text: jewel }];
 };
 

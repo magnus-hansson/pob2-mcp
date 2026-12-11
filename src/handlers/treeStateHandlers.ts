@@ -6,6 +6,8 @@
  * - `weapon_set_nodes` (`{"1"?: ids, "2"?: ids}`) replaces the tags: the listed nodes get that weapon set
  *   and every other allocated node gets none.
  * - `attribute_choices` (`{id: "strength"|"dexterity"|"intelligence"}`) is applied over the kept choices.
+ * - `variant_choices` (`{id: effectId}`, D-526) picks a multiple-choice node's option (the 1.0 tree's Path Seeker:
+ *   Path of the Sorceress or Path of the Warrior), applied over the kept options.
  * - All-or-nothing: any bad entry fails the call, naming each node and the reason, and changes nothing.
  *   The argument shapes are checked here; the engine checks each node (allocated, taggable, an attribute
  *   node) and that the allocation stays the same, putting the spec back if it wouldn't.
@@ -21,6 +23,7 @@ export type TreeStateContext = Pick<LuaHandlerContext, "getLuaClient" | "ensureL
 export interface SetTreeStateArgs {
   weaponSetNodes?: unknown;
   attributeChoices?: unknown;
+  variantChoices?: unknown;
 }
 
 const WEAPON_SETS = ["1", "2"] as const;
@@ -31,6 +34,7 @@ const OVERRIDE_ATTRS: Record<AttributeChoice, string> = { strength: "strNodes", 
 interface Request {
   weaponSets?: Record<string, 1 | 2>;
   attributeChoices?: Record<string, AttributeChoice>;
+  variantChoices?: Record<string, number>;
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -98,9 +102,24 @@ function parseArgs(args: SetTreeStateArgs): Request {
     if (Object.keys(args.attributeChoices).length > 0) req.attributeChoices = choices;
   }
 
+  if (args.variantChoices != null) {
+    if (!isObject(args.variantChoices)) {
+      throw new Error('variant_choices must be an object of node id to option id, such as {"16433": 12795}');
+    }
+    const options: Record<string, number> = {};
+    for (const [key, value] of Object.entries(args.variantChoices)) {
+      const id = nodeId(key);
+      const option = nodeId(value);
+      if (id === undefined) problems.push(`node ${JSON.stringify(key)} in variant_choices: not a node id`);
+      else if (option === undefined) problems.push(`node ${id}: the option must be an option id, not ${JSON.stringify(value)}`);
+      else options[id] = Number(option);
+    }
+    if (Object.keys(args.variantChoices).length > 0) req.variantChoices = options;
+  }
+
   if (problems.length > 0) throw new Error(problems.join("; "));
-  if (!req.weaponSets && !req.attributeChoices) {
-    throw new Error("nothing to set: give weapon_set_nodes, attribute_choices or both");
+  if (!req.weaponSets && !req.attributeChoices && !req.variantChoices) {
+    throw new Error("nothing to set: give weapon_set_nodes, attribute_choices, variant_choices or more than one");
   }
   return req;
 }
@@ -142,10 +161,17 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const listOf = (ids: number[]) => (ids.length > 0 ? ids.join(", ") : "none");
 const statValue = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? String(Math.round(v * 100) / 100) : "unknown");
 
-function render(req: Request, state: SpecTreeState, allocated: Set<number>, stats: Record<string, unknown>): string {
+function render(
+  req: Request,
+  state: SpecTreeState,
+  allocated: Set<number>,
+  stats: Record<string, unknown>,
+  variants: ReadonlyArray<{ node: number; option: number; name: string }>,
+): string {
   const changed: string[] = [];
   if (req.weaponSets) changed.push("weapon-set tags replaced");
   if (req.attributeChoices) changed.push(`${plural(Object.keys(req.attributeChoices).length, "attribute choice", "attribute choices")} applied`);
+  if (req.variantChoices) changed.push(`${plural(Object.keys(req.variantChoices).length, "option", "options")} chosen`);
   const lines = ["=== Tree State (active passive tree spec) ===", "", `✅ ${changed.join("; ")}.`, ""];
   for (const set of WEAPON_SETS) {
     const ids = state.weaponSets[set];
@@ -155,6 +181,10 @@ function render(req: Request, state: SpecTreeState, allocated: Set<number>, stat
   for (const choice of ATTRIBUTE_CHOICES) {
     const ids = state.choices[choice].filter((id) => allocated.has(id));
     lines.push(`  ${ATTRIBUTE_NAMES[choice]} (${ids.length}): ${listOf(ids)}`);
+  }
+  if (variants.length > 0) {
+    lines.push("", "Options of allocated multiple-choice nodes:");
+    for (const v of variants) lines.push(`  ${v.node}: ${v.name} (option ${v.option})`);
   }
   lines.push("", `Attributes: Str ${statValue(stats.Str)}, Dex ${statValue(stats.Dex)}, Int ${statValue(stats.Int)}`);
   return lines.join("\n");
@@ -178,10 +208,12 @@ export async function handleSetTreeState(context: TreeStateContext, args: SetTre
       treeVersion: current.treeVersion,
       ...(req.weaponSets ? { weaponSets: req.weaponSets } : {}),
       ...(req.attributeChoices ? { attributeChoices: req.attributeChoices } : {}),
+      ...(req.variantChoices ? { variantChoices: req.variantChoices } : {}),
     });
     const state = activeSpecTreeState(await luaClient.exportBuildXml());
     const stats = await luaClient.getStats(["Str", "Dex", "Int"]);
-    const text = render(req, state, new Set(tree.nodes), stats);
+    const after = await luaClient.getTree();
+    const text = render(req, state, new Set(tree.nodes), stats, after.variants ?? []);
     return { content: [{ type: "text" as const, text }] };
   });
 }

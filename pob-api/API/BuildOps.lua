@@ -196,9 +196,49 @@ local function jewel_starts(spec)
   return out
 end
 
+-- D-526: each multiple-choice node of `alloc` (an id set over `spec`'s nodes; the spec's allocation without it) and
+-- the option the spec holds for it (`hashOverrides[id].variantEffectId`, PassiveSpec:SwitchVariantNode), by node.
+-- Returns { {node, option, name}, ... }; a node with no option chosen is left out.
+function M.variant_choices(spec, alloc)
+  local out = {}
+  for id in pairs(alloc or spec.allocNodes or {}) do
+    local node = spec.nodes[id]
+    local override = spec.hashOverrides and spec.hashOverrides[id]
+    if node and node.isMultipleChoiceVariant and override and override.variantEffectId then
+      out[#out + 1] = { node = id, option = override.variantEffectId, name = tostring(override.dn or node.dn) }
+    end
+  end
+  table.sort(out, function(a, b) return a.node < b.node end)
+  return out
+end
+
+-- D-526: the class starts the chosen options of `alloc`'s multiple-choice nodes open (the 1.0 tree's Path Seeker: "Can
+-- Allocate Passive Skills from the <class>'s starting point", PoB's AlternateClassStart, which
+-- PassiveSpec:BuildAllDependsAndPaths reads off every allocated node). A start the class has adds nothing. `removed`
+-- (an id set) is left out. Returns { {node, option, start, className}, ... } by node, then start.
+function M.variant_starts(spec, alloc, removed)
+  local out = {}
+  local classStart = spec.curClass and spec.curClass.startNodeId
+  local map = spec.tree and spec.tree.classStartNodeNameMap or {}
+  for _, v in ipairs(M.variant_choices(spec, alloc)) do
+    local node = spec.nodes[v.node]
+    if not (removed and removed[v.node]) and node.modList then
+      for _, className in ipairs(node.modList:List(nil, 'AlternateClassStart')) do
+        local start = map[className]
+        if start and start ~= classStart and spec.nodes[start] then
+          out[#out + 1] = { node = v.node, option = v.option, optionName = v.name, start = start, className = tostring(className) }
+        end
+      end
+    end
+  end
+  table.sort(out, function(a, b) return a.node < b.node or (a.node == b.node and a.start < b.start) end)
+  return out
+end
+
 -- Read current tree allocation and metadata. Class and ascendancy names are the engine's own (the
 -- active spec's tree), so callers never map ids through a table of their own. `jewelStarts` (D-463) lists the
--- starts the socketed jewels open (`jewel_starts`), which the path tools may leave.
+-- starts the socketed jewels open (`jewel_starts`), which the path tools may leave; `variantStarts` (D-526) the
+-- starts the chosen options of multiple-choice nodes open, and `variants` each allocated multiple-choice node's option.
 function M.get_tree()
   if not build or not build.spec then
     return nil, "build/spec not initialized"
@@ -218,6 +258,8 @@ function M.get_tree()
   end
   table.sort(out.nodes)
   out.jewelStarts = jewel_starts(spec)
+  out.variantStarts = M.variant_starts(spec)
+  out.variants = M.variant_choices(spec)
   return out
 end
 
@@ -2564,6 +2606,19 @@ function M.search_nodes(params)
       end
     end
 
+    -- D-526: a multiple-choice node's options (the 1.0 tree's Path Seeker), by name and stat line.
+    local treeNode = build.spec.tree.nodes[id]
+    local nodeOptions = treeNode and treeNode.isMultipleChoiceVariant and treeNode.options or nil
+    if not matches and nodeOptions then
+      for _, option in ipairs(nodeOptions) do
+        local text = tostring(option.name or '') .. '\n' .. table.concat(option.stats or option.sd or {}, '\n')
+        if text:lower():find(keyword, 1, true) then
+          matches = true
+          break
+        end
+      end
+    end
+
     -- Check modifiers list
     if not matches and node.modList then
       for _, mod in ipairs(node.modList) do
@@ -2604,11 +2659,24 @@ function M.search_nodes(params)
         for _, pathNode in ipairs(node.path) do table.insert(path, pathNode.id) end
       end
 
+      local options
+      if nodeOptions then
+        options = {}
+        local override = build.spec.hashOverrides and build.spec.hashOverrides[id]
+        for _, option in ipairs(nodeOptions) do
+          local lines = {}
+          for _, line in ipairs(option.stats or option.sd or {}) do lines[#lines + 1] = tostring(line) end
+          options[#options + 1] = { id = option.effectId, name = tostring(option.name), stats = lines,
+            chosen = override ~= nil and override.variantEffectId == option.effectId }
+        end
+      end
+
       table.insert(results, {
         id = id,
         name = node.name or 'Unnamed',
         type = rNodeType,
         stats = stats,
+        options = options,
         allocated = allocatedSet[id] == true,
         x = node.x,
         y = node.y,

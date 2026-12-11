@@ -40,10 +40,10 @@ type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-ex
 const read = (file: string): Json => JSON.parse(fs.readFileSync(file, 'utf8')) as Json;
 const judgment = (r: string) => ({ kind: 'judgment', ref: r, confidence: 'L' });
 
-/** A base's tags from the pinned `Data/Bases/<file>.lua`. */
+/** A base's tags from the pinned `Data/Bases/<file>.lua` (keyed by its name, or since PoB 0.25 by its metadata id with a `name`). */
 function baseTags(file: string, name: string): Set<string> {
   const text = fs.readFileSync(path.join(POB, 'Data', 'Bases', `${file}.lua`), 'utf8');
-  const block = text.split(/^itemBases\[/m).find((b) => b.startsWith(`"${name}"]`));
+  const block = text.split(/^itemBases\[/m).find((b) => b.startsWith(`"${name}"]`) || b.includes(`\n\tname = "${name}",\n`));
   if (block === undefined) throw new Error(`no base ${name} in ${file}.lua`);
   return new Set([.../\ttags = \{([^}]*)\}/.exec(block)![1].matchAll(/(\w+) = true/g)].map((m) => m[1]));
 }

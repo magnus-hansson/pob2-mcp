@@ -93,17 +93,33 @@ export async function handleCompareTrees(
 }
 
 
-/**
- * D-463: the starts the loaded build's socketed jewels open (`get_tree`'s `jewelStarts`, `treeSchema`: Split
- * Personality's, while its socket is reached without that start), which the path tools may leave. None without it.
- */
-function jewelStartsOf(tree: Pick<TreeResult, "jewelStarts">): JewelStart[] {
-  return tree.jewelStarts ?? [];
+/** A class start the loaded build opens besides its own, which the path tools may leave, and the line saying why. */
+interface OpenStart {
+  start: number;
+  line: string;
 }
 
-/** The path tools' line for each start a jewel opens (D-463). */
-function jewelStartLines(starts: readonly JewelStart[]): string[] {
-  return starts.map((j) => `Open start from a jewel: the ${j.className} start (node ${j.start}), by the jewel in socket ${j.socket}.`);
+/**
+ * The starts the loaded build opens besides its class's: D-463, its socketed jewels' (`get_tree`'s `jewelStarts`,
+ * `treeSchema`: Split Personality's, while its socket is reached without that start), and D-526, its multiple-choice
+ * nodes' chosen options' (`variantStarts`: the 1.0 tree's Path Seeker). None without them.
+ */
+function jewelStartsOf(tree: Pick<TreeResult, "jewelStarts" | "variantStarts">): OpenStart[] {
+  return [
+    ...(tree.jewelStarts ?? []).map((j: JewelStart) => ({
+      start: j.start,
+      line: `Open start from a jewel: the ${j.className} start (node ${j.start}), by the jewel in socket ${j.socket}.`,
+    })),
+    ...(tree.variantStarts ?? []).map((v) => ({
+      start: v.start,
+      line: `Open start from a multiple-choice node: the ${v.className} start (node ${v.start}), by ${v.optionName} (option ${v.option}) on node ${v.node}.`,
+    })),
+  ];
+}
+
+/** The path tools' line for each start the build opens besides its own (D-463, D-526). */
+function jewelStartLines(starts: readonly OpenStart[]): string[] {
+  return starts.map((j) => j.line);
 }
 
 export async function handleGetNearbyNodes(
@@ -117,7 +133,7 @@ export async function handleGetNearbyNodes(
     let treeVersion = 'Unknown';
     let fileBuildName: string | null = null;
     // D-463: the starts the loaded build's socketed jewels open.
-    let jewelStarts: JewelStart[] = [];
+    let jewelStarts: OpenStart[] = [];
 
     // Try file-based path first
     if (buildName) {
@@ -261,7 +277,7 @@ export async function handleFindPath(
     let treeVersion = 'Unknown';
     let fileBuildName: string | null = null;
     // D-463: the starts the loaded build's socketed jewels open.
-    let jewelStarts: JewelStart[] = [];
+    let jewelStarts: OpenStart[] = [];
 
     // Try file-based path first
     if (buildName) {

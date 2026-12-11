@@ -765,15 +765,19 @@ local function reach_from(spec, alloc, removed, extra)
   return reach
 end
 
--- D-463: the jewel starts of `alloc` that are open: their socket (an untagged node) is reached without them.
+-- D-463: the jewel starts of `alloc` that are open: their socket (an untagged node) is reached without them. D-526: and
+-- the starts the chosen options of `alloc`'s multiple-choice nodes open (the 1.0 tree's Path Seeker), open while the node
+-- is allocated, as PoB holds them (BuildOps.variant_starts).
 local function open_jewel_starts(spec, alloc, removed)
   local js = jewel_starts(spec, alloc, removed)
-  if #js == 0 then return {}, nil end
+  local vs = BuildOps.variant_starts(spec, alloc, removed)
+  if #js == 0 and #vs == 0 then return {}, nil end
   local reach = reach_from(spec, alloc, removed)
   local open = {}
   for _, j in ipairs(js) do
     if reach[0][j.socket] then open[#open + 1] = j.start end
   end
+  for _, v in ipairs(vs) do open[#open + 1] = v.start end
   return open, reach
 end
 
@@ -1699,7 +1703,7 @@ local function measure_call(params, ctx)
 
   -- D-463: the stricter start rule try_swap checks a tree against, when a socketed jewel opens a start.
   ctx.origUnreached = trees[1].before
-  ctx.jewelStarts = #jewel_starts(spec, allocSet, {}) > 0
+  ctx.jewelStarts = #jewel_starts(spec, allocSet, {}) > 0 or #BuildOps.variant_starts(spec, allocSet, {}) > 0
 
   -- D-467: a node's measured effect alone on the pass's base: its first-stat change, and its TotalEHP and lowest max hit
   -- changes (an allocated node's removal negated, as `estimate` reads it); nil when PoB gives none.
