@@ -134,7 +134,10 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
     rule records it (`references/patterns.md`, How to read an entry).
   - **Workaround:** none needed; a build under Avatar of Fire rolls gained fire, not gained cold or lightning.
 - **PG-74, an item's granted skill takes the supports of every group in its slot.** bug, confirmed in code
-  (amendment 9 §24.2, WU-102's fix round, 2026-10-23).
+  (amendment 9 §24.2, WU-102's fix round, 2026-10-23). **Retired with PoB 0.25.0 (2026-12-11):** a socket group has
+  no slot any more, only the weapon sets it is on (`set1`/`set2`/`set3`, `Classes/SkillsTab.lua`), so a weapon's granted
+  skill takes no plan group's supports; the compiler gives a group on a set its flags, and `weapon-skill-supports` is
+  removed. The entry below is PoB 0.23.1's, kept for the record.
   - **Where:** PoB files each enabled group's supports under its slot, " Swap" stripped, when the group is socketed in
     one (`Modules/CalcSetup.lua:1727-1732`, then `supportLists[slotName][group]`); an item-granted group (one with a
     `source`) then takes every support filed under its slot, from every other group there (`:1913-1928`, "if skill

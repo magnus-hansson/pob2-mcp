@@ -981,18 +981,13 @@ stay the plan's own set's, set 1's unless `useSecondWeaponSet` is true; a stage 
 equal to `outputs`. A stage that doesn't use set 2 has no `outputsSet2`, and compiles as before.
 
 **A skill on a weapon set** (D-426, §24.2). A group's `weaponSet` (`1` or `2`) puts it on that set: the compiler
-sockets it in one of the set's two weapon slots, and PoB enables a group only while its slot's set is active
-(`Modules/CalcSetup.lua:1728-1729`), so its skill, buff or reservation counts on its own set only. The slot is the
-set's main hand (`Weapon 1` for set 1, `Weapon 1 Swap` for set 2, PoB's "Socketed in" choice) unless the item there
-grants a skill, then its off-hand (`Weapon 2`, `Weapon 2 Swap`; an empty slot grants none, as a two-hander's set's):
-PoB gives an item's granted skill the supports of every group in its slot, which the game doesn't (PG-74). When both
-of the set's slots hold an item that grants a skill (a spear and a shield), the group stays in the main hand, and V1
-reports `weapon-skill-supports`, naming the granted skill whose figure PoB overstates, its `data` `{group, weaponSet,
-slot, skills, supports, path}` (an enabled group, or the main group, with an enabled support). Stages whose items put
-the same groups in different slots get separate skill sets. The slot also raises the group's curses in PoB's curse
-priority, when more curses are cast than the limit allows (`Modules/CalcPerform.lua:547`: 1000 in a main hand, 4000 in
-an off-hand, nothing with no slot); PoB matches triggers by slot only with an item-granted skill
-(`Modules/CalcTriggers.lua:35`), which the chosen slot doesn't hold. A group without `weaponSet` gets no slot and is
+gives it PoB 0.25's set flags for that set alone (`set1`/`set2`/`set3` on the group, no slot), and PoB calculates the
+group on its set whichever set is active (`SkillsTab:GetSocketGroupWeaponSet`), so its skill, buff or reservation counts
+on its own set only. PoB takes a set away from a group whose skill can't be used with that set's weapons
+(`SkillsTab:ReconcileSocketGroupWeaponSets`); the compile fails a stage where it does on a set that holds a weapon, and
+V1's `empty-weapon-set` reports a set that holds none. With no slot, a weapon's granted skill takes none of the group's
+supports: PoB 0.23 socketed the group in a weapon slot and gave that slot's granted skill its supports (PG-74, retired
+with PoB 0.25), and V1's `weapon-skill-supports` is gone with it. A group without `weaponSet` is
 active on both sets, as before: a buff or a reservation in it counts on each. A group on set 2 makes its stage one that
 uses set 2. On such a stage the record gains `stages.<id>.skillOutputsSet2` beside `skillOutputs`: every group's figures
 measured with set 2 active, keyed as `skillOutputs` is (`g<group>s<skill>p<statSet>`), so a skill on either set has a
@@ -1212,7 +1207,7 @@ rule may require an optional key in some cases.
 | `stages[].skills.groups[].countReason` | string | no | Non-empty. Why `count` copies act at once; needed when `count` is above 1, else V1 reports `missing-reason`. Schema version 2 | D-293, D-322 |
 | `stages[].skills.groups[].minionSkill` | string | no | Non-empty. The skill the group's summon's minion uses, as the gem lookup names it (see a minion's skill above). The group holds exactly one summon; the compile resolves the name against the minion's skill list, ignoring case, and refuses a name it can't use, listing its skills. The group's damage figure is then its minion's `MinionTotalDPS`. Schema version 4 | D-377, D-378 |
 | `stages[].skills.groups[].minionStatSet` | integer | no | At least 1; 1 when absent. The minion skill's stat set; only with `minionSkill`. The compile refuses one beyond the skill's stat sets. Schema version 4 | D-377 |
-| `stages[].skills.groups[].weaponSet` | `1` or `2` | no | The weapon set the group is on: the compiler sockets it in one of that set's weapon slots, the main hand unless its item grants a skill (PG-74; see a skill on a weapon set above), so PoB enables it only while that set is active. Absent, it is active on both sets. A group on set 2 makes the stage one that uses set 2; V1 reports a group on a set whose weapon slots are empty (`empty-weapon-set`). Schema version 6 | D-426 |
+| `stages[].skills.groups[].weaponSet` | `1` or `2` | no | The weapon set the group is on: the compiler gives it PoB's set flags for that set alone (no slot; see a skill on a weapon set above), so PoB calculates it on that set whichever set is active. Absent, it is active on both sets. A group on set 2 makes the stage one that uses set 2; V1 reports a group on a set whose weapon slots are empty (`empty-weapon-set`). Schema version 6 | D-426 |
 | `stages[].skills.groups[].owned` | `true` | no | The character's own group, as the file reader took it. Schema version 11 | D-517 |
 | `stages[].skills.groups[].switch` | object | no | A Spirit buff switched as needed: in the plan and the guide, off in the measured numbers; the group has `enabled: false` (error at `enabled` otherwise). Schema version 11 | D-518 |
 | `stages[].skills.groups[].switch.when` | string | yes | Non-empty. When to switch it on, a short player-facing phrase ("for bosses", "as needed") | D-518 |
