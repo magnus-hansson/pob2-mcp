@@ -1,7 +1,7 @@
 /**
  * WU-39 (C-35, D-168, D-204) static checks on the C1/E1 data files under `data/`:
- * - AC-P14: `life.by-level` and `damage.by-level` equal the tables parsed from the pinned `Data/Misc.lua:7`
- *   and `:9` at all 100 levels, and every `pob-data` source ref names a file (and lines) in the pinned
+ * - AC-P14: `life.by-level` and `damage.by-level` equal the tables parsed from the pinned `Data/Misc.lua:8`
+ *   and `:10` at all 100 levels, and every `pob-data` source ref names a file (and lines) in the pinned
  *   `vendor/` tree.
  * - D-204: every `external` source ref is a URL the external-data grounding doc lists, under the source
  *   number its id names (`ext-s21` is the doc's S21).
@@ -116,8 +116,8 @@ describe('AC-P14 (WU-39): the E1 monster tables are the pin\'s, and pob-data ref
   const monsters = ref.files.get('enemies/map-monsters.json')!;
 
   const tables: Array<[string, number, string]> = [
-    ['life.by-level', 7, 'monsterLifeTable'],
-    ['damage.by-level', 9, 'monsterDamageTable'],
+    ['life.by-level', 8, 'monsterLifeTable'],
+    ['damage.by-level', 10, 'monsterDamageTable'],
   ];
   it.each(tables)('AC-P14: %s equals Data/Misc.lua:%i (data.%s) at all 100 levels', (id, line, name) => {
     const table = miscTable(line, name);

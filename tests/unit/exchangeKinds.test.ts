@@ -135,11 +135,22 @@ describe("D-444: an exchange item's category, by its name", () => {
 
   it('no gear base PoB knows is an exchange item (Data/Bases/*.lua: Carved Greaves and Carved Targe included)', () => {
     const dir = path.join(POB_DATA, 'Bases');
+    // Since PoB 0.25 (PoE2 1.0) a base is keyed by the game's base type id, `itemBases["Metadata/Items/…"]`, and its
+    // name is the block's `name = "…"`.
     const bases = fs
       .readdirSync(dir)
       .filter((f) => f.endsWith('.lua'))
-      .flatMap((f) => [...fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/^itemBases\["([^"]+)"\] = \{/gm)].map((m) => m[1]));
-    expect(bases.length).toBeGreaterThan(500);
+      .flatMap((f) =>
+        [...fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/^itemBases\["[^"]+"\] = \{\n\tname = "((?:[^"\\]|\\.)*)",$/gm)].map((m) =>
+          m[1].replace(/\\(.)/g, '$1'),
+        ),
+      );
+    const blocks = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith('.lua'))
+      .reduce((n, f) => n + [...fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/^itemBases\[/gm)].length, 0);
+    expect(bases.length).toBe(blocks);
+    expect(new Set(bases).size).toBeGreaterThan(500);
     expect(bases).toEqual(expect.arrayContaining(['Carved Greaves', 'Carved Targe']));
     expect(bases.filter((n) => categoryOf(n) !== null).map((n) => `${n} → ${categoryOf(n)}`)).toEqual([]);
   });

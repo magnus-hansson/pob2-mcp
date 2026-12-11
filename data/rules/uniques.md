@@ -1,6 +1,6 @@
 # Uniques: the rule changers
 
-The rule-changer index's unique file (amendment 8, D-401), written from the pinned Path of Building 2 (v0.23.1) game
+The rule-changer index's unique file (amendment 8, D-401), written from the pinned Path of Building 2 (v0.25.0) game
 text. One block per unique that changes how a standard mechanic works; a unique with no rule change has no block,
 and uniques PoB marks no longer obtainable are left out. Grep it by mechanic or family; never read it whole.
 
@@ -41,7 +41,7 @@ not evidence that players build around it.
 - Rule: Life Regeneration no longer heals continuously; every 4 seconds it heals in one pulse instead.
 - Lines: "Life Recovery from Regeneration is not applied", "Every 4 seconds, Recover 1 Life for every 0.2 Life Recovery per second from Regeneration"
 - Creates: none | Pays off on: recovery
-- Penalties: "25% reduced Light Radius", "Life Recovery from Regeneration is not applied"
+- Penalties: "Life Recovery from Regeneration is not applied"
 - PoB models it: partly — a compile measures only part of what it adds
 
 ### Immaculate Adherence (Amulet, level 30)
@@ -393,7 +393,7 @@ not evidence that players build around it.
 - Rule: Hits grant Power Charges, but reaching the maximum loses them all and Shocks you.
 - Lines: "20% chance to gain a Power Charge on Hit", "Lose all Power Charges on reaching maximum Power Charges"
 - Creates: power-charge | Pays off on: on-hit
-- Penalties: "-15% to Cold Resistance", "Lose all Power Charges on reaching maximum Power Charges", "Shocks you when you reach maximum Power Charges"
+- Penalties: "Lose all Power Charges on reaching maximum Power Charges", "Shocks you when you reach maximum Power Charges"
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
 ### Reverie (Body Armour, level 28)
@@ -417,7 +417,7 @@ not evidence that players build around it.
 - Rule: Chill on you is reversed and speeds you up, and all damage from Hits you take builds Chill on you.
 - Lines: "All Damage taken from Hits Contributes to Magnitude of Chill inflicted on you", "The Effect of Chill on you is reversed"
 - Creates: movement-speed | Pays off on: none
-- Penalties: none
+- Penalties: "-15% to Cold Resistance"
 - PoB models it: partly — a compile measures only part of what it adds
 
 ### Silks of Veneration (Body Armour, level 68)
@@ -635,14 +635,6 @@ not evidence that players build around it.
 - Creates: none | Pays off on: leech
 - Penalties: none
 - PoB models it: partly — a compile measures only part of what it adds
-
-### Blessed Bonds (Gloves, level 56)
-- Id: blessed-bonds
-- Rule: Igniting inflicts Cold Exposure, Shocking inflicts Fire Exposure, and Critical Hits inflict Lightning Exposure.
-- Lines: "Inflict Cold Exposure on Igniting an Enemy", "Inflict Fire Exposure on Shocking an Enemy", "Inflict Lightning Exposure on Critical Hit"
-- Creates: exposure | Pays off on: ignite, shock, on-crit
-- Penalties: none
-- PoB models it: no — a compile measures what it gives up, not what it adds
 
 ### Blueflame Bracers (Gloves, level 33)
 - Id: blueflame-bracers
@@ -1284,13 +1276,13 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: yes
 
-### Calgyra's Arc (Shield, level 65)
+### Calgyra's Arc (Shield, level 52)
 - Id: calgyras-arc
 - Rule: Your Parry has infinite range.
 - Lines: "Infinite Parry Range"
 - Creates: none | Pays off on: none
 - Penalties: none
-- PoB models it: no — a compile measures what it gives up, not what it adds
+- PoB models it: yes
 
 ### Chernobog's Pillar (Shield, level 65)
 - Id: chernobogs-pillar
@@ -1329,14 +1321,6 @@ not evidence that players build around it.
 - Rule: Blocking damage Poisons the attacker.
 - Lines: "Blocking Damage Poisons the Enemy as though dealing 200 Base Chaos Damage"
 - Creates: poison | Pays off on: block
-- Penalties: none
-- PoB models it: no — a compile measures what it gives up, not what it adds
-
-### Merit of Service (Shield, level 8)
-- Id: merit-of-service
-- Rule: Allies in your Presence have your chance to Block.
-- Lines: "Allies in your Presence have Block Chance equal to yours"
-- Creates: none | Pays off on: block
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
@@ -1492,14 +1476,6 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: yes
 
-### Against the Darkness (Jewel, level 1)
-- Id: against-the-darkness
-- Rule: Allocated small passives in the jewel's radius grant nothing; instead small and notable passives there also grant the jewel's chosen bonuses.
-- Lines: "Notable Passive Skills in Radius also grant Allocated Small Passive Skills in Radius grant nothing"
-- Creates: passive-tree | Pays off on: none
-- Penalties: none
-- PoB models it: yes
-
 ### Controlled Metamorphosis (Jewel, level 1)
 - Id: controlled-metamorphosis
 - Rule: Passives in the jewel's radius can be allocated without connecting them to your tree.
@@ -1531,14 +1507,6 @@ not evidence that players build around it.
 - Creates: passive-tree | Pays off on: none
 - Penalties: none
 - PoB models it: partly — a compile measures only part of what it adds
-
-### Megalomaniac (Jewel, level 1)
-- Id: megalomaniac
-- Rule: The jewel allocates notable passives, chosen by variant, without points or a path to them.
-- Lines: "Allocates Abasement"
-- Creates: passive-tree | Pays off on: none
-- Penalties: none
-- PoB models it: yes
 
 ### Split Personality (Jewel, level 1)
 - Id: split-personality
@@ -1622,9 +1590,9 @@ not evidence that players build around it.
 
 ### Olroth's Resolve (Flask, level 60)
 - Id: olroths-resolve
-- Rule: Life recovery beyond your maximum becomes Guard for 20 seconds.
-- Lines: "Excess Life Recovery added as Guard for 20 seconds"
-- Creates: none | Pays off on: recovery
+- Rule: When the flask's effect ends, you gain Guard equal to your current Runic Ward for 10 seconds.
+- Lines: "Gain Guard equal to Current Runic Ward for 10 seconds when Effect ends"
+- Creates: none | Pays off on: ward
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
 

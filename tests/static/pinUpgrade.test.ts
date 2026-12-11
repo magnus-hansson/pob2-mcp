@@ -91,7 +91,7 @@ describe('AC-W138 (WU-155): the upgrade script\'s committed parts (D-508)', () =
     expect(intro).toContain('commits nothing');
     expect(intro).toContain('`vendor/.pin-upgrade/<tag>/pin-upgrade-report.json`');
     const steps = section.split(/\n(?=\d+\. )/).filter((s) => /^\d+\. /.test(s)).map(folded);
-    expect(steps.map((s) => Number(/^(\d+)\./.exec(s)![1]))).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(steps.map((s) => Number(/^(\d+)\./.exec(s)![1]))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     expect(steps[7]).toContain('fingerprints (D-509)');
     expect(steps[7]).toContain('`scripts/patch-fingerprints.mjs`');
     expect(steps[7]).toContain('never retire it on that alone');

@@ -38,7 +38,8 @@ function pinnedBases(): Base[] {
   for (const file of fs.readdirSync(BASES).filter((n) => n.endsWith('.lua')).sort()) {
     const text = fs.readFileSync(path.join(BASES, file), 'utf8');
     for (const block of text.split(/^itemBases\[/m).slice(1)) {
-      const name = /^"([^"]+)"\]/.exec(block)![1];
+      // PoB 0.25 keys a base by its metadata path and names it in a `name` field; 0.23 keyed it by its name.
+      const name = /^\tname = "([^"]+)",$/m.exec(block)?.[1] ?? /^"([^"]+)"\]/.exec(block)![1];
       const type = /^\ttype = "([^"]+)",$/m.exec(block)?.[1];
       if (type === undefined) continue;
       const subType = /^\tsubType = "([^"]+)",$/m.exec(block)?.[1];

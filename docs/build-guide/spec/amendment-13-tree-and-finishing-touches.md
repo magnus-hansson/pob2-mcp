@@ -761,9 +761,9 @@ Amends D-367, D-392, D-432, D-442's display rows, `run-log.mjs`, `checkpoints.md
 ## 17. D-476: the PoB gaps, and the fold
 
 - **`docs/build-guide/pob-gaps.md`** gains, in a new section "Found in amendment 13 (2026-10-30)": PG-101, Bloodhound's
-  Mark's Heavy Stun build-up from Blood Loss isn't modelled (gap, confirmed in code: `act_dex.lua`:496–620, whose
-  stat map at :556–560 holds only the explosion threshold; the build-up stat at :570); PG-102, timeless jewels' seeds aren't read (gap, confirmed in code: `PassiveSpec.lua`:
-  1528–1571, "FIXME - continue implementing", the lookup commented out). Each in the file's skeleton.
+  Mark's Heavy Stun build-up from Blood Loss isn't modelled (gap, confirmed in code: `act_dex.lua`:495–619, whose
+  stat map at :555–559 holds only the explosion threshold; the build-up stat at :569; lines at PoB v0.25.0); PG-102, timeless jewels' seeds aren't read (gap, confirmed in code: `PassiveSpec.lua`:
+  1717–1760, "FIXME - continue implementing", the lookup commented out). Each in the file's skeleton.
 - **At integration** the coordinator writes V1's new rows (`tree-shape`'s `alternate-class-start` rule, `corruption`)
   into `02-plan-compiler.md`, HG-27 to HG-31 into the spine's §6.3 (written with this amendment, HG-31 resolved at
   approval), the HG-12 grant (written at approval), C-53's cap, the spine's C-4 and NFR-21 for `compile_stage` (§15), and C-14's "search link last"

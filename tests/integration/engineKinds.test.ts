@@ -25,6 +25,7 @@ import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { GOLDEN_XML, canonicalExport, startSessionFixture, type SessionFixture } from '../helpers/engineSession';
 import { canonicalExportAcrossReload } from '../helpers/reloadCanonical';
+import type { EngineSession } from '../../src/engine/session';
 import { TOOL_META } from '../../src/server/toolMeta';
 import { engineKindFor } from '../../src/server/toolRouter';
 import { encodePobCode } from '../../src/utils/buildCode';
@@ -68,6 +69,25 @@ function resolve(value: unknown): unknown {
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, resolve(v)]));
   return value;
 }
+
+/**
+ * PoB 0.25 (PoE2 1.0) gives the main hand weapon its default attacks as a granted group (`source="Default Attack"`,
+ * `Data/CharacterMeleeSkills.lua`), which CalcSetup creates at calculation time with `includeInFullDPS`,
+ * `mainActiveSkillCalcs` and its gem's `statSetIndex`/`statSetIndexCalcs` unset; PoB writes those as "nil", and the
+ * same build loaded again reads them back as PoB's defaults (`false`, `1`, and no stat set index written as "nil").
+ * Across a reload (`withTemporaryBuild`), those values of a Default Attack group are put in their loaded form; every
+ * other attribute and every other group is compared as `canonicalExportAcrossReload` gives it.
+ */
+function defaultAttackAsLoaded(xml: string): string {
+  return xml.replace(/<Skill\b[^>]*\ssource="Default Attack"[^>]*>[\s\S]*?<\/Skill>/g, (group) =>
+    group
+      .replace(/^(<Skill\b[^>]*?) includeInFullDPS="nil"/, '$1 includeInFullDPS="false"')
+      .replace(/^(<Skill\b[^>]*?) mainActiveSkillCalcs="nil"/, '$1 mainActiveSkillCalcs="1"')
+      .replace(/(<Gem\b[^>]*?) statSetIndex="nil"/g, '$1')
+      .replace(/(<Gem\b[^>]*?) statSetIndexCalcs="nil"/g, '$1'),
+  );
+}
+const exportAcrossReload = async (session: EngineSession) => defaultAttackAsLoaded(await canonicalExportAcrossReload(session));
 
 const ENGINE_KINDS = new Set(['read', 'mutate', 'load']);
 const allowedII = (tool: string) => ALLOWLIST.some((e) => e.tool === tool && e.check === 'ii');
@@ -125,7 +145,7 @@ engineDescribe('AC-E16: C-8 engine kinds match what each tool does to the engine
 
   CHECKED.forEach(({ sample, n }) => {
     const kind = engineKindFor(sample.tool, sample.args);
-    const exportOf = reloadsWorkingBuild(sample) ? canonicalExportAcrossReload : canonicalExport;
+    const exportOf = reloadsWorkingBuild(sample) ? exportAcrossReload : canonicalExport;
     it(`AC-E16: ${sample.tool} #${n} (${kind})`, async () => {
       await freshGolden();
       for (const step of sample.setup ?? []) {

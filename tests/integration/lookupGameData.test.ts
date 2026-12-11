@@ -962,12 +962,18 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     return gems.map((g) => ({ name: g.name, kind: asKind ?? (g.support ? 'support' : 'active') }));
   };
 
-  /** PoB's unique names (`main.uniqueDB`), each with its item type. */
+  /**
+   * PoB's unique names (`main.uniqueDB`), each with its item type, without the ones PoB marks no longer
+   * obtainable (D-384, its item database's rule: source "No longer obtainable" or a Race Events league), which
+   * the suggestions leave out. PoE2 1.0 made Blessed Bonds one (Data/Uniques/gloves.lua), a close glove name.
+   */
   const uniqueCandidates = async (itemType?: string): Promise<Candidate[]> => {
     const uniques = await luaQuery<Array<{ name: string; type: string }>>(`
       local out = {}
       for key, item in pairs(main.uniqueDB.list) do
-        table.insert(out, { name = item.title or item.name or tostring(key), type = item.type })
+        if not (item.source == 'No longer obtainable' or item.league == 'Race Events') then
+          table.insert(out, { name = item.title or item.name or tostring(key), type = item.type })
+        end
       end
       return out`);
     return uniques.filter((u) => !itemType || u.type === itemType).map((u) => ({ name: u.name, kind: 'unique', detail: u.type }));
@@ -1691,7 +1697,9 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         if (arr(w.empty).length > 0) emptyIn.push(gem.name);
       }
       expect(withGemling).toBe(257);
-      expect(emptyIn.sort(byteCmp)).toEqual(['Detonate Living', 'Flash Grenade', 'Fortifying Cry', 'Siege Cascade']);
+      // Flash Grenade's Gemling stats (…_to_gain_as_lightning/_cold) are described since PoE2 1.0
+      // (Data/StatDescriptions/skill_stat_descriptions.lua), so it is no longer among these.
+      expect(emptyIn.sort(byteCmp)).toEqual(['Detonate Living', 'Fortifying Cry', 'Siege Cascade']);
       // A gem whose Gemling entries all describe to no line says so.
       const silent = [...gems.values()].find((g) => g.hasGemling && g.gemlingLines.length === 0);
       if (silent) {
@@ -1801,26 +1809,49 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
         '[base] Solar Amulet (Amulet): +(10-15) to Spirit',
       );
 
-      // PoB's base lists, each base name once, with its implicit lines (the variant tag removed).
+      // PoB's base lists, each base name once, with the implicit lines of every base of that name, each distinct line
+      // once (the variant tag removed). Since PoB 0.25 (PoE2 1.0) data.itemBases is keyed by the game's base type id,
+      // and bases may share a name with different implicits: the three Shrine Sceptres grant Purity of Fire, of Ice
+      // and of Lightning (Data/Bases/sceptre.lua, FourSceptre6a-c), once three names "Shrine Sceptre (Purity of …)".
       const bases = await luaQuery<Array<{ name: string; type: string; lines: Array<{ line: string; variants?: string[] }> }>>(`
-        local out, seen = {}, {}
+        local out, byName = {}, {}
         for listName, list in pairs(data.itemBaseLists) do
           for _, entry in ipairs(list) do
             local b = entry.base
-            if not seen[entry.name] and type(b.implicit) == 'string' then
-              seen[entry.name] = true
-              local lines = {}
+            if type(b.implicit) == 'string' then
+              local o = byName[entry.name]
+              if not o then
+                o = { name = entry.name, type = b.type, lines = {} }
+                byName[entry.name] = { out = o, seen = {} }
+                table.insert(out, o)
+              else
+                o = o.out
+              end
+              local seen = byName[entry.name].seen
               for raw in b.implicit:gmatch('[^\\n]+') do
                 local n, rest = raw:match('^{variant:(%d+)}(.*)$')
-                if n then table.insert(lines, { line = rest, variants = { b.variantList[tonumber(n)] } })
-                else table.insert(lines, { line = raw }) end
+                local line, variant = rest or raw, n and b.variantList[tonumber(n)] or nil
+                local key = line .. '\\0' .. (variant or '')
+                if not seen[key] then
+                  seen[key] = true
+                  if variant then table.insert(o.lines, { line = line, variants = { variant } })
+                  else table.insert(o.lines, { line = line }) end
+                end
               end
-              table.insert(out, { name = entry.name, type = b.type, lines = lines })
             end
           end
         end
         return out`);
-      expect(bases.length).toBe(501);
+      // 501 at PoB 0.23.1. PoE2 1.0 adds Runeforged Warden Bow, Runeforged Wrapped Quarterstaff and Runeforged Long
+      // Quarterstaff; the three "Shrine Sceptre (Purity of …)" names became one, Shrine Sceptre; and Shrine Sceptre and
+      // Golden Blade, each defined more than once under one name key at 0.23.1 (the last definition won: a hidden Shrine
+      // Sceptre, a Golden Blade without an implicit), now keep their visible bases with implicits under their own ids.
+      expect(bases.length).toBe(503);
+      expect(bases.find((b) => b.name === 'Shrine Sceptre')?.lines.map((l) => l.line)).toEqual([
+        'Grants Skill: Level (1-20) Purity of Fire',
+        'Grants Skill: Level (1-20) Purity of Ice',
+        'Grants Skill: Level (1-20) Purity of Lightning',
+      ]);
       bases.sort((a, b) => byteCmp(a.name, b.name));
       for (const query of ['Spirit', 'Grants Skill', 'Resistance']) {
         const q = query.toLowerCase();
@@ -2010,17 +2041,20 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
     async () => {
       const line = async (name: string, extra: Record<string, unknown> = {}) =>
         lineWith(gemBlockOf(await okTool({ mode: 'gem', query: name, ...extra }), name), 'Can support (');
-      expect(await line("Ailith's Chimes")).toBe('2 of 399 active gems): Mantra of Destruction; Tempest Bell');
+      // 399 active gems at PoB 0.23.1; PoE2 1.0 adds three unique-granted ones to Data/Gems.lua: Decompose
+      // (SkillGemCorpsewadeCorpseCloud), Ember Fusillade (SkillGemUniqueDuskVigilTriggeredBlazingCluster) and Spark
+      // (SkillGemUniqueEarthboundTriggeredSpark).
+      expect(await line("Ailith's Chimes")).toBe('2 of 402 active gems): Mantra of Destruction; Tempest Bell');
       const culm = (await line('Culmination II'))!;
-      expect(culm.startsWith('93 of 399 active gems): ')).toBe(true);
+      expect(culm.startsWith('93 of 402 active gems): ')).toBe(true);
       expect(culm).not.toContain('all except');
-      const culmNames = culm.slice('93 of 399 active gems): '.length).split('; ');
+      const culmNames = culm.slice('93 of 402 active gems): '.length).split('; ');
       expect(culmNames).toContain('Whirling Assault');
       // Gems that share a name print once, with ×n; the count still counts every gem.
       expect(culmNames).toContain('Mace Strike ×3');
       expect(culmNames).toContain('Spear Stab ×2');
       expect(culmNames).not.toContain('Mace Strike');
-      expect(await line("Uhtred's Exodus")).toBe('398 of 399 active gems): all except Abyssal Apparition');
+      expect(await line("Uhtred's Exodus")).toBe('401 of 402 active gems): all except Abyssal Apparition');
 
       for (const [name, extra] of [
         ["Ailith's Chimes", {}],
@@ -2031,7 +2065,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
       ] as const) {
         const [{ id }] = await gemsNamed(name);
         const want = await reachOf(id);
-        expect(want.total).toBe(399);
+        expect(want.total).toBe(402);
         expect({ name, got: await line(name, extra) }).toEqual({ name, got: canSupportOf(want) });
       }
 
@@ -2105,7 +2139,7 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
   );
 
   it(
-    "AC-K64 (hit-making children): Bloodhound's Mark, Pounce, Living Lightning, Artillery Ballista and Raise Zombie name theirs; Snipe and Mirage Archer have none; Charged Mark's and Voltaic Barrier's unnamed effects take their stat set's label; the every-gem sweep equals PoB's data by the rule (94 of 126 effects; 121 gems)",
+    "AC-K64 (hit-making children): Bloodhound's Mark, Pounce, Living Lightning, Artillery Ballista and Raise Zombie name theirs; Snipe and Mirage Archer have none; Charged Mark's and Voltaic Barrier's unnamed effects take their stat set's label; the every-gem sweep equals PoB's data by the rule (95 of 127 effects; 122 gems)",
     async () => {
       const children = async (name: string, extra: Record<string, unknown> = {}) =>
         listUnder(gemBlockOf(await okTool({ mode: 'gem', query: name, ...extra }), name), 'Hit-making children:', '')!.filter(
@@ -2179,14 +2213,17 @@ engineDescribe('K1: lookup_game_data on the golden build (WU-31, C-37)', () => {
           gems[g.id] = out
         end
         return { other = other, hit = hit, gems = gems }`);
-      expect({ other: want.other, hit: want.hit }).toEqual({ other: 126, hit: 94 });
+      // 126 effects, 94 hitting, 121 gems at PoB 0.23.1; PoE2 1.0's new support Empowered Sparks II
+      // (SkillGemEmpoweredSparksSupportTwo, Data/Gems.lua) grants a triggered, hitting "Empowered Sparks"
+      // (TriggeredEmpoweredSparkPlayerTwo, Data/Skills/sup_int.lua).
+      expect({ other: want.other, hit: want.hit }).toEqual({ other: 127, hit: 95 });
       let withChild = 0;
       for (const [id, gem] of await sweep()) {
         const got = gem.children.map((c) => `- ${c.name} (${c.kind === 'minion' ? `minion ${c.minion}` : c.kind})`);
         expect({ id, got }).toEqual({ id, got: arr(want.gems[id]) });
         if (got.length > 0) withChild += 1;
       }
-      expect(withChild).toBe(121);
+      expect(withChild).toBe(122);
     },
     ENGINE_TIMEOUT,
   );

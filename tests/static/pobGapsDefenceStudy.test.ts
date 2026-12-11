@@ -204,29 +204,29 @@ describe('AC-W94 (WU-122): each cited PoB line says what the entry says it does'
     });
 
   it("PG-83: PoB counts Virtuous Barrier's motes from the socketed gems, and nothing takes away the mote a hit removes", () => {
-    cited(83, 'Modules/CalcSetup.lua:1485');
-    expect(lines('Modules/CalcSetup.lua', 1485)).toContain('virtuousMoteSkillCount = accelerate.skills and env.virtuousMoteSkillCount or { Str = 3, Dex = 3, Int = 3 }');
-    cited(83, ':1857-1871');
-    expect(lines('Modules/CalcSetup.lua', 1857, 1871)).toContain('virtuousMoteSkillCount[attr] = virtuousMoteSkillCount[attr] + moteValue');
-    cited(83, ':2096-2099');
-    expect(lines('Modules/CalcSetup.lua', 2096, 2099)).toContain('env.modDB.multipliers.DexterityMoteSkillCount = virtuousMoteSkillCount.Dex');
-    cited(83, 'Data/Skills/other.lua:19594');
-    expect(lines('Data/Skills/other.lua', 19594)).toContain('loses a random Mote when you are Hit');
+    cited(83, 'Modules/CalcSetup.lua:1902');
+    expect(lines('Modules/CalcSetup.lua', 1902)).toContain('virtuousMoteSkillCount = accelerate.skills and env.virtuousMoteSkillCount or { Str = 3, Dex = 3, Int = 3 }');
+    cited(83, ':2334-2348');
+    expect(lines('Modules/CalcSetup.lua', 2334, 2348)).toContain('virtuousMoteSkillCount[attr] = virtuousMoteSkillCount[attr] + moteValue');
+    cited(83, ':2615-2618');
+    expect(lines('Modules/CalcSetup.lua', 2615, 2618)).toContain('env.modDB.multipliers.DexterityMoteSkillCount = virtuousMoteSkillCount.Dex');
+    cited(83, 'Data/Skills/other.lua:19631');
+    expect(lines('Data/Skills/other.lua', 19631)).toContain('loses a random Mote when you are Hit');
     expect(read(path.join(PIN_SRC, 'Modules', 'ConfigOptions.lua'))).not.toMatch(/mote/i);
   });
 
   it("PG-86: the curses' level cap and the two debuffs' caps are per-level stats that nothing computing reads", () => {
-    cited(86, 'Data/Skills/act_int.lua:6047-6049');
-    expect(skillAt('Data/Skills/act_int.lua', 6047)).toBe('ElementalWeaknessPlayer');
-    expect(lines('Data/Skills/act_int.lua', 6047)).toMatch(/^\s*\[16\] = \{ \d+, \d+, -?\d+, 76,/);
-    expect(lines('Data/Skills/act_int.lua', 6048)).toMatch(/^\s*\[17\] = \{ \d+, \d+, -?\d+, 78,/);
-    expect(lines('Data/Skills/act_int.lua', 6049)).toMatch(/^\s*\[18\] = \{ \d+, \d+, -?\d+, 0,/);
-    cited(86, 'Data/Skills/act_int.lua:9111');
-    expect(skillAt('Data/Skills/act_int.lua', 9111)).toBe('FrostBombPlayer');
-    expect(lines('Data/Skills/act_int.lua', 9111)).toContain('"frost_bomb_exposure_does_not_apply_to_enemies_of_level_higher_than_X"');
-    cited(86, 'Data/Skills/act_str.lua:19537');
-    expect(skillAt('Data/Skills/act_str.lua', 19537)).toBe('ThunderstormPlayer');
-    expect(lines('Data/Skills/act_str.lua', 19537)).toContain('"thunderstorm_wet_debuff_cannot_apply_to_targets_above_level"');
+    cited(86, 'Data/Skills/act_int.lua:6265-6267');
+    expect(skillAt('Data/Skills/act_int.lua', 6265)).toBe('ElementalWeaknessPlayer');
+    expect(lines('Data/Skills/act_int.lua', 6265)).toMatch(/^\s*\[16\] = \{ \d+, \d+, -?\d+, 76,/);
+    expect(lines('Data/Skills/act_int.lua', 6266)).toMatch(/^\s*\[17\] = \{ \d+, \d+, -?\d+, 78,/);
+    expect(lines('Data/Skills/act_int.lua', 6267)).toMatch(/^\s*\[18\] = \{ \d+, \d+, -?\d+, 0,/);
+    cited(86, 'Data/Skills/act_int.lua:9629');
+    expect(skillAt('Data/Skills/act_int.lua', 9629)).toBe('FrostBombPlayer');
+    expect(lines('Data/Skills/act_int.lua', 9629)).toContain('"frost_bomb_exposure_does_not_apply_to_enemies_of_level_higher_than_X"');
+    cited(86, 'Data/Skills/act_str.lua:19536');
+    expect(skillAt('Data/Skills/act_str.lua', 19536)).toBe('ThunderstormPlayer');
+    expect(lines('Data/Skills/act_str.lua', 19536)).toContain('"thunderstorm_wet_debuff_cannot_apply_to_targets_above_level"');
     const stats = /skill_curses_cannot_apply_to_targets_above_level|frost_bomb_exposure_does_not_apply_to_enemies_of_level_higher_than_X|thunderstorm_wet_debuff_cannot_apply_to_targets_above_level/;
     const readers = [...luaFiles(path.join(PIN_SRC, 'Modules')), ...luaFiles(path.join(PIN_SRC, 'Classes')), path.join(PIN_SRC, 'Data', 'SkillStatMap.lua')]
       .filter((f) => stats.test(read(f)));
@@ -234,118 +234,128 @@ describe('AC-W94 (WU-122): each cited PoB line says what the entry says it does'
   });
 
   it('PG-87 and PG-88: the gain reads the type after its conversions; the over-100% sum runs over the type itself', () => {
-    cited(87, 'Modules/CalcOffence.lua:94-104');
-    const gain = lines('Modules/CalcOffence.lua', 94, 104);
+    cited(87, 'Modules/CalcOffence.lua:166-176');
+    const gain = lines('Modules/CalcOffence.lua', 166, 176);
     expect(gain).toContain('output[otherType.."MinBase"] * activeSkill.conversionTable[otherType].mult');
     expect(gain).toContain('calcConvertedDamage(activeSkill, output, cfg, otherType)');
-    cited(87, 'Data/Skills/sup_dex.lua:5604');
-    expect(skillAt('Data/Skills/sup_dex.lua', 5604)).toBe('SupportTulsStillnessPlayer');
-    expect(lines('Data/Skills/sup_dex.lua', 5604)).toContain('"non_skill_base_cold_damage_%_to_gain_as_chaos"');
-    cited(87, 'Data/Uniques/ring.lua:260');
-    expect(lines('Data/Uniques/ring.lua', 253)).toBe('Original Sin');
-    expect(lines('Data/Uniques/ring.lua', 260)).toBe('100% of Elemental Damage Converted to Chaos Damage');
-    cited(88, 'Modules/CalcOffence.lua:2262-2289');
-    const conv = lines('Modules/CalcOffence.lua', 2262, 2289);
+    cited(87, 'Data/Skills/sup_dex.lua:5613');
+    expect(skillAt('Data/Skills/sup_dex.lua', 5613)).toBe('SupportTulsStillnessPlayer');
+    expect(lines('Data/Skills/sup_dex.lua', 5613)).toContain('"non_skill_base_cold_damage_%_to_gain_as_chaos"');
+    cited(87, 'Data/Uniques/ring.lua:261');
+    expect(lines('Data/Uniques/ring.lua', 254)).toBe('Original Sin');
+    expect(lines('Data/Uniques/ring.lua', 261)).toBe('100% of Elemental Damage Converted to Chaos Damage');
+    cited(88, 'Modules/CalcOffence.lua:79-106');
+    const conv = lines('Modules/CalcOffence.lua', 79, 106);
     expect(conv).toMatch(/^\s*for _, toType in ipairs\(dmgTypeList\) do/);
     expect(conv).not.toContain('toType ~= fromType');
     expect(conv).toContain('if total > 100 then');
   });
 
   it("PG-89: Yoke of Suffering's line counts Scorched, Brittle and Sapped beside PoB's four elemental ailments", () => {
-    cited(89, 'Data/Uniques/amulet.lua:304');
-    expect(lines('Data/Uniques/amulet.lua', 293)).toBe('Yoke of Suffering');
-    expect(lines('Data/Uniques/amulet.lua', 304)).toContain('Enemies take (15-20)% increased Damage for each Elemental Ailment type among');
-    cited(89, 'Modules/ModParser.lua:3827-3836');
-    const parsed = lines('Modules/ModParser.lua', 3827, 3836);
+    cited(89, 'Data/Uniques/amulet.lua:308');
+    expect(lines('Data/Uniques/amulet.lua', 297)).toBe('Yoke of Suffering');
+    expect(lines('Data/Uniques/amulet.lua', 308)).toContain('Enemies take (15-20)% increased Damage for each Elemental Ailment type among');
+    cited(89, 'Modules/ModParser.lua:3863-3872');
+    const parsed = lines('Modules/ModParser.lua', 3863, 3872);
     expect(parsed).toContain('["enemies take (%d+)%% increased damage for each elemental ailment type among your ailments on them"]');
     expect([...parsed.matchAll(/var = "(\w+)"/g)].map((m) => m[1])).toEqual(['Frozen', 'Chilled', 'Ignited', 'Shocked', 'Scorched', 'Brittle', 'Sapped', 'Electrocuted']);
-    cited(89, 'Modules/Data.lua:405');
-    expect(lines('Modules/Data.lua', 405)).toBe('data.elementalAilmentTypeList = { "Ignite", "Chill", "Freeze", "Shock" }');
+    cited(89, 'Modules/Data.lua:418');
+    expect(lines('Modules/Data.lua', 418)).toBe('data.elementalAilmentTypeList = { "Ignite", "Chill", "Freeze", "Shock" }');
   });
 
   it('PG-90 and PG-91: the map enemy resists nothing, the Pinnacle boss 50% of each element, and halves curses', () => {
     const facts = JSON.parse(read(path.join(REPO, 'data', 'enemies', 'map-monsters.json')));
     expect(facts.facts['pob-enemy-is-boss'].value).toBe('None');
-    cited(90, 'Modules/ConfigOptions.lua:1969-1974');
-    const none = lines('Modules/ConfigOptions.lua', 1969, 1974);
+    cited(90, 'Modules/ConfigOptions.lua:2016-2021');
+    const none = lines('Modules/ConfigOptions.lua', 2016, 2021);
     expect(none).toContain('if val == "None" then');
     expect(none).toContain('local defaultResist = ""');
-    cited(90, ':2053-2056');
-    const pinnacle = lines('Modules/ConfigOptions.lua', 2053, 2056);
+    cited(90, ':2100-2103');
+    const pinnacle = lines('Modules/ConfigOptions.lua', 2100, 2103);
     expect(pinnacle).toContain('local defaultEleResist = 50');
     for (const el of ['Lightning', 'Cold', 'Fire']) expect(pinnacle).toContain(`varControls['enemy${el}Resist']:SetPlaceholder(defaultEleResist, true)`);
     cited(90, 'Data/Uniques/sceptre.lua:112');
     expect(lines('Data/Uniques/sceptre.lua', 103)).toBe('Sacred Flame');
     expect(lines('Data/Uniques/sceptre.lua', 112)).toBe('Enemies in your Presence Resist Elemental Damage based on their Lowest Resistance');
-    cited(91, 'Modules/ConfigOptions.lua:2043');
-    expect(lines('Modules/ConfigOptions.lua', 2039)).toContain('elseif val == "Pinnacle" then');
-    expect(lines('Modules/ConfigOptions.lua', 2043)).toContain('enemyModList:NewMod("CurseEffectOnSelf", "MORE", -50,');
+    cited(91, 'Modules/ConfigOptions.lua:2090');
+    expect(lines('Modules/ConfigOptions.lua', 2086)).toContain('elseif val == "Pinnacle" then');
+    expect(lines('Modules/ConfigOptions.lua', 2090)).toContain('enemyModList:NewMod("CurseEffectOnSelf", "MORE", -50,');
   });
 
   it("PG-92: PoB's stun chance is 2 × hit ÷ threshold with a 20% floor, beside the data's 44 and 15", () => {
-    cited(92, 'Modules/Data.lua:279-280');
-    expect(lines('Modules/Data.lua', 279)).toMatch(/^\s*MinStunChanceNeeded = 20,$/);
-    expect(lines('Modules/Data.lua', 280)).toMatch(/^\s*StunBaseMult = 200,$/);
-    cited(92, 'Modules/CalcDefence.lua:2649-2650');
-    const stun = lines('Modules/CalcDefence.lua', 2649, 2650);
+    cited(92, 'Modules/Data.lua:291-292');
+    expect(lines('Modules/Data.lua', 291)).toMatch(/^\s*MinStunChanceNeeded = 20,$/);
+    expect(lines('Modules/Data.lua', 292)).toMatch(/^\s*StunBaseMult = 200,$/);
+    cited(92, 'Modules/CalcDefence.lua:2810-2811');
+    const stun = lines('Modules/CalcDefence.lua', 2810, 2811);
     expect(stun).toContain('data.misc.StunBaseMult * effectiveEnemyDamage / output.StunThreshold');
     expect(stun).toContain('baseStunChance > data.misc.MinStunChanceNeeded and baseStunChance or 0');
-    cited(92, 'Data/Misc.lua:46-47');
-    expect(lines('Data/Misc.lua', 46)).toMatch(/^\s*\["LightStunMinimumChancePlayer"\] = 15,$/);
-    expect(lines('Data/Misc.lua', 47)).toMatch(/^\s*\["LightStunRatioScalePlayer"\] = 44,$/);
+    cited(92, 'Data/Misc.lua:48-49');
+    expect(lines('Data/Misc.lua', 48)).toMatch(/^\s*\["LightStunMinimumChancePlayer"\] = 15,$/);
+    expect(lines('Data/Misc.lua', 49)).toMatch(/^\s*\["LightStunRatioScalePlayer"\] = 44,$/);
   });
 
   it("PG-95 and PG-96: Tailwind's increase is never summed; the hits-to-die count switches with no chance layer", () => {
-    cited(95, 'Modules/CalcSetup.lua:726');
-    expect(lines('Modules/CalcSetup.lua', 726)).toContain('modDB:NewMod("DeflectEffect", "INC", 1, "Base", { type = "Multiplier", var = "Tailwind", limit = 10 })');
-    cited(95, 'Modules/CalcDefence.lua:1522');
-    expect(lines('Modules/CalcDefence.lua', 1522)).toContain('output.DeflectEffect = m_min(m_max(data.misc.DeflectEffect + modDB:Sum("BASE", nil, "DeflectEffect"), 0), 100)');
+    cited(95, 'Modules/CalcSetup.lua:1032');
+    expect(lines('Modules/CalcSetup.lua', 1032)).toContain('modDB:NewMod("DeflectEffect", "INC", 1, "Base", { type = "Multiplier", var = "Tailwind", limit = 10 })');
+    cited(95, 'Modules/CalcDefence.lua:1571');
+    expect(lines('Modules/CalcDefence.lua', 1571)).toContain('output.DeflectEffect = m_min(m_max(data.misc.DeflectEffect + modDB:Sum("BASE", nil, "DeflectEffect"), 0), 100)');
     const modules = luaFiles(path.join(PIN_SRC, 'Modules')).map(read).join('\n');
     expect(modules).not.toMatch(/Sum\("INC"[^)]*"DeflectEffect"|calcLib\.mod\([^)]*"DeflectEffect"/);
-    cited(95, 'Modules/ConfigOptions.lua:936');
-    expect(lines('Modules/ConfigOptions.lua', 936)).toContain('var = "multiplierTailwind"');
-    expect(lines('Modules/ConfigOptions.lua', 936)).not.toMatch(/[Dd]eflect/);
-    cited(96, 'Modules/CalcDefence.lua:3311');
-    expect(lines('Modules/CalcDefence.lua', 3311)).toContain('output["NumberOfMitigatedDamagingHits"] = (output["ConfiguredDamageChance"] ~= 100 or DamageIn["TrackRecoupable"]');
-    expect(lines('Modules/CalcDefence.lua', 3311)).toContain('and numberOfHitsToDie(DamageIn) or output["NumberOfDamagingHits"]');
+    cited(95, 'Modules/ConfigOptions.lua:954');
+    expect(lines('Modules/ConfigOptions.lua', 954)).toContain('var = "multiplierTailwind"');
+    expect(lines('Modules/ConfigOptions.lua', 954)).not.toMatch(/[Dd]eflect/);
+    cited(96, 'Modules/CalcDefence.lua:3310');
+    expect(lines('Modules/CalcDefence.lua', 3310)).toContain('output["NumberOfMitigatedDamagingHits"] = (output["ConfiguredDamageChance"] ~= 100 or DamageIn["TrackRecoupable"]');
+    expect(lines('Modules/CalcDefence.lua', 3310)).toContain('and numberOfHitsToDie(output, actor, DamageIn) or output["NumberOfDamagingHits"]');
   });
 
   it("PG-97 and PG-98: the enemy's ailments come from the raw hit with no deflection; bleeding's chance stays 0", () => {
-    cited(97, 'Modules/CalcDefence.lua:2219');
-    expect(lines('Modules/CalcDefence.lua', 2219)).toContain('output[damageType.."TakenDamage"] = output[damageType.."EnemyDamage"]');
-    cited(97, ':4086-4093');
-    const ailment = lines('Modules/CalcDefence.lua', 4086, 4093);
+    cited(97, 'Modules/CalcDefence.lua:2380');
+    expect(lines('Modules/CalcDefence.lua', 2380)).toContain('output[damageType.."TakenDamage"] = output[damageType.."EnemyDamage"]');
+    cited(97, ':4079-4086');
+    const ailment = lines('Modules/CalcDefence.lua', 4079, 4086);
     expect(ailment).toContain('baseVal = baseVal + output[damageType.."TakenDamage"]');
     expect(ailment).toContain('output[damageConvertedType.."TakenDotMult"]');
     expect(ailment).not.toMatch(/[Dd]eflect/);
-    cited(98, 'Modules/CalcDefence.lua:4000');
-    expect(lines('Modules/CalcDefence.lua', 4000)).toContain('local enemyBleedChance = 0');
+    cited(98, 'Modules/CalcDefence.lua:3993');
+    expect(lines('Modules/CalcDefence.lua', 3993)).toContain('local enemyBleedChance = 0');
     expect(read(path.join(PIN_SRC, 'Modules', 'CalcDefence.lua')).match(/enemyBleedChance =/g)).toHaveLength(1);
-    cited(98, ':3999-4005');
-    expect(lines('Modules/CalcDefence.lua', 3999)).toContain('local enemyCritThreshold = 10.1');
-    expect(lines('Modules/CalcDefence.lua', 3999, 4005)).toContain('output.EnemyCritChance > enemyCritThreshold or enemyIgniteChance > 0');
-    cited(98, ':4009');
-    expect(lines('Modules/CalcDefence.lua', 4009)).toContain('enemyPoisonChance = enemyDB:Sum("BASE", nil, "PoisonChance")');
+    cited(98, ':3992-3998');
+    expect(lines('Modules/CalcDefence.lua', 3992)).toContain('local enemyCritThreshold = 10.1');
+    expect(lines('Modules/CalcDefence.lua', 3992, 3998)).toContain('output.EnemyCritChance > enemyCritThreshold or enemyIgniteChance > 0');
+    cited(98, ':4002');
+    expect(lines('Modules/CalcDefence.lua', 4002)).toContain('enemyPoisonChance = enemyDB:Sum("BASE", nil, "PoisonChance")');
   });
 
-  it("PG-99 and PG-100: nothing scales a jewel's own affixes; a companion's deflected share is already in the max hit", () => {
+  it("PG-99 and PG-100: a jewel's own affixes scale only on a crafted or advanced-copy item; a companion's deflected share is already in the max hit", () => {
     cited(99, 'Data/ModJewel.lua:363-364');
     const crafted = lines('Data/ModJewel.lua', 363, 364);
     expect(crafted).toContain('"(40-60)% increased Effect of Prefixes"');
     expect(crafted).toContain('"(40-60)% increased Effect of Suffixes"');
-    expect(read(path.join(PIN_SRC, 'Classes', 'Item.lua'))).not.toMatch(/Effect of (Prefixes|Suffixes)|LocalPrefixEffect|LocalSuffixEffect/i);
-    cited(100, 'Modules/CalcDefence.lua:2960-2963');
-    const companion = lines('Modules/CalcDefence.lua', 2960, 2963);
+    // The line itself still has no parser entry (partly parsed).
+    expect(read(path.join(PIN_SRC, 'Modules', 'ModParser.lua'))).not.toMatch(/effect of (prefixes|suffixes)/i);
+    // Since PoB 0.25.0 Item.lua reads it and scales the item's lines marked prefix or suffix, but only on an item
+    // crafted in PoB or pasted in the game's advanced copy format.
+    cited(99, 'Classes/Item.lua:1277');
+    expect(lines('Classes/Item.lua', 1277)).toContain('effect of ([sp][ur][fe]fix)es');
+    cited(99, ':1731-1735');
+    expect(lines('Classes/Item.lua', 1731, 1735)).toContain('for _, lineFlag in ipairs({ "desecrated", "prefix", "suffix" }) do');
+    expect(lines('Classes/Item.lua', 1731, 1735)).toContain('tagLookup[lineFlag] = true');
+    cited(99, ':1694');
+    expect(lines('Classes/Item.lua', 1694)).toMatch(/^\s*if self\.advancedCopy or self\.crafted then$/);
+    cited(100, 'Modules/CalcDefence.lua:3121-3124');
+    const companion = lines('Modules/CalcDefence.lua', 3121, 3124);
     expect(companion).toContain('-- from companions');
     expect(companion).toContain('output["CompanionAllyDamageMitigation"] = companionMitigation + companionMitigationFromDeflected * (output.DeflectChance or 0) / 100');
-    cited(100, 'Data/Uniques/body.lua:747');
+    cited(100, 'Data/Uniques/body.lua:765');
     const line = "of Damage from Deflected Hits is taken from Damageable Companion's Life before you";
-    expect(lines('Data/Uniques/body.lua', 738)).toBe('Forgotten Warden');
-    expect(lines('Data/Uniques/body.lua', 747)).toContain(line);
+    expect(lines('Data/Uniques/body.lua', 756)).toBe('Forgotten Warden');
+    expect(lines('Data/Uniques/body.lua', 765)).toContain(line);
     // The only source in the pinned data: one unique carries the line.
     const carriers = luaFiles(path.join(PIN_SRC, 'Data', 'Uniques')).flatMap((f) =>
       read(f).split(/\r?\n/).flatMap((l, i) => (l.includes(line) ? [`${path.relative(PIN_SRC, f)}:${i + 1}`] : [])));
-    expect(carriers).toEqual(['Data/Uniques/body.lua:747']);
+    expect(carriers).toEqual(['Data/Uniques/body.lua:765']);
   });
 });
 

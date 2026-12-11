@@ -67,7 +67,8 @@ export const strippedLine = (line) =>
 
 /**
  * The pin's rune lines, from `Data/ModRunes.lua`: `{orders: Map(stripped line → statOrder), max, names: Set}`, `max` the
- * largest statOrder any rune line has.
+ * largest statOrder any rune line has. From PoB 0.25 a slot's bonded lines sit in its own `bonded = { … }` table, one tab
+ * deeper, with their own statOrder (they strip as the `Bonded: ` lines did).
  */
 export function pinRunesFromVendor(src) {
   const file = path.join(src, 'Data', 'ModRunes.lua');
@@ -75,12 +76,15 @@ export function pinRunesFromVendor(src) {
   const names = new Set();
   let max = 0;
   let lines = [];
+  let slotLines = [];
   for (const raw of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
     let m;
     if ((m = /^\t\["((?:[^"\\]|\\.)*)"\] = \{$/.exec(raw))) names.add(m[1].replace(/\\(.)/g, '$1'));
-    else if (/^\t\t\["[^"]+"\] = \{$/.test(raw)) lines = [];
-    else if ((m = /^\t\t\t\t"((?:[^"\\]|\\.)*)",$/.exec(raw))) lines.push(m[1].replace(/\\(.)/g, '$1'));
-    else if ((m = /^\t\t\t\tstatOrder = \{ ([^}]*) \},$/.exec(raw))) {
+    else if (/^\t\t\["[^"]+"\] = \{$/.test(raw)) lines = slotLines = [];
+    else if (/^\t\t\t\tbonded = \{$/.test(raw)) lines = [];
+    else if (/^\t\t\t\t\},$/.test(raw)) lines = slotLines;
+    else if ((m = /^\t\t\t\t\t?"((?:[^"\\]|\\.)*)",$/.exec(raw))) lines.push(m[1].replace(/\\(.)/g, '$1'));
+    else if ((m = /^\t\t\t\t\t?statOrder = \{ ([^}]*) \},$/.exec(raw))) {
       const numbers = m[1].split(',').map((s) => Number(s.trim())).filter((n) => Number.isFinite(n));
       numbers.forEach((n, i) => {
         if (n > max) max = n;

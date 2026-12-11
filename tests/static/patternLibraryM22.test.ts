@@ -186,13 +186,13 @@ describe('AC-W82 (WU-103): pob-gaps.md closes PG-72 and adds PG-73 (§24.1, D-42
     const e = entryOf(72);
     expect(e).toMatch(/^- \*\*PG-72, Avatar of Fire drops gained cold and lightning\.\*\* closed: PoB matches the game \(the user's ruling, 2026-10-23/);
     expect(e).toContain('"after doing more research that turns out not to be the case"');
-    expect(e).toContain('`Modules/ModParser.lua:2399`');
-    expect(pin('Modules/ModParser.lua')[2398]).toContain('["deal no non%-fire damage"] = { flag("DealNoPhysical"), flag("DealNoLightning"), flag("DealNoCold"), flag("DealNoChaos") }');
-    expect(e).toContain('`Modules/CalcOffence.lua:2238-2241`');
+    expect(e).toContain('`Modules/ModParser.lua:2455`');
+    expect(pin('Modules/ModParser.lua')[2454]).toContain('["deal no non%-fire damage"] = { flag("DealNoPhysical"), flag("DealNoLightning"), flag("DealNoCold"), flag("DealNoChaos") }');
+    expect(e).toContain('`Modules/CalcOffence.lua:2576-2579`');
     const offence = pin('Modules/CalcOffence.lua');
-    expect(offence.slice(2237, 2241).join('\n')).toContain('canDeal[damageType] = not skillModList:Flag(skillCfg, "DealNo"..damageType, "DealNoDamage")');
-    expect(e).toContain('(`:4023`)');
-    expect(offence[4022]).toContain('if skillFlags.hit and canDeal[damageType] then');
+    expect(offence.slice(2575, 2579).join('\n')).toContain('canDeal[damageType] = not skillModList:Flag(skillCfg, "DealNo"..damageType, "DealNoDamage")');
+    expect(e).toContain('(`:4370`)');
+    expect(offence[4369]).toContain('if skillFlags.hit and canDeal[damageType] then');
   });
 
   it("adds PG-73: a unique tame's tablet modifier with no line in the pin, each cited line checked", () => {
@@ -200,17 +200,17 @@ describe('AC-W82 (WU-103): pob-gaps.md closes PG-72 and adds PG-73 (§24.1, D-42
     expect(e).toMatch(/^- \*\*PG-73, a unique tame's tablet modifier has no line in the pin\.\*\* gap, confirmed in code \(amendment 9, D-428\)/);
     expect(e).toContain('Mighty Silverfist');
     expect(e).toContain('Extra Crits');
-    expect(e).toContain('`Data/StatDescriptions/stat_descriptions.lua:193127-193140`');
-    const desc = pin('Data/StatDescriptions/stat_descriptions.lua').slice(193126, 193140).join('\n');
+    expect(e).toContain('`Data/StatDescriptions/stat_descriptions.lua:193101-193114`');
+    const desc = pin('Data/StatDescriptions/stat_descriptions.lua').slice(193100, 193114).join('\n');
     expect(desc).toContain('text="Unique Monsters have {0} additional Rare Modifier"');
     expect(desc).toContain('[1]="map_unique_monster_num_additional_modifiers"');
-    expect(e).toContain('`Data/TradeSiteStats.lua:15283`, `:33042`');
+    expect(e).toContain('`Data/TradeSiteStats.lua:15333`, `:33287`');
     const trade = pin('Data/TradeSiteStats.lua');
-    for (const n of [15283, 33042]) expect(trade[n - 1]).toContain('"Unique Monsters have # additional Rare Modifier"');
-    expect(e).toContain('`Data/ModScalability.lua:14160-14161`');
-    expect(pin('Data/ModScalability.lua')[14159]).toContain('["Unique Monsters have # additional Rare Modifier"]');
-    expect(e).toContain('`Data/Spectres.lua` (Mighty Silverfist at `:23949`');
-    expect(pin('Data/Spectres.lua')[23948]).toContain('name = "Mighty Silverfist"');
+    for (const n of [15333, 33287]) expect(trade[n - 1]).toContain('"Unique Monsters have # additional Rare Modifier"');
+    expect(e).toContain('`Data/ModScalability.lua:14179-14180`');
+    expect(pin('Data/ModScalability.lua')[14178]).toContain('["Unique Monsters have # additional Rare Modifier"]');
+    expect(e).toContain('`Data/Spectres.lua` (Mighty Silverfist at `:23944`');
+    expect(pin('Data/Spectres.lua')[23943]).toContain('name = "Mighty Silverfist"');
     // Nothing that computes reads the stat or grants the line: only the three text files above name it.
     const named: string[] = [];
     const walk = (dir: string) => {

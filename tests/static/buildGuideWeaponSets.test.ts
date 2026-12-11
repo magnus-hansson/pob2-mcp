@@ -10,7 +10,7 @@
  * - `skills/build-guide/references/stages/D1-tree.md` and `skills/build-guide/references/stages/D1-gate.md`: the pool moves, by the line the tool gives them
  *   (`Best swap (weapon set <n>): …`, C-55a), applied like a main swap within the pool's points.
  * - `skills/build-guide/references/stages/W1.md` and both guide templates: what a swap costs in Life when set 2's tree holds less.
- * - `docs/build-guide/pob-gaps.md`: PG-71, PoB's support count across both sets (`Modules/CalcSetup.lua:2101`).
+ * - `docs/build-guide/pob-gaps.md`: PG-71, PoB's support count across both sets (`Modules/CalcSetup.lua:2620`).
  *
  * The four uses are read from the amendment and the pool line's form from the M-22 handoff's fixed formats, so the
  * text is held to the spec, and the handler is checked to print that line, so the skill text names what the tool
@@ -126,14 +126,14 @@ describe('AC-W80 (WU-101): the skill text for weapon sets (D-426) and PG-71', ()
     expect(at).toBeGreaterThan(0);
     const entry = folded(gaps.slice(at, gaps.indexOf('\n- **', at + 1)));
     expect(entry).toMatch(/PG-71, socketed supports are counted across both weapon sets\.\*\* bug/);
-    expect(entry).toContain('`Modules/CalcSetup.lua:2101-2105`');
+    expect(entry).toContain('`Modules/CalcSetup.lua:2620-2624`');
     expect(entry).toMatch(/Gem Studded/);
     expect(entry).toMatch(/2026-10-19/);
     expect(entry).toMatch(/only the active weapon set's socketed supports/);
     // The cited lines are PoB's own comment at the pin.
     const calcSetup = read(path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src', 'Modules', 'CalcSetup.lua')).split('\n');
     if (calcSetup.length > 1) {
-      expect(calcSetup.slice(2100, 2105).join('\n')).toMatch(/it ends up counting all support gems when it should only take into account the active weapon set/);
+      expect(calcSetup.slice(2619, 2624).join('\n')).toMatch(/it ends up counting all support gems when it should only take into account the active weapon set/);
     }
   });
 });

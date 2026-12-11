@@ -572,7 +572,8 @@ export function pinFromVendor(src) {
     if (def) unique.push(def[1]);
   }
   const item = [];
-  for (const text of luaFiles(path.join('Data', 'Bases'))) item.push(...luaStrings(/^itemBases\["((?:[^"\\]|\\.)*)"\]/gm, text));
+  // PoB 0.25 keys a base by its game id; its name is the block's first field.
+  for (const text of luaFiles(path.join('Data', 'Bases'))) item.push(...luaStrings(/^itemBases\["(?:[^"\\]|\\.)*"\] = \{\n\tname = "((?:[^"\\]|\\.)*)"/gm, text));
   const socketable = luaStrings(/^\t\["((?:[^"\\]|\\.)*)"\] = \{/gm, read('Data', 'ModRunes.lua'));
   item.push(...socketable);
   const versions = /treeVersionList\s*=\s*\{([^}]*)\}/.exec(read('GameVersions.lua'));

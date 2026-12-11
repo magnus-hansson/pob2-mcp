@@ -4,13 +4,13 @@
     {
       "id": "pob-monster-life-table",
       "kind": "pob-data",
-      "ref": "Data/Misc.lua:7",
+      "ref": "Data/Misc.lua:8",
       "patch": "0.5.4"
     },
     {
       "id": "pob-monster-damage-table",
       "kind": "pob-data",
-      "ref": "Data/Misc.lua:9",
+      "ref": "Data/Misc.lua:10",
       "patch": "0.5.4"
     },
     {

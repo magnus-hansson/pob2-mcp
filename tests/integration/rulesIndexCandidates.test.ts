@@ -54,7 +54,9 @@ engineDescribe('rules-index.mjs candidates on the pinned PoB (D-401, D-384)', ()
   afterAll(() => fs.rmSync(TMP, { recursive: true, force: true }));
 
   it('lists every ascendancy notable and keystone with its lines, a choice notable with its options', () => {
-    expect(dump.ascendancies).toHaveLength(22);
+    // 22 at PoB 0.23.1; PoE2 1.0's tree (TreeData/1_0/tree.lua) adds Assassin, Infiltrator, Knight and Master at Arms.
+    expect(dump.ascendancies).toHaveLength(26);
+    expect(dump.ascendancies).toEqual(expect.arrayContaining(['Assassin', 'Infiltrator', 'Knight', 'Master at Arms']));
     expect(dump.nodes.find((n) => n.id === 39595)).toMatchObject({ name: 'Way of the Stonefist', ascendancy: 'Martial Artist' });
     expect(dump.nodes.find((n) => n.id === 39595)!.lines).toContain('Ignore Attribute Requirements to equip Gloves');
     const pathSeeker = dump.nodes.find((n) => n.name === 'Path Seeker')!;

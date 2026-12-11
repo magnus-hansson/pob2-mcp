@@ -498,7 +498,7 @@ type Fact = { value: number | string | boolean | { min: number; max: number }
 | `campaign/gems.json` | `uncut-skill.<1..20>.available-from`; `uncut-support.<1..5>.available-from`; `tier-rule` (an uncut gem of level N engraves a skill of tier ≤ N at gem level N, H); `skill-tiers`, `spirit-tiers`, `support-tiers`. Since WU-67 (D-359; built), `support-sockets.tree-granted` = `{"1-39":3,"40-59":4,"60-100":5}`, the estimated support-socket table for tree-granted skills, a `judgment` fact at confidence L: 3 below level 40 (Act 2, levels 16–31, into Act 3), 4 from level 40 (Act 3's second half to 45, Act 4 and the interludes), 5 from level 60 (the campaign's end; the interludes start at 54–56 and rise about 8), with area levels from `campaign/areas.json` | ext §2 (S17, S18, S19, S37); the table: the user's estimate (amendment 4 Q1) |
 | `campaign/limits.json` | `passive-points.from-levels` (99), `.max` (123), `.martyr` (1, M); `ascendancy.max` (8). `resistance-penalty.<region>`: act1 0, act2 −10, act3 −20, act4 −30, endgame −60; interludes −40 at area level 54–59 and −50 at 60–64 | ext §2 (S14, S43, S13); pin `ConfigOptions.lua:113` |
 | `enemies/arbiter-of-divinity.json` | `area-level` (79); `base.*` at level 79 (life, energy shield, armour, evasion, accuracy, crit chance and bonus); `res.fire`, `.cold`, `.lightning`, `.chaos` (0.5.5 values); `hits.<skill>` as `{min,max}`, each with `.type`; `fight-life.datamined-base`, `.extrapolated` (about 8M, with its method), `.community-report` (about twice the quest version), all L (A-30); `pob-enemy-is-boss` ("Pinnacle"; judgment, M: a pinnacle boss per ext §4, while PoB's Pinnacle uses PoE1-derived means, pin §B5) | ext §4 (S2, S26, S28, S34) |
-| `enemies/map-monsters.json` | `life.by-level` and `damage.by-level` (levels 1–100, copied from `Data/Misc.lua:7` and `:9`, `pob-data`); `pob-enemy-is-boss` ("None") | pin §B6; ext §3 |
+| `enemies/map-monsters.json` | `life.by-level` and `damage.by-level` (levels 1–100, copied from `Data/Misc.lua:8` and `:10`, `pob-data`); `pob-enemy-is-boss` ("None") | pin §B6; ext §3 |
 | `enemies/waystones.json` | `area-level.offset` (64: T15 = 79, T16 = 80); `area-level.max` (82, M); `mods.<name>` ranges (M; poe2db's current values) | ext §3 (S21, S22, S50) |
 
 No rarity life multiplier is recorded (A-27).
@@ -1587,7 +1587,7 @@ network (D-34). A "Lua query" is a `__test_eval` call, with test actions on. "Th
   totals 100; the Arbiter's `res.lightning` is 45 with patch `0.5.5`, its three `fight-life.*` facts are
   all L, and `hits.volatile-explode` is `{min:1323, max:3969}`, type lightning.
 - **AC-P14 (WU-39).** Static, `referenceData.test.ts`. `life.by-level` and `damage.by-level` equal the
-  tables parsed from the pinned `Data/Misc.lua:7` and `:9` at all 100 levels. Every `pob-data` source ref
+  tables parsed from the pinned `Data/Misc.lua:8` and `:10` at all 100 levels. Every `pob-data` source ref
   names a file that exists in the pinned `vendor/` tree.
 - **AC-P15 (WU-39).** Engine-required, `questKeys.test.ts`. The set of `q.*.pob-config-key` values equals
   the set of `get_config` option keys starting with `quest`, on a new build.

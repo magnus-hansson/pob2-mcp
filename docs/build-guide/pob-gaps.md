@@ -110,11 +110,11 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
   - **Workaround:** PG-51's: model the skill as a socketed group and put the supports there.
 - **PG-71, socketed supports are counted across both weapon sets.** bug, confirmed in code and in game (the user's
   test on Gem Studded, 2026-10-19).
-  - **Where:** `Modules/CalcSetup.lua:2101-2105`, PoB's own comment: "Currently PoB2 doesn't associate weapon skill
+  - **Where:** `Modules/CalcSetup.lua:2620-2624`, PoB's own comment: "Currently PoB2 doesn't associate weapon skill
     supports with the actual weapon sets so it ends up counting all support gems when it should only take into
-    account the active weapon set". The loop after it (`:2106-2131`) counts every enabled group's supports by
+    account the active weapon set". The loop after it (`:2625-2650`) counts every enabled group's supports by
     colour, whichever weapon set its slot is in, into the `RedSupportGems`, `GreenSupportGems` and
-    `BlueSupportGems` multipliers (`:2132-2134`).
+    `BlueSupportGems` multipliers (`:2651-2653`).
   - **Effect:** the game counts only the active weapon set's socketed supports (the user checked Gem Studded's
     "most numerous colour" on their Gemling), so PoB overstates Gem Studded, and any modifier that counts socketed
     supports, on a build with a skill in weapon set 2.
@@ -124,8 +124,8 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
 - **PG-72, Avatar of Fire drops gained cold and lightning.** closed: PoB matches the game (the user's ruling,
   2026-10-23, amendment 9 §24.1).
   - **Where:** the keystone's "Deal no Non-Fire Damage" sets `DealNoPhysical`, `DealNoLightning`, `DealNoCold` and
-    `DealNoChaos` (`Modules/ModParser.lua:2399`); `canDeal` reads them (`Modules/CalcOffence.lua:2238-2241`), and a
-    hit sums only the types it can deal, after conversion and gain (`:4023`). So cold or lightning gained as extra is
+    `DealNoChaos` (`Modules/ModParser.lua:2455`); `canDeal` reads them (`Modules/CalcOffence.lua:2576-2579`), and a
+    hit sums only the types it can deal, after conversion and gain (`:4370`). So cold or lightning gained as extra is
     lost, while flat cold or lightning converted to fire stays.
   - **The question:** at the open-clear run's verification gate (2026-10-19) the user ruled that gained cold and
     lightning convert to fire before the keystone applies, and build r1-b-3 carried that as custom modifiers. The
@@ -338,11 +338,11 @@ skill stats cited as unmapped: no entry in `Data/SkillStatMap.lua`, in any skill
 - **PG-73, a unique tame's tablet modifier has no line in the pin.** gap, confirmed in code (amendment 9, D-428).
   - **Where:** a tablet can give unique monsters an extra rare modifier: "Unique Monsters have # additional Rare
     Modifier", stat `map_unique_monster_num_additional_modifiers`. The pin holds it only as text: its stat
-    description (`Data/StatDescriptions/stat_descriptions.lua:193127-193140`), the trade site's stat list
-    (`Data/TradeSiteStats.lua:15283`, `:33042`) and a scalability entry (`Data/ModScalability.lua:14160-14161`). No
+    description (`Data/StatDescriptions/stat_descriptions.lua:193101-193114`), the trade site's stat list
+    (`Data/TradeSiteStats.lua:15333`, `:33287`) and a scalability entry (`Data/ModScalability.lua:14179-14180`). No
     modifier, base or unique in the pin's `Data/` grants it (it holds no tablet item: its other "tablet" lines are
     stat texts, such as "Tablets found in Area"), and nothing under `Modules/` or `Classes/` reads the stat. A
-    companion's figures come only from its species' entry in `Data/Spectres.lua` (Mighty Silverfist at `:23949`;
+    companion's figures come only from its species' entry in `Data/Spectres.lua` (Mighty Silverfist at `:23944`;
     PG-56).
   - **Effect:** the Beast Master guide tames Mighty Silverfist, a unique ape, carrying a tablet's extra modifier,
     Extra Crits (300% increased Critical Hit Chance) first, then Enraged or an Extra-x Damage; none of it reaches
@@ -498,9 +498,9 @@ code or showed the figure. PG-85 (plain block against spells) was dropped, since
 
 - **PG-83, Virtuous Barrier's motes aren't lost to hits.** gap, confirmed in code.
   - **Where:** PoB counts the buff's motes of each attribute from a base of 3, plus 1 for each socketed skill gem
-    that requires the attribute (2 when it requires no other) (`Modules/CalcSetup.lua:1485`, `:1857-1871`), into the
-    multipliers its life, defence and regeneration lines read (`:2096-2099`). The skill loses a random mote whenever
-    the character is hit (`Data/Skills/other.lua:19594`), and no config option sets how many are lost.
+    that requires the attribute (2 when it requires no other) (`Modules/CalcSetup.lua:1902`, `:2334-2348`), into the
+    multipliers its life, defence and regeneration lines read (`:2615-2618`). The skill loses a random mote whenever
+    the character is hit (`Data/Skills/other.lua:19631`), and no config option sets how many are lost.
   - **Effect:** the buff reads at full motes.
   - **Seen in:** five Gemlings in the defence study, ×1.01–1.68 EHP (the animeprincess Twister ×1.68).
   - **Workaround:** treat the figure as an upper bound.
@@ -514,46 +514,46 @@ code or showed the figure. PG-85 (plain block against spells) was dropped, since
   - **Where:** `skill_curses_cannot_apply_to_targets_above_level` is a per-level stat of the curse skills (Despair,
     Elemental Weakness, Enfeeble, Temporal Chains and Vulnerability among them), and no file under `Modules/` or
     `Classes/`, nor `Data/SkillStatMap.lua`, reads it. Elemental Weakness can't curse a monster above level 76 at gem
-    level 16, or above 78 at 17, and has no cap from 18 (`Data/Skills/act_int.lua:6047-6049`).
+    level 16, or above 78 at 17, and has no cap from 18 (`Data/Skills/act_int.lua:6265-6267`).
   - **Effect:** below gem level 18 a curse counts in PoB against a monster it can't curse in areas 79 and 82; below
-    14, in area 69 too. The same cap, also unread, is on Frost Bomb's exposure (`Data/Skills/act_int.lua:9111`) and
-    Thunderstorm's Wet (`Data/Skills/act_str.lua:19537`), on the same schedule by gem level (the sizing study; Frost
+    14, in area 69 too. The same cap, also unread, is on Frost Bomb's exposure (`Data/Skills/act_int.lua:9629`) and
+    Thunderstorm's Wet (`Data/Skills/act_str.lua:19536`), on the same schedule by gem level (the sizing study; Frost
     Bomb's reads 100 from 18, above any monster). Amendment 12's V1 check `curse-level-cap` (D-455) names such a gem
     on a schema-8 plan.
   - **Seen in:** none of the 30: the 10 that curse use gem levels 18–21 (the sizing study).
   - **Workaround:** gem level 18 or higher for areas 79 and 82.
 - **PG-87, a gain keyed to one type reads it after gear conversions.** bug (possible), reported (video frame).
   - **Where:** a "gain as extra" from one damage type takes that type's damage left after its conversions to other
-    types, plus what was converted into it (`Modules/CalcOffence.lua:94-104`).
-  - **Effect:** Tul's Stillness (cold damage gained as extra chaos, `Data/Skills/sup_dex.lua:5604`) under Original
-    Sin (all elemental damage converted to chaos, `Data/Uniques/ring.lua:260`) reads 0 extra chaos.
+    types, plus what was converted into it (`Modules/CalcOffence.lua:166-176`).
+  - **Effect:** Tul's Stillness (cold damage gained as extra chaos, `Data/Skills/sup_dex.lua:5613`) under Original
+    Sin (all elemental damage converted to chaos, `Data/Uniques/ring.lua:261`) reads 0 extra chaos.
   - **Workaround:** a custom line.
 - **PG-88, a same-type conversion counts in the over-100% scaling.** bug (possible), reported (video frame). Rare.
   - **Where:** the sum that scales a damage type's conversions down when they pass 100% runs over every type, the
-    type itself included, so a conversion to its own type counts in it (`Modules/CalcOffence.lua:2262-2289`).
+    type itself included, so a conversion to its own type counts in it (`Modules/CalcOffence.lua:79-106`).
 - **PG-89, Yoke of Suffering counts Path of Exile 1 ailments.** bug, reported (code read in the video study).
   - **Where:** the amulet's "increased Damage for each Elemental Ailment type among your Ailments" line
-    (`Data/Uniques/amulet.lua:304`) parses to one bonus per enemy condition, eight of them
-    (`Modules/ModParser.lua:3827-3836`), Path of Exile 1's Scorched, Brittle and Sapped among them, against the four
-    elemental ailments of PoB's own list (`Modules/Data.lua:405`: Ignite, Chill, Freeze, Shock).
+    (`Data/Uniques/amulet.lua:308`) parses to one bonus per enemy condition, eight of them
+    (`Modules/ModParser.lua:3863-3872`), Path of Exile 1's Scorched, Brittle and Sapped among them, against the four
+    elemental ailments of PoB's own list (`Modules/Data.lua:418`: Ignite, Chill, Freeze, Shock).
   - **Workaround:** tick only the ailments the build applies.
 - **PG-90, our enemies resist every element alike.** ours, confirmed.
   - **Where:** the map measure's enemy is PoB's "not a boss" (`data/enemies/map-monsters.json#pob-enemy-is-boss`),
-    whose resistances PoB leaves at 0% (`Modules/ConfigOptions.lua:1969-1974`); the boss measure sets only
-    `enemyIsBoss` to `Pinnacle`, whose fire, cold and lightning resistances are all 50% (`:2053-2056`).
+    whose resistances PoB leaves at 0% (`Modules/ConfigOptions.lua:2016-2021`); the boss measure sets only
+    `enemyIsBoss` to `Pinnacle`, whose fire, cold and lightning resistances are all 50% (`:2100-2103`).
   - **Effect:** a line keyed to the enemy's lowest resistance (Sacred Flame's, `Data/Uniques/sceptre.lua:112`) reads
     nothing, and penetration reads nothing on the map figure. Amendment 12's resisting figure (D-454) is its pair.
 - **PG-91, the Arbiter verdict credits curses at map strength.** ours, closed (fixed by amendment 12 §4, D-449).
   - **Where:** the verdict read the stage's own max hits, measured against map monsters, where a curse counts at full
-    effect; PoB halves a curse's effect on a Pinnacle boss (`Modules/ConfigOptions.lua:2043`).
+    effect; PoB halves a curse's effect on a Pinnacle boss (`Modules/ConfigOptions.lua:2090`).
   - **Effect:** without Enfeeble the three casters' worst Arbiter ratios rise from 0.33, 0.39 and 0.41 to 0.50, 0.59
     and 0.60; at half strength, by the defence study's estimate, about 0.42, 0.49 and 0.52, so no verdict flips.
   - **Seen in:** the three Enfeeble casters: the Arc Gemling, the Grim Pillars Oracle, Ignatius's Stormweaver.
   - **Fixed:** since amendment 12 the verdict reads the max hits of the Pinnacle pass, curses at half effect (D-449).
 - **PG-92, stun chance constants may be stale.** data, reported (video study).
   - **Where:** PoB's chance to be stunned is 2 × the hit ÷ the stun threshold, dropped to 0 under 20%
-    (`Modules/Data.lua:279-280`, `Modules/CalcDefence.lua:2649-2650`), while the player constants in the pin's game
-    data, 44 and 15 (`Data/Misc.lua:46-47`), suggest another scale and floor.
+    (`Modules/Data.lua:291-292`, `Modules/CalcDefence.lua:2810-2811`), while the player constants in the pin's game
+    data, 44 and 15 (`Data/Misc.lua:48-49`), suggest another scale and floor.
   - **Effect:** low priority: neither gate figure reads stun.
 - **PG-93, Immaculate Adherence's Divinity lines are unparsed.** gap, reported (coverage).
   - **Effect:** the amulet's Divinity lines read as nothing; its damage-from-mana-first line is read.
@@ -563,15 +563,15 @@ code or showed the figure. PG-85 (plain block against spells) was dropped, since
     constant effect (12), reduced slowing potency (10), Olroth's Resolve's guard (4) and Blade Catcher's armour
     against critical hits (3).
 - **PG-95, Tailwind's deflection line is never read.** bug (possible), confirmed in code.
-  - **Where:** PoB gives 1% increased deflection effect per Tailwind stack (`Modules/CalcSetup.lua:726`), but the
-    prevented share adds up only flat changes (`Modules/CalcDefence.lua:1522`), so the increase is never read. PoB's
-    own Tailwind tooltip (`Modules/ConfigOptions.lua:936`) doesn't list the line, so whether the game has it is
+  - **Where:** PoB gives 1% increased deflection effect per Tailwind stack (`Modules/CalcSetup.lua:1032`), but the
+    prevented share adds up only flat changes (`Modules/CalcDefence.lua:1571`), so the increase is never read. PoB's
+    own Tailwind tooltip (`Modules/ConfigOptions.lua:954`) doesn't list the line, so whether the game has it is
     unknown.
   - **Seen in:** none of the 30.
 - **PG-96, the hits-to-die count switches method when no chance layer is left.** bug (possible), measured (the
   defence study).
   - **Where:** with no damage-chance layer left (block, deflection or a chance to avoid damage), PoB takes its plain
-    hits-to-die count instead of the scaled one (`Modules/CalcDefence.lua:3311`). With a companion taking a share of
+    hits-to-die count instead of the scaled one (`Modules/CalcDefence.lua:3310`). With a companion taking a share of
     each hit, the plain count sits about 3.5% above the scaled one.
   - **Effect:** knocking out a build's last such layer reads too small: Snoobae's Twister's deflection read ×1.05,
     where the formula and the reading without its companion give ×1.09. A recoup line forces the scaled count and
@@ -580,29 +580,30 @@ code or showed the figure. PG-85 (plain block against spells) was dropped, since
   - **Workaround:** measure such a layer by its prevented share at two non-zero values, not by removing it.
 - **PG-97, deflection doesn't cut ailment damage.** gap, reported (the user).
   - **Where:** PoB sizes the enemy's ignite and poison on the player from the raw hit's damage
-    (`Modules/CalcDefence.lua:2219`, `:4086-4093`) and applies resistance to the damage over time, but never
+    (`Modules/CalcDefence.lua:2380`, `:4079-4086`) and applies resistance to the damage over time, but never
     deflection's prevented share.
   - **Effect:** a deflecting build's ailment damage reads high. Amendment 12's design gate shows deflection's average
     cut on such a build (D-449).
   - **Workaround:** scale the ailment figure by 1 − chance × prevented share by hand.
 - **PG-98, enemy bleeding on the player is never modelled.** gap, confirmed in code.
   - **Where:** PoB lists bleeding among the enemy's ailments but never sets its chance above 0
-    (`Modules/CalcDefence.lua:4000`), so a bleed's damage over time is never counted. Ignite needs an enemy critical
-    hit chance over 10.1% or a set ignite chance (`:3999-4005`), and poison a set poison chance (`:4009`).
+    (`Modules/CalcDefence.lua:3993`), so a bleed's damage over time is never counted. Ignite needs an enemy critical
+    hit chance over 10.1% or a set ignite chance (`:3992-3998`), and poison a set poison chance (`:4002`).
   - **Effect:** our design enemy has neither, so our measurements count no ailment damage on the player at all.
-- **PG-99, crafted jewel effect lines are unread.** gap, reported (sizing study; coverage).
+- **PG-99, crafted jewel effect lines are unread.** gap, reported (sizing study; coverage). Narrowed in PoB 0.25.0.
   - **Where:** the crafted "(40-60)% increased Effect of Prefixes" and "…of Suffixes" lines
-    (`Data/ModJewel.lua:363-364`) read as partly parsed, and nothing in `Classes/Item.lua` scales an item's own
-    affixes.
-  - **Effect:** a jewel copied from the game carries the boosted values and reads right; a jewel a compile crafts
-    reads unboosted. Amendment 12's jewel lines leave the craft out (D-453).
+    (`Data/ModJewel.lua:363-364`) read as partly parsed. Since PoB 0.25.0 they scale the item's own lines marked
+    prefix or suffix (`Classes/Item.lua:1277`, `:1731-1735`), but only on an item crafted in PoB or pasted in the
+    game's advanced copy format (`:1694`); plain item text, as a compile writes it, carries no such marks.
+  - **Effect:** a jewel copied from the game as plain text carries the boosted values and reads right; a jewel a
+    compile crafts reads unboosted. Amendment 12's jewel lines leave the craft out (D-453).
   - **Workaround:** write the boosted values in.
 - **PG-100, a companion's share of deflected hits makes hits survived read high.** ours, confirmed (an
   approximation).
   - **Where:** PoB already puts a companion's share of deflected hits into its max hit, at PoB's own deflect chance
-    (`Modules/CalcDefence.lua:2960-2963`). Amendment 12's hits survived (D-449) then deflects the Arbiter's hit at the
+    (`Modules/CalcDefence.lua:3121-3124`). Amendment 12's hits survived (D-449) then deflects the Arbiter's hit at the
     chance against the Arbiter, so it counts deflection partly twice and errs optimistic at the 80% floor.
-  - **Seen in:** none of the 30; Forgotten Warden (`Data/Uniques/body.lua:747`) is the only source of the line in the
+  - **Seen in:** none of the 30; Forgotten Warden (`Data/Uniques/body.lua:765`) is the only source of the line in the
     pinned data.
   - **Workaround:** when a build carries the line, the gate adds one note that its hits survived is optimistic
     (amendment 12 §4).
@@ -611,27 +612,28 @@ code or showed the figure. PG-85 (plain block against spells) was dropped, since
 
 Amendment 13 (`spec/amendment-13-tree-and-finishing-touches.md`, D-476) records two gaps its work found: the library's
 "A second ailment type" names Bloodhound's Mark's stun build-up (§11), and the finishing touches leave timeless jewels
-out (§14). The kinds and statuses are §17's; every `file:line` below was checked against the pin on 2026-10-30.
+out (§14). The kinds and statuses are §17's; every `file:line` below was checked against the pin on 2026-10-30, and
+moved to PoB v0.25.0's lines on 2026-12-11.
 
 - **PG-101, Bloodhound's Mark's Heavy Stun build-up from Blood Loss isn't modelled.** gap, confirmed in code.
-  - **Where:** the skill (`Data/Skills/act_dex.lua:496-620`) maps one stat, the Heavy Stun build-up from Blood Loss
-    a marked enemy needs for the Mark to activate when it dies (`:556-560`), to an `ExplosionThreshold` nothing reads.
+  - **Where:** the skill (`Data/Skills/act_dex.lua:495-619`) maps one stat, the Heavy Stun build-up from Blood Loss
+    a marked enemy needs for the Mark to activate when it dies (`:555-559`), to an `ExplosionThreshold` nothing reads.
     Its build-up stat, "Marked target receives Heavy Stun buildup equal to {0}% of Blood Loss"
     (`Data/StatDescriptions/Specific_Skill_Stat_Descriptions/bloodhounds_mark.lua:52`), 300% at base plus 2.5% a point
-    of quality (`Data/Skills/act_dex.lua:570`, `:505`), has no map in the skill, in `Data/SkillStatMap.lua` or in
-    `Modules/`. PoB builds Heavy Stun from hits alone (`Modules/CalcOffence.lua:5404-5422`).
+    of quality (`Data/Skills/act_dex.lua:569`, `:504`), has no map in the skill, in `Data/SkillStatMap.lua` or in
+    `Modules/`. PoB builds Heavy Stun from hits alone (`Modules/CalcOffence.lua:5920-5938`).
   - **Effect:** in PoB the Mark adds no Heavy Stun build-up, so a bleed build's time to Heavy Stun a boss, which
     activates the Mark, reads from its hits alone.
   - **Seen in:** no reference build; the user named it as the library's bleed-to-stun example (2026-10-30).
 - **PG-102, timeless jewels' seeds aren't read.** gap, confirmed in code.
-  - **Where:** PoB parses a timeless jewel's seed and conqueror (`Modules/ModParser.lua:6182-6187`) and marks the
+  - **Where:** PoB parses a timeless jewel's seed and conqueror (`Modules/ModParser.lua:6294-6299`) and marks the
     passives in its radius conquered, but what the seed does to them is unfinished ("FIXME - continue implementing"),
-    the notables' lookup commented out (`Classes/PassiveSpec.lua:1528-1571`, "todo: update once we get seed data").
+    the notables' lookup commented out (`Classes/PassiveSpec.lua:1717-1760`, "todo: update once we get seed data").
     The lookup it would call, `data.readLUT`, is defined nowhere, and the pin ships no seed tables
     (`Data/TimelessJewelData/` holds the legion passives, their trade ids and a node index only).
-  - **Effect:** Heroic Tragedy and Undying Hate (`Data/Uniques/jewel.lua:98`, `:113`) leave every notable in their
-    radius as the tree's own; only a keystone becomes the conqueror's (`Classes/PassiveSpec.lua:1653-1660`), and
-    Undying Hate's small passives give Tribute (`:1699-1706`). What a seed is bought for doesn't show.
+  - **Effect:** Heroic Tragedy and Undying Hate (`Data/Uniques/jewel.lua:96`, `:111`) leave every notable in their
+    radius as the tree's own; only a keystone becomes the conqueror's (`Classes/PassiveSpec.lua:1842-1849`), and
+    Undying Hate's small passives give Tribute (`:1888-1895`). What a seed is bought for doesn't show.
   - **Seen in:** 10 of the 36 endgame guides of the finishing-touches study carry one (amendment 13 §2); amendment 13
     leaves them out of designs until a follow-up (§14).
 
@@ -639,14 +641,15 @@ out (§14). The kinds and statuses are §17's; every `file:line` below was check
 
 Amendment 14 (`spec/amendment-14-files-specs-and-repairs.md`, D-495) records three gaps the reviews of the open-spell
 live test (2026-10-31) found: Crystalline Phylactery's line (§18), Event Horizon's cost line and Prism of Belief's
-generated list (§20). Every `file:line` below was checked against the pin on 2026-11-02.
+generated list (§20). Every `file:line` below was checked against the pin on 2026-11-02, and moved to PoB v0.25.0's
+lines (the 1.0 tree, `TreeData/1_0`) on 2026-12-11.
 
 - **PG-103, Crystalline Phylactery's current wording is parsed only partly.** gap, confirmed in code.
   - **Where:** the Lich's jewel socket, node 17788, and its Abyssal Lich copy say "100% increased Effect of bonuses
-    gained from Socketed Jewel" (`TreeData/0_5/tree.lua:52976`). PoB maps only the older wording, "Effect of the
-    Socketed Jewel" (`Modules/ModParser.lua:895-897`), and reads this one as `LocalEffect` with a remainder
-    (`Data/ModCache.lua:1356`), so the node keeps none of it (`Classes/PassiveTree.lua:473`, `:490`), and the jewel's
-    scale, which reads the node's `SocketedJewelEffect` (`Modules/CalcSetup.lua:1133-1136`), stays at 1.
+    gained from Socketed Jewel" (`TreeData/1_0/tree.lua:58756`). PoB maps only the older wording, "Effect of the
+    Socketed Jewel" (`Modules/ModParser.lua:890-892`), and reads this one as `LocalEffect` with a remainder
+    (`Data/ModCache.lua:1808`), so the node keeps none of it (`Classes/PassiveTree.lua:518`, `:535`), and the jewel's
+    scale, which reads the node's `SocketedJewelEffect` (`Modules/CalcSetup.lua:1510-1513`), stays at 1.
   - **Effect:** a jewel in the Phylactery counts once, not twice: a Ruby's "20% increased Armour" reads 20% there, as
     in a main-tree socket, for a Lich and an Abyssal Lich.
   - **Seen in:** the open-spell live test's two Lich builds, where 17788 went out unmeasured (amendment 14 §2, the
@@ -655,10 +658,10 @@ generated list (§20). Every `file:line` below was checked against the pin on 20
     INC 100` and re-processes the node and its switch copies (D-492), so the jewel counts twice.
     `tests/integration/parseFixes.test.ts` fails once PoB parses the line itself; the entry then goes.
 - **PG-104, Event Horizon's cost line is parsed partly and dropped.** gap, confirmed in code.
-  - **Where:** the notable (node 52191, `TreeData/0_5/tree.lua:110204-110227`) gives "53% increased Chaos Damage" and
-    "Lose 3% of maximum Life and Energy Shield when you use a Chaos Skill" (`:110225`). PoB reads the second as a flat
-    `Life` loss with a remainder (`Data/ModCache.lua:6137`), so the node drops that line (`Classes/PassiveTree.lua:473`,
-    `:490`) and keeps the first.
+  - **Where:** the notable (node 52191, `TreeData/1_0/tree.lua:122476-122495`) gives "53% increased Chaos Damage" and
+    "Lose 3% of maximum Life and Energy Shield when you use a Chaos Skill" (`:122492`). PoB reads the second as a flat
+    `Life` loss with a remainder (`Data/ModCache.lua:8511`), so the node drops that line (`Classes/PassiveTree.lua:518`,
+    `:535`) and keeps the first.
   - **Effect:** the chaos damage counts and the cost doesn't, so node power and the tree search see the notable as a
     free gain.
   - **Seen in:** the reviews of the open-spell live test (amendment 14 §21).
@@ -666,9 +669,9 @@ generated list (§20). Every `file:line` below was checked against the pin on 20
 - **PG-105, Prism of Belief's generated list holds skills only items grant.** data, confirmed in code.
   - **Where:** PoB generates the jewel's variants from every gem that isn't a support, hidden or marked as an item's or
     the tree's skill (`Data/Uniques/Special/Generated.lua:78-104`, the test at `:85`). Coiling Bolts has a gem entry
-    (`Data/Gems.lua:5924-5925`) and its skill no such mark (`Data/Skills/act_int.lua:3507-3508`), but only Liminal
+    (`Data/Gems.lua:5924-5925`) and its skill no such mark (`Data/Skills/act_int.lua:3508-3509`), but only Liminal
     Coil grants it (`Data/Uniques/wand.lua:57-61`), so the list holds a variant the game never rolls. The other way
-    round, Volatile Dead's skill is marked as an item's (`Data/Skills/act_int.lua:22333-22337`; Enezun's Charge grants
+    round, Volatile Dead's skill is marked as an item's (`Data/Skills/act_int.lua:23088-23092`; Enezun's Charge grants
     it, `Data/Uniques/wand.lua:39-42`), so PoB lists no Volatile Dead variant although `Data/Gems.lua:132-133` has a
     gem for it.
   - **Effect:** a lookup or a design could take a "+(1-3) to Level of all Coiling Bolts Skills" Prism of Belief, which

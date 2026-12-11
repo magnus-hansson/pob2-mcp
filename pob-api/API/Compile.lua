@@ -1281,8 +1281,9 @@ end
 
 -- An item base or unique named `wanted` (lowercase); `itemType` ('Flask', 'Charm') keeps only that type.
 local function item_exists(wanted, itemType)
+  -- PoB 0.25 keys a base by its game id and names it in `name`.
   for baseName, base in pairs(game_data().itemBases or {}) do
-    if lower(baseName) == wanted and (not itemType or base.type == itemType) then return true end
+    if lower(base.name or baseName) == wanted and (not itemType or base.type == itemType) then return true end
   end
   local db = main and main.uniqueDB and main.uniqueDB.list or {}
   for key, item in pairs(db) do

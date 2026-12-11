@@ -12,6 +12,12 @@
  * - `unique`: Cracklecreep, a unique Ruby Ring (`Data/Uniques/ring.lua`), written without an `Implicits:` line;
  * - `variant`: beside `zero`'s items, a bare Portent Amulet, whose implicit has variants (`Data/Bases/amulet.lua`'s
  *   `variantList`).
+ * At PoB 0.25 (PoE2 1.0) the spear's "Grants Skill: Spear Throw" is display-only (`Modules/ModParser.lua:3651`): every
+ * spear gets Spear Throw as a default attack (`Data/CharacterMeleeSkills.lua`, source "Default Attack"), implicit or
+ * not. So the test adds a Splintered Tower Shield (`Data/Bases/shield.lua`, implicit "Grants Skill: Raise Shield") in
+ * Weapon 2 to `bare` (a bare base) and to `zero` (with `Implicits: 0`), in the copy of the plan it compiles: the
+ * shield's Raise Shield is the base implicit's granted skill. The fixture file itself is shared with
+ * `tests/unit/v1ImplicitVariant.test.ts`.
  * Every expected value comes from PoB itself: the item its own crafting window makes from the base (ItemsTab:CraftItem,
  * driven through its popup's controls), its parse of the plan's text, its default roll (main.defaultItemAffixQuality),
  * and the compile record.
@@ -24,6 +30,17 @@ import { startSessionFixture, type SessionFixture } from '../helpers/engineSessi
 import type { CompileRecord } from '../../src/plan/record';
 
 const FIXTURE = path.resolve(__dirname, '..', 'fixtures', 'plans', 'base-implicits', 'plan.json');
+/** The shield the test adds in Weapon 2: a bare base in `bare`, written with `Implicits: 0` in `zero`. */
+const SHIELD: Record<string, string> = {
+  bare: 'Rarity: Normal\nSplintered Tower Shield',
+  zero: 'Rarity: Normal\nSplintered Tower Shield\nImplicits: 0',
+};
+/** The fixture's plan with the shield added. */
+function testPlan(): Record<string, any> { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const plan = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
+  for (const st of plan.stages) if (SHIELD[st.id]) st.items.slots.push({ slot: 'Weapon 2', text: SHIELD[st.id] });
+  return plan;
+}
 const ENGINE_TIMEOUT = 600_000;
 const LOADOUT: Record<string, string> = {
   bare: 'Bare bases (L80) {bare}',
@@ -78,7 +95,8 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
     return lua(`${ITEM_FACTS}
       local itemsTab = build.itemsTab
       local d = build.data
-      local wanted = d.itemBases[${JSON.stringify(base)}]
+      -- PoB 0.25 (PoE2 1.0) keys data.itemBases by the game's base type id; getItemBase finds a base by its name.
+      local wanted = d.getItemBase(${JSON.stringify(base)})
       local typeName = wanted.type .. (wanted.subType and (': ' .. wanted.subType) or '')
       itemsTab:CraftItem()
       local c = main.popups[1].controls
@@ -87,7 +105,7 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
         if t == typeName then c.type.selIndex = i; c.type.selFunc(i, t) end
       end
       for i, b in ipairs(c.base.list) do
-        if b.name == ${JSON.stringify(base)} then c.base.selIndex = i end
+        if b.base == wanted then c.base.selIndex = i end
       end
       c.save.onClick()
       local item = itemsTab.displayItem
@@ -105,10 +123,10 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
   }
 
   const planItem = (stage: string, slot: string): string => {
-    const plan = JSON.parse(fs.readFileSync(FIXTURE, 'utf8')) as Json;
+    const plan = testPlan() as Json;
     return plan.stages.find((s: Json) => s.id === stage).items.slots.find((s: Json) => s.slot === slot).text;
   };
-  const spearThrow = (id: string) => Object.values(record.stages[id].skillOutputs).filter((e) => e.skill === 'Spear Throw');
+  const raiseShield = (id: string) => Object.values(record.stages[id].skillOutputs).filter((e) => e.skill === 'Raise Shield');
 
   beforeAll(async () => {
     f = await startSessionFixture({ testActions: true });
@@ -116,7 +134,7 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
     if (made.isError) throw new Error(`guide_run failed: ${made.text}`);
     const abs = /^Created run folder (.+)$/m.exec(made.text)![1];
     const planPath = /^plan_path for this run: (\S+)$/m.exec(made.text)![1];
-    fs.copyFileSync(FIXTURE, path.join(f.guides, planPath));
+    fs.writeFileSync(path.join(f.guides, planPath), JSON.stringify(testPlan(), null, 2));
     const out = await f.call('compile_plan', { plan_path: planPath, measure_only: true });
     if (out.isError) throw new Error(`compile_plan failed: ${out.text}`);
     record = JSON.parse(fs.readFileSync(path.join(abs, 'compile-record.json'), 'utf8')) as CompileRecord;
@@ -125,18 +143,26 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
   afterAll(async () => f?.close(), 60_000);
 
   it(
-    "a bare Hardwood Spear compiles with its base's Spear Throw, the same implicit and granted skill as PoB's own spear crafted from the base, and the record holds Spear Throw's group",
+    "a bare Hardwood Spear compiles with its base's implicit line, as PoB's own spear crafted from the base; a bare Splintered Tower Shield with its base's Raise Shield, the same implicit and granted skill as PoB's own shield, and the record holds Raise Shield's group",
     async () => {
-      const own = await crafted('Hardwood Spear');
-      expect(own.implicits.map((l: Json) => l.line)).toEqual(['Grants Skill: Spear Throw']);
+      const ownSpear = await crafted('Hardwood Spear');
+      expect(ownSpear.implicits.map((l: Json) => l.line)).toEqual(['Grants Skill: Spear Throw']);
       const spear = await equipped('bare', 'Weapon 1');
       expect(spear.base).toBe('Hardwood Spear');
-      expect(spear.implicits).toEqual(own.implicits);
-      expect(spear.granted).toEqual(own.granted);
-      expect(spear.granted.length).toBe(1);
+      expect(spear.implicits).toEqual(ownSpear.implicits);
+      // Display-only at PoB 0.25: the line grants nothing, on PoB's own spear either (Spear Throw is a default attack).
+      expect(spear.granted).toEqual(ownSpear.granted);
+
+      const own = await crafted('Splintered Tower Shield');
+      expect(own.implicits.map((l: Json) => l.line)).toEqual(['Grants Skill: Raise Shield']);
+      const shield = await equipped('bare', 'Weapon 2');
+      expect(shield.base).toBe('Splintered Tower Shield');
+      expect(shield.implicits).toEqual(own.implicits);
+      expect(shield.granted).toEqual(own.granted);
+      expect(shield.granted.length).toBe(1);
       // PoB's own group for the granted skill was measured.
-      expect(spearThrow('bare').length).toBeGreaterThan(0);
-      expect(spearThrow('bare').some((e) => (e.fields.TotalDPS ?? 0) > 0)).toBe(true);
+      expect(raiseShield('bare').length).toBeGreaterThan(0);
+      expect(raiseShield('bare').some((e) => (e.fields.TotalDPS ?? 0) > 0)).toBe(true);
     },
     ENGINE_TIMEOUT,
   );
@@ -159,16 +185,16 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
   );
 
   it(
-    'items written with Implicits: 0 compile as written: no implicit, no Spear Throw, the same item as PoB parses the text',
+    'items written with Implicits: 0 compile as written: no implicit, no Raise Shield, the same item as PoB parses the text',
     async () => {
-      for (const slot of ['Weapon 1', 'Ring 1']) {
+      for (const slot of ['Weapon 1', 'Weapon 2', 'Ring 1']) {
         const item = await equipped('zero', slot);
         expect({ slot, implicits: item.implicits, granted: item.granted }).toEqual({ slot, implicits: [], granted: [] });
         const own = await parsed(planItem('zero', slot));
         expect(item.explicits).toEqual(own.explicits);
         expect(item.mods).toEqual(own.mods);
       }
-      expect(spearThrow('zero')).toEqual([]);
+      expect(raiseShield('zero')).toEqual([]);
     },
     ENGINE_TIMEOUT,
   );
@@ -194,7 +220,7 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
       const amulet = await equipped('variant', 'Amulet');
       expect(amulet.implicits).toEqual([]);
       expect(amulet.granted).toEqual([]);
-      const variants = await lua<string[]>("return build.data.itemBases['Portent Amulet'].variantList");
+      const variants = await lua<string[]>("return build.data.getItemBase('Portent Amulet').variantList");
       expect(variants.length).toBeGreaterThan(1);
       const found = (id: string) => (record.stages[id].v1?.findings ?? []).filter((x) => x.code === 'implicit-variant');
       const amuletAt = (JSON.parse(fs.readFileSync(FIXTURE, 'utf8')) as Json).stages

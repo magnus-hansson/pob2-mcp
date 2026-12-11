@@ -594,11 +594,11 @@ M-25's build only (§24).
 - **B3, radius jewels** (a test compile first, gap 39): the connection check (`check_tree`'s `reach`,
   `Compile.lua`:437–536, run by `check_stage` in `compile_check`, :1278–1289) works on static tree data, so a node that
   a socketed From Nothing, Controlled Metamorphosis or Voices allocates without a path is refused, though PoB allows it
-  (From Nothing's code: `Classes/PassiveSpec.lua`:1378–1380, :1469–1471, :1887–1888; Voices' own code: its line
-  "Allocates N Sinister Jewel sockets" parses to a granted passive, `Modules/ModParser.lua`:5870, which
+  (From Nothing's code: `Classes/PassiveSpec.lua`:1463–1465, :1649–1651, :2076–2077; Voices' own code: its line
+  "Allocates N Sinister Jewel sockets" parses to a granted passive, `Modules/ModParser.lua`:5960, which
   `ResolveGrantedPassiveNodes` resolves to the first N of the sockets aliased `voices_jewel_slot1` to
-  `voices_jewel_slot5`, `Classes/PassiveSpec.lua`:1067–1093, and PoB allocates them while it calculates, :1215–1225
-  and `Modules/CalcSetup.lua`:875–883).
+  `voices_jewel_slot5`, `Classes/PassiveSpec.lua`:1219–1245, and PoB allocates them while it calculates, :1366–1376
+  and `Modules/CalcSetup.lua`:1204–1212; lines at PoB v0.25.0).
   The check adds the radius nodes of the stage's radius
   jewel (`check_stage` already parses `st.jewels`, :867–879), V1's `tree-shape` accepts them, and `build_tree` sockets
   the jewel before the radius nodes need it (today it imports the tree first, :1418–1427). Node power ignores nodes

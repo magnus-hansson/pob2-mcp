@@ -745,7 +745,7 @@ its messages."
 - **Cards stop pitching "hold it as you walk"**: the card template's "How it clears" (`card-template.md`:53–54) says
   whether the clear skill is cast standing or walking and how many casts a pack takes; a pattern entry names the
   penalty's reducers ("reduced movement speed penalty from using skills while moving", `Modules/ModParser.lua`:
-  6099–6102).
+  6208–6212). (Lines at PoB v0.25.0; 6099–6102 at v0.23.1.)
 - **No change** to the clear band (`clearSpeedOf`, D-407's rough label) or node power's pace exchange.
 - **A clear skill with no area** (Coiling Bolts): the record's `clearSpeed` gains `chains` (PoB's `ChainMax`) and
   `projectiles` (`ProjectileCount`) when the clear skill has no radius (both added to `MEASURE_FIELDS`,

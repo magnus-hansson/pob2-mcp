@@ -484,8 +484,16 @@ for id, node in pairs(tree.nodes) do
       table.sort(options, function(a, b) return a.id < b.id end)
       for _, o in ipairs(options) do table.insert(lines, o.line) end
     end
+    -- The 1.0 tree's multiple-choice nodes (Path Seeker and others) hold their options inline, each a name and its lines.
+    if node.isMultipleChoiceVariant and type(node.options) == 'table' then
+      for _, o in ipairs(node.options) do
+        local sd = {}
+        for _, l in ipairs(o.stats or {}) do table.insert(sd, oneLine(l)) end
+        table.insert(lines, 'Option ' .. tostring(o.name) .. ': ' .. table.concat(sd, ' / '))
+      end
+    end
     table.insert(out.nodes, { id = tonumber(id) or id, name = node.dn or node.name, ascendancy = node.ascendancyName,
-      keystone = keystone or nil, choice = node.isMultipleChoice or nil, lines = lines })
+      keystone = keystone or nil, choice = (node.isMultipleChoice or node.isMultipleChoiceVariant) or nil, lines = lines })
   end
 end
 

@@ -21,20 +21,30 @@ const read = (...p: string[]) => fs.readFileSync(path.join(REPO, ...p), 'utf8');
 const folded = (t: string) => t.replace(/\s+/g, ' ');
 const SLOTS = JSON.parse(read('data', 'league', 'rune-slots.json')).labels as Record<string, string[]>;
 
-/** Data/ModRunes.lua: name → key → its lines. */
+/**
+ * Data/ModRunes.lua: name → key → its lines. From PoB 0.25 (PoE2 1.0) a key's bonded lines sit in its own
+ * `bonded = { "<line>", …, statOrder = { … } }` table, no longer as `"Bonded: <line>"` strings; they are read back with
+ * the `Bonded: ` prefix PoB itself gives them (Classes/ItemsTab.lua, Classes/Item.lua).
+ */
 function pinRunes(): Map<string, Map<string, string[]>> {
   const out = new Map<string, Map<string, string[]>>();
   let entry: Map<string, string[]> | null = null;
   let lines: string[] | null = null;
+  let bonded = false;
   for (const raw of read('vendor', 'PathOfBuilding-PoE2', 'src', 'Data', 'ModRunes.lua').split(/\r?\n/)) {
     let m: RegExpExecArray | null;
     if ((m = /^\t\["((?:[^"\\]|\\.)*)"\] = \{$/.exec(raw))) {
       entry = new Map();
       out.set(m[1], entry);
+      lines = null;
     } else if ((m = /^\t\t\["([^"]+)"\] = \{$/.exec(raw)) && entry) {
       lines = [];
+      bonded = false;
       entry.set(m[1], lines);
-    } else if ((m = /^\t\t\t\t"((?:[^"\\]|\\.)*)",$/.exec(raw)) && lines) lines.push(m[1]);
+    } else if (raw === '\t\t\t\tbonded = {') bonded = true;
+    else if (bonded && raw === '\t\t\t\t},') bonded = false;
+    else if ((m = /^\t\t\t\t"((?:[^"\\]|\\.)*)",$/.exec(raw)) && lines && !bonded) lines.push(m[1]);
+    else if ((m = /^\t\t\t\t\t"((?:[^"\\]|\\.)*)",$/.exec(raw)) && lines && bonded) lines.push(`Bonded: ${m[1]}`);
   }
   return out;
 }
@@ -81,7 +91,9 @@ describe('AC-W159 (WU-166, D-523): data/league/rune-slots.json against the pinne
       const t = /^\t\t\t\ttype = "([^"]+)",$/.exec(raw);
       if (t && name !== null) types.get(name)!.add(t[1]);
     }
-    expect(types.size).toBe(287);
+    // PoB 0.25 (PoE2 1.0): 287 at v0.23.1, plus 18 new soul cores (13 Jiquani's, 4 Atziri's, Soul Core of Vizoma);
+    // "Legacy of Edyrns Tusks" is now "Legacy of Edyrn's Tusks", one name for one.
+    expect(types.size).toBe(305);
     for (const [n, ts] of types) expect({ n, types: [...ts].length }).toEqual({ n, types: 1 });
     const names = [...types.keys()];
     const url = pathToFileURL(path.join(REPO, 'skills', 'game-knowledge', 'scripts', 'overlay.mjs')).href;

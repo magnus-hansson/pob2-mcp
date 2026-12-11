@@ -85,13 +85,18 @@ local Overlay = require('API.Overlay')
 local keys = ${JSON.stringify(KEYS).replace(/^\[/, '{').replace(/\]$/, '}')}
 local out = { added = Overlay.names(), slots = {}, pinCore = data.itemMods.Runes[${JSON.stringify(PIN_CORE)}].helmet[1],
   isOverlay = { rune = Overlay.is_overlay(${JSON.stringify(TEST_RUNE)}), pinCore = Overlay.is_overlay(${JSON.stringify(PIN_CORE)}), andvarius = Overlay.is_overlay('Andvarius') } }
--- One base per slot key: the first base (by name) whose broad or specific augment type is the key.
-local names = {}
-for name in pairs(data.itemBases) do names[#names + 1] = name end
+-- One base per slot key: the first base (by name) whose broad or specific augment type is the key. Since PoB 0.25
+-- (PoE2 1.0) data.itemBases is keyed by the game's base type id; an item text names a base by its name. PoB 0.25's
+-- classes take their constructor's arguments through the class method, which API.Util's construct calls.
+local construct = require('API.Util').construct
+local names, seenName = {}, {}
+for _, b in pairs(data.itemBases) do
+  if not seenName[b.name] then seenName[b.name] = true names[#names + 1] = b.name end
+end
 table.sort(names)
 local byKey = {}
 for _, name in ipairs(names) do
-  local ok, item = pcall(new, 'Item', 'Rarity: Normal\\n' .. name)
+  local ok, item = pcall(construct, 'Item', 'Rarity: Normal\\n' .. name)
   if ok and item and item.base and (item.base.weapon or item.base.armour or item.base.tags.wand or item.base.tags.staff or item.base.tags.sceptre) then
     local broad, specific = item:GetSocketedAugmentTypes()
     for _, k in ipairs({ broad, specific }) do
@@ -104,7 +109,7 @@ for _, k in ipairs(keys) do
   local row = { key = k, base = base }
   if base then
     -- PoB's own item of the slot type, and one holding the overlay's rune, each parsed and its runes rebuilt.
-    local okPlain, plain = pcall(new, 'Item', 'Rarity: Normal\\n' .. base .. '\\nSockets: S')
+    local okPlain, plain = pcall(construct, 'Item', 'Rarity: Normal\\n' .. base .. '\\nSockets: S')
     row.plain = okPlain and plain.base ~= nil
     local okRune, item = pcall(function()
       local it = require('API.Util').construct('Item', 'Rarity: Normal\\n' .. base .. '\\nSockets: S\\nRune: ${TEST_RUNE}\\n{rune}+1 to maximum Life')
@@ -274,9 +279,9 @@ engineDescribe('AC-W159 (WU-166, D-523): the overlay through the server, a sidec
     expect(mod.isError).toBe(false);
     expect(mod.text).toContain(`[mod] ${CORE} (helmet) (Runes mods): +17% to Chaos Resistance (not in PoB's release: the league overlay's, from poe2db)`);
     expect(mod.text.split(OVERLAY_LIMITS).length - 1).toBe(1);
-    // PoB's own soul core carries no mark.
-    const pin = await f.call('lookup_game_data', { mode: 'mechanic', query: '+11% to Chaos Resistance', kind: 'mod' });
-    expect(pin.text).toContain('(Runes mods): +11% to Chaos Resistance');
+    // PoB's own soul core carries no mark (Soul Core of Tacati, +13% in armour at 1.0).
+    const pin = await f.call('lookup_game_data', { mode: 'mechanic', query: '+13% to Chaos Resistance', kind: 'mod' });
+    expect(pin.text).toContain('(Runes mods): +13% to Chaos Resistance');
     expect(pin.text).not.toContain("not in PoB's release");
     expect(pin.text).not.toContain(OVERLAY_LIMITS);
   }, ENGINE_TIMEOUT);

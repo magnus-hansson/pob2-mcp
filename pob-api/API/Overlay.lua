@@ -108,7 +108,9 @@ local function socketableData(e)
     for _, key in ipairs(slot.keys) do
       local mod = out[key]
       if not mod then
-        mod = { type = e.type, statOrder = {}, tradeHashes = {}, isSocketBound = e.socketBound == true, rank = { rank } }
+        -- levelReq: PoB 0.25 reads every socketed rune's (Classes/Item.lua, the runeLevel requirement).
+        mod = { type = e.type, statOrder = {}, tradeHashes = {}, isSocketBound = e.socketBound == true, rank = { rank },
+          levelReq = tonumber(e.levelReq) or 1 }
         out[key] = mod
       end
       for i, line in ipairs(slot.lines) do
@@ -175,7 +177,8 @@ local function applyFile(file, result, list, titles)
         log(e.name .. ' is in PoB\'s release: skipped (retired)')
         return
       end
-      local base = data.itemBases[e.base]
+      -- PoB 0.25 keys bases by game id; a name finds its default base (Modules/Data.lua getItemBase).
+      local base = data.getItemBase and data.getItemBase(e.base) or data.itemBases[e.base]
       if not base then error(e.name .. ': its base ' .. e.base .. ' is not in the pin', 0) end
       local raw = uniqueRaw(e)
       local item = require('API.Util').construct('Item', raw, 'UNIQUE', true)

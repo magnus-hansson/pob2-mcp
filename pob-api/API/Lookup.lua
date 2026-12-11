@@ -865,9 +865,11 @@ end
 
 -- Whether the item's selected variants have the line (PoB's ItemClass:CheckModLineVariant).
 local function lineIsSelected(item, modLine)
-  if not modLine.variantList then return true end
+  -- PoB 0.25 also selects a unique's lines by its base variant (`{base:N}`, Regular / Runeforged / Runemastered) and by
+  -- version and variant group, all in CheckModLineVariant.
+  if not (modLine.variantList or modLine.baseVariantList or modLine.versionList or modLine.variantGroupList) then return true end
   if type(item.CheckModLineVariant) == 'function' then return item:CheckModLineVariant(modLine) and true or false end
-  return modLine.variantList[item.variant] ~= nil
+  return modLine.variantList == nil or modLine.variantList[item.variant] ~= nil
 end
 M.lineIsSelected = lineIsSelected
 
@@ -970,10 +972,17 @@ local function uniqueModLines(item)
         local entry = { line = oneLine(modLine.line) }
         if not lineIsSelected(item, modLine) then
           local variants = {}
-          for index in pairs(modLine.variantList) do
+          for index in pairs(modLine.variantList or {}) do
             local name = type(item.variantList) == 'table' and item.variantList[index] or nil
             if not isLegacyVariant(name) and not (drop and drop.dropped[index]) then
               table.insert(variants, { index = drop and drop.newIndex[index] or index, name = name })
+            end
+          end
+          -- PoB 0.25: a line of a base variant not selected (`{base:N}`: Runeforged, Runemastered), named by its base.
+          if modLine.variantList == nil then
+            for index in pairs(modLine.baseVariantList or {}) do
+              local name = type(item.baseList) == 'table' and item.baseList[index] or nil
+              table.insert(variants, { index = index, name = name and (name .. ' base') or nil })
             end
           end
           table.sort(variants, function(a, b) return a.index < b.index end)
@@ -1426,17 +1435,30 @@ end
 local function baseImplicits()
   local d = gameData()
   if baseImplicitsCache[d] then return baseImplicitsCache[d] end
-  local out, seen = {}, {}
+  local out, byName = {}, {}
   for _, listName in ipairs(sortedKeys(d.itemBaseLists or {})) do
     for _, entry in ipairs(d.itemBaseLists[listName]) do
+      -- PoB 0.25 keys a base by its game id, and several bases can share a name (the Shrine Sceptres, one per
+      -- Purity): a name is one entry holding every distinct implicit line of its bases, in PoB's base-list order.
       local base = entry.base
-      if not seen[entry.name] and type(base) == 'table' and type(base.implicit) == 'string' then
-        seen[entry.name] = true
-        local lines = implicitLines(base)
-        if #lines > 0 then table.insert(out, { name = entry.name, type = base.type, lines = lines }) end
+      if type(base) == 'table' and type(base.implicit) == 'string' then
+        local e = byName[entry.name]
+        for _, l in ipairs(implicitLines(base)) do
+          if not e then
+            e = { name = entry.name, type = base.type, lines = {}, seen = {} }
+            byName[entry.name] = e
+            table.insert(out, e)
+          end
+          local key = l.line .. '\0' .. table.concat(l.variants or {}, '\0')
+          if not e.seen[key] then
+            e.seen[key] = true
+            table.insert(e.lines, l)
+          end
+        end
       end
     end
   end
+  for _, e in ipairs(out) do e.seen = nil end
   table.sort(out, function(a, b) return a.name < b.name end)
   baseImplicitsCache[d] = out
   return out

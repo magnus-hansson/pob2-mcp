@@ -11,6 +11,7 @@ import { describe, it, expect } from '@jest/globals';
 import fs from 'fs';
 import path from 'path';
 import { parseDataFile } from '../../src/plan/referenceData';
+import { NEWEST_TREE } from '../helpers/newestTree';
 
 const REPO = path.resolve(__dirname, '..', '..');
 const PIN_SRC = path.join(REPO, 'vendor', 'PathOfBuilding-PoE2', 'src');
@@ -98,26 +99,27 @@ describe("AC-W107 (WU-139): PG-103 to PG-105 in pob-gaps.md (amendment 14 §21, 
   it("PG-103: the tree's Phylactery line, PoB's older wording only, the cached parse with a remainder, and the bridge's fix", () => {
     const entry = entryOf(103);
     const line = '100% increased Effect of bonuses gained from Socketed Jewel';
-    expect(entry).toContain('`TreeData/0_5/tree.lua:52976`');
-    expect(lines('TreeData/0_5/tree.lua', 52976)).toContain(`"${line}"`);
-    expect(lines('Modules/ModParser.lua', 895, 897)).toContain('["effect of the socketed jewel"] = "SocketedJewelEffect"');
-    expect(lines('Modules/ModParser.lua', 895, 897)).not.toContain('bonuses gained from');
-    const cached = lines('Data/ModCache.lua', 1356);
+    // The pin's newest tree (1_0 at PoB 0.25), the one the compile measures on.
+    expect(entry).toContain(`\`TreeData/${NEWEST_TREE}/tree.lua:58756\``);
+    expect(lines(`TreeData/${NEWEST_TREE}/tree.lua`, 58756)).toContain(`"${line}"`);
+    expect(lines('Modules/ModParser.lua', 890, 892)).toContain('["effect of the socketed jewel"] = "SocketedJewelEffect"');
+    expect(lines('Modules/ModParser.lua', 890, 892)).not.toContain('bonuses gained from');
+    const cached = lines('Data/ModCache.lua', 1808);
     expect(cached.startsWith(`c["${line}"]=`)).toBe(true);
     expect(cached).toMatch(/name="LocalEffect".*\},"\s+of bonuses gained from Socketed Jewel\s*"\}$/);
-    expect(lines('Modules/CalcSetup.lua', 1133, 1136)).toContain('node.modList:Sum("INC", nil, "SocketedJewelEffect")');
+    expect(lines('Modules/CalcSetup.lua', 1510, 1513)).toContain('node.modList:Sum("INC", nil, "SocketedJewelEffect")');
     expect(field(entry, 'Fixed')).toContain('`pob-api/API/ParseFixes.lua`');
     expect(field(entry, 'Fixed')).toContain('`tests/integration/parseFixes.test.ts`');
   });
 
   it("PG-104: Event Horizon's cost line, cached with a remainder, beside its chaos damage", () => {
     const entry = entryOf(104);
-    const node = lines('TreeData/0_5/tree.lua', 110204, 110227);
+    const node = lines(`TreeData/${NEWEST_TREE}/tree.lua`, 122476, 122495);
     expect(node).toContain('name="Event Horizon"');
-    expect(lines('TreeData/0_5/tree.lua', 110225)).toContain('"Lose 3% of maximum Life and Energy Shield when you use a Chaos Skill"');
+    expect(lines(`TreeData/${NEWEST_TREE}/tree.lua`, 122492)).toContain('"Lose 3% of maximum Life and Energy Shield when you use a Chaos Skill"');
     expect(node).toContain('increased Chaos Damage');
-    expect(lines('Data/ModCache.lua', 6137)).toMatch(/^c\["Lose 3% of maximum Life and Energy Shield when you use a Chaos Skill"\]=.*,"\s+and Energy Shield when you use a Chaos Skill\s*"\}$/);
-    expect(entry).toContain('`Data/ModCache.lua:6137`');
+    expect(lines('Data/ModCache.lua', 8511)).toMatch(/^c\["Lose 3% of maximum Life and Energy Shield when you use a Chaos Skill"\]=.*,"\s+and Energy Shield when you use a Chaos Skill\s*"\}$/);
+    expect(entry).toContain('`Data/ModCache.lua:8511`');
     expect(entry).toContain('exclude list');
   });
 
@@ -127,9 +129,9 @@ describe("AC-W107 (WU-139): PG-103 to PG-105 in pob-gaps.md (amendment 14 §21, 
     expect(generated).toContain('"Prism of Belief"');
     expect(lines('Data/Uniques/Special/Generated.lua', 85)).toContain('not gemData.grantedEffect.fromItem');
     expect(lines('Data/Uniques/wand.lua', 57, 61)).toMatch(/^Liminal Coil\n[\s\S]*Grants Skill: Level \(1-20\) Coiling Bolts$/);
-    expect(lines('Data/Skills/act_int.lua', 3507, 3508)).toContain('name = "Coiling Bolts"');
-    expect(lines('Data/Skills/act_int.lua', 3507, 3515)).not.toContain('fromItem');
-    expect(lines('Data/Skills/act_int.lua', 22333, 22337)).toMatch(/name = "Volatile Dead"[\s\S]*fromItem = true/);
+    expect(lines('Data/Skills/act_int.lua', 3508, 3509)).toContain('name = "Coiling Bolts"');
+    expect(lines('Data/Skills/act_int.lua', 3508, 3516)).not.toContain('fromItem');
+    expect(lines('Data/Skills/act_int.lua', 23088, 23092)).toMatch(/name = "Volatile Dead"[\s\S]*fromItem = true/);
     expect(entry).toContain('`data/items/item-only-skills.json`');
   });
 });

@@ -135,10 +135,10 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
     const BUILD_UP = 'hunters_mark_%_of_phys_damage_over_time_as_build_up';
     const THRESHOLD = 'hunters_mark_%_of_max_threshold_to_trigger_explosion_on_death';
     // The skill: its first line is §17's, and the entry's range ends where it ends.
-    cited(101, `${ACT_DEX}:496-620`);
+    cited(101, `${ACT_DEX}:495-619`);
     expect(lines(ACT_DEX, spec(101).from)).toBe('skills["BloodhoundsMarkPlayer"] = {');
-    expect(lines(ACT_DEX, 620)).toBe('}');
-    expect(lines(ACT_DEX, 621)).toMatch(/^skills\["BloodhoundsMarkExplosionPlayer"\] = \{$/);
+    expect(lines(ACT_DEX, 619)).toBe('}');
+    expect(lines(ACT_DEX, 620)).toMatch(/^skills\["BloodhoundsMarkExplosionPlayer"\] = \{$/);
     // §17: the lines it names map only the explosion threshold.
     const head = pin(ACT_DEX).slice(spec(101).from - 1, spec(101).to);
     const mapAt = head.findIndex((l) => /^\s*statMap = \{$/.test(l));
@@ -147,10 +147,10 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
     const mapped = head.slice(mapAt, mapEnd + 1).flatMap((l) => [...l.matchAll(/^\s*\["([^"]+)"\] = \{$/g)].map((m) => m[1]));
     expect(mapped).toEqual([THRESHOLD]);
     // The entry's `:556-560` is that stat map, and its mod is an `ExplosionThreshold` nothing reads.
-    cited(101, ':556-560');
-    expect(spec(101).from + mapAt).toBe(556);
-    expect(spec(101).from + mapEnd).toBe(560);
-    expect(lines(ACT_DEX, 558)).toContain('mod("ExplosionThreshold", "BASE"');
+    cited(101, ':555-559');
+    expect(spec(101).from + mapAt).toBe(555);
+    expect(spec(101).from + mapEnd).toBe(559);
+    expect(lines(ACT_DEX, 557)).toContain('mod("ExplosionThreshold", "BASE"');
     const holders = pinLua().filter(({ text }) => text.includes('ExplosionThreshold')).map(({ f }) => f);
     expect(holders).toEqual([ACT_DEX]);
     // The build-up stat: its description, its base and quality values.
@@ -158,20 +158,21 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
     cited(101, `${DESC}:52`);
     expect(lines(DESC, 52)).toBe('\t\t\t\ttext="Marked target receives Heavy Stun buildup equal to\\n{0}% of Blood Loss"');
     expect(lines(DESC, 53, 56)).toContain(`[1]="${BUILD_UP}"`);
-    cited(101, `${ACT_DEX}:570`);
-    expect(lines(ACT_DEX, 570)).toBe(`\t\t\t\t{ "${BUILD_UP}", 300 },`);
-    cited(101, ':505');
-    expect(lines(ACT_DEX, 505)).toBe(`\t\t{ "${BUILD_UP}", 2.5, {  } },`);
+    cited(101, `${ACT_DEX}:569`);
+    expect(lines(ACT_DEX, 569)).toBe(`\t\t\t\t{ "${BUILD_UP}", 300 },`);
+    cited(101, ':504');
+    expect(lines(ACT_DEX, 504)).toBe(`\t\t{ "${BUILD_UP}", 2.5, {  } },`);
     // No map for it anywhere PoB computes: the skill's stat map (above), SkillStatMap.lua or Modules/.
     const readers = [...luaFiles(path.join(PIN_SRC, 'Modules')), path.join(PIN_SRC, 'Data', 'SkillStatMap.lua')]
       .filter((f) => read(f).includes(BUILD_UP));
     expect(readers).toEqual([]);
     // PoB's Heavy Stun build-up: from the hit's damage, and only when the skill hits.
-    cited(101, 'Modules/CalcOffence.lua:5404-5422');
-    const stun = lines('Modules/CalcOffence.lua', 5404, 5422);
+    cited(101, 'Modules/CalcOffence.lua:5920-5938');
+    const stun = lines('Modules/CalcOffence.lua', 5920, 5938);
     expect(stun).toContain('for _, ailment in ipairs({"Freeze", "Electrocute", "HeavyStun", "Pin"}) do');
     expect(stun).toContain('= calcMinMaxPoiseSourceDamage(ailment, data.buildupTypes[ailment].ScalesFrom)');
-    expect(stun).toContain('if skillFlags.hit and not skillModList:Flag(cfg, "Cannot"..ailment) then');
+    // PoB 0.25 also leaves out a skill's fake hits.
+    expect(stun).toContain('if skillFlags.hit and not skillFlags.fakeHit and not skillModList:Flag(cfg, "Cannot"..ailment) then');
     expect(stun).toContain('globalOutput[ailment .. "BuildupAvg"] = 0');
     const source = read(path.join(PIN_SRC, 'Modules', 'CalcOffence.lua'));
     const fnAt = source.indexOf('local function calcMinMaxPoiseSourceDamage(');
@@ -191,8 +192,8 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
     expect(lookups.length).toBeGreaterThan(0);
     for (const l of lookups) expect(l.trim().startsWith('--')).toBe(true);
     // The seed and conqueror are parsed from the jewel's line.
-    cited(102, 'Modules/ModParser.lua:6182-6187');
-    const parse = lines('Modules/ModParser.lua', 6182, 6187);
+    cited(102, 'Modules/ModParser.lua:6294-6299');
+    const parse = lines('Modules/ModParser.lua', 6294, 6299);
     expect(parse).toContain('["remembrancing (%d+) songworthy deeds by the line of (.+)"]');
     expect(parse).toContain('["glorifying the defilement of (%d+) souls in tribute to (.+)"]');
     expect(parse.match(/key = "conqueredBy", value = \{ id = num, conqueror = conquerorList\[name:lower\(\)\] \}/g)).toHaveLength(2);
@@ -202,24 +203,24 @@ describe('AC-W105 (WU-134): PG-101 and PG-102 in pob-gaps.md (amendment 13 §17,
     expect(lua.filter(({ text }) => text.includes('DataLegionLookUpTableHelper')).map(({ f }) => f)).toEqual([]);
     expect(fs.readdirSync(path.join(PIN_SRC, 'Data', 'TimelessJewelData')).sort()).toEqual(['LegionPassives.lua', 'LegionTradeIds.lua', 'NodeIndexMapping.lua']);
     // The pin's two timeless jewels.
-    cited(102, 'Data/Uniques/jewel.lua:98');
-    cited(102, ':113');
-    expect(lines('Data/Uniques/jewel.lua', 98, 99)).toBe('Heroic Tragedy\nTimeless Jewel');
-    expect(lines('Data/Uniques/jewel.lua', 113, 114)).toBe('Undying Hate\nTimeless Jewel');
+    cited(102, 'Data/Uniques/jewel.lua:96');
+    cited(102, ':111');
+    expect(lines('Data/Uniques/jewel.lua', 96, 97)).toBe('Heroic Tragedy\nTimeless Jewel');
+    expect(lines('Data/Uniques/jewel.lua', 111, 112)).toBe('Undying Hate\nTimeless Jewel');
     expect(read(path.join(PIN_SRC, 'Data', 'Uniques', 'jewel.lua')).match(/^Timeless Jewel$/gm)).toHaveLength(2);
     // What does change: a keystone becomes the conqueror's; Undying Hate's (the Abyssals') small passives give Tribute.
-    cited(102, `${SPEC_FILE}:1653-1660`);
-    const keystone = lines(SPEC_FILE, 1653, 1660);
+    cited(102, `${SPEC_FILE}:1842-1849`);
+    const keystone = lines(SPEC_FILE, 1842, 1849);
     expect(keystone).toMatch(/^\s*elseif node\.type == "Keystone" then/);
     expect(keystone).toContain('local matchStr = conqueredBy.conqueror.type .. "_keystone_" .. conqueredBy.conqueror.id');
     expect(keystone).toContain('self:ReplaceNode(node, legionNode)');
-    cited(102, ':1699-1706');
-    const smalls = lines(SPEC_FILE, 1699, 1706);
+    cited(102, ':1888-1895');
+    const smalls = lines(SPEC_FILE, 1888, 1895);
     expect(smalls).toMatch(/^\s*if conqueredBy\.conqueror\.type == "abyss" then/);
     expect(smalls).toContain('+3 to Tribute');
     expect(smalls).toContain('legionNodes[201] -- abyss_small_tribute');
     expect(lines('Modules/ModParser.lua', 1, 80)).toMatch(/\["kulemak"\]\s*=\s*\{ id = 2, type = "abyss" \}/);
-    expect(lines('Data/Uniques/jewel.lua', 113, 130)).toContain('Passives in radius are Conquered by the Abyssals');
+    expect(lines('Data/Uniques/jewel.lua', 111, 128)).toContain('Passives in radius are Conquered by the Abyssals');
   });
 
   it('says where each was seen as amendment 13 gives it', () => {
@@ -321,7 +322,7 @@ describe("AC-W105 (WU-134): amendment 12's §19 touches and §15's Voices lines 
     it("From Nothing's lines are From Nothing's code", () => {
       const cites = citesIn(fromNothing!, SPEC_CITE);
       expect(cites.map((c) => `${c.file}:${c.from}-${c.to}`)).toEqual([
-        'Classes/PassiveSpec.lua:1378-1380', 'Classes/PassiveSpec.lua:1469-1471', 'Classes/PassiveSpec.lua:1887-1888',
+        'Classes/PassiveSpec.lua:1463-1465', 'Classes/PassiveSpec.lua:1649-1651', 'Classes/PassiveSpec.lua:2076-2077',
       ]);
       for (const c of cites) expect({ cite: c.cite, fromNothing: /fromNothingKeystone/.test(lines(c.file, c.from, c.to)) }).toEqual({ cite: c.cite, fromNothing: true });
     });
@@ -329,8 +330,8 @@ describe("AC-W105 (WU-134): amendment 12's §19 touches and §15's Voices lines 
     it("Voices' lines are its own: the line's parse, the Sinister sockets it resolves to, and their allocation while PoB calculates", () => {
       const cites = citesIn(voices!, SPEC_CITE);
       expect(cites.map((c) => `${c.file}:${c.from}-${c.to}`)).toEqual([
-        'Modules/ModParser.lua:5870-5870', 'Classes/PassiveSpec.lua:1067-1093', 'Classes/PassiveSpec.lua:1215-1225',
-        'Modules/CalcSetup.lua:875-883',
+        'Modules/ModParser.lua:5960-5960', 'Classes/PassiveSpec.lua:1219-1245', 'Classes/PassiveSpec.lua:1366-1376',
+        'Modules/CalcSetup.lua:1204-1212',
       ]);
       for (const c of cites) {
         const text = lines(c.file, c.from, c.to);
@@ -342,9 +343,9 @@ describe("AC-W105 (WU-134): amendment 12's §19 touches and §15's Voices lines 
       const jewels = read(path.join(PIN_SRC, 'Data', 'Uniques', 'jewel.lua'));
       const entry = jewels.slice(jewels.indexOf('[[\nVoices\n'), jewels.indexOf(']]', jewels.indexOf('[[\nVoices\n')));
       expect(entry.match(/^\{variant:\d\}Allocates \d Sinister Jewel sockets$/gm)).toHaveLength(3);
-      expect(lines('Modules/ModParser.lua', 5870)).toContain('["allocates (%d+) sinister jewel sockets?"] = function(num) return { mod("GrantedPassive", "LIST", { type = "SinisterJewelSockets", count = num }) } end,');
+      expect(lines('Modules/ModParser.lua', 5960)).toContain('["allocates (%d+) sinister jewel sockets?"] = function(num) return { mod("GrantedPassive", "LIST", { type = "SinisterJewelSockets", count = num }) } end,');
       // ResolveGrantedPassiveNodes: the first N of the five aliased sockets.
-      const resolve = lines('Classes/PassiveSpec.lua', 1067, 1093);
+      const resolve = lines('Classes/PassiveSpec.lua', 1219, 1245);
       expect(voices).toContain('`ResolveGrantedPassiveNodes` resolves to the first N of the sockets aliased `voices_jewel_slot1` to `voices_jewel_slot5`');
       expect(resolve).toMatch(/^local voicesSinisterSocketAliases = \{/);
       expect(resolve).toContain('"voices_jewel_slot1",');
@@ -353,11 +354,11 @@ describe("AC-W105 (WU-134): amendment 12's §19 touches and §15's Voices lines 
       expect(resolve).toContain('if passive.type == "SinisterJewelSockets" then');
       expect(resolve).toContain('for i = 1, m_min(passive.count or 0, #voicesSinisterSocketAliases) do');
       // Allocated while PoB calculates: collected from the items, then added to the calculation's allocated nodes.
-      const collect = lines('Classes/PassiveSpec.lua', 1215, 1225);
+      const collect = lines('Classes/PassiveSpec.lua', 1366, 1376);
       expect(collect).toContain('if mod.name == "GrantedPassive" then');
       expect(collect).toContain('for _, node in ipairs(self:ResolveGrantedPassiveNodes(passive)) do');
       expect(collect).toContain('allocNodes[node.id] = specNode');
-      const calc = lines('Modules/CalcSetup.lua', 875, 883);
+      const calc = lines('Modules/CalcSetup.lua', 1204, 1212);
       expect(calc).toContain('env.spec:CollectGrantedPassiveNodesFromItems(build.itemsTab, env.allocNodes');
       expect(calc).toContain('addGrantedPassiveNode(env, node)');
     });

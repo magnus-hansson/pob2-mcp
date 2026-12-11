@@ -62,7 +62,7 @@ export interface SkillInfo {
 }
 
 export interface ReaderGameData {
-  /** Base name → its last definition (PoB keeps the last, PG-111). */
+  /** Base name → a definition of it (PoB 0.25 keeps every base of a name and takes the default one, PG-111). */
   bases: Map<string, BaseInfo>;
   /** PG-111: the base names the data defines more than once with differing implicits. */
   doubleDefined: Set<string>;
@@ -94,8 +94,9 @@ function readBases(src: string): { bases: Map<string, BaseInfo>; doubleDefined: 
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.lua')).sort()) {
     const text = fs.readFileSync(path.join(dir, file), 'utf8');
     for (const m of text.matchAll(/^itemBases\["((?:[^"\\]|\\.)*)"\] = \{\n([\s\S]*?)^\}/gm)) {
-      const name = m[1].replace(/\\(.)/g, '$1');
       const body = m[2];
+      // PoB 0.25 keys a base by its game id and names it in `name`; several bases can share one.
+      const name = luaString(body, 'name', '\\t') ?? m[1].replace(/\\(.)/g, '$1');
       const buff = /^\t(?:flask|charm) = \{.*\bbuff = \{([^}]*)\}/m.exec(body);
       bases.set(name, {
         name,
@@ -629,7 +630,7 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
       continue;
     }
     if (data.doubleDefined.has(found.item.base.name) && !found.item.hasImplicitsLine) {
-      doubleDefined.push({ slot, base: found.item.base.name, reason: 'the pin defines this base more than once and keeps the last; the text has no Implicits: line (PG-111)' });
+      doubleDefined.push({ slot, base: found.item.base.name, reason: 'several bases share this name and PoB takes its default one; the text has no Implicits: line (PG-111)' });
     }
     checkLegacyUnique(found.item, slot);
     slots.push({ slot, text, owned: true });

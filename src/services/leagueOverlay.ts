@@ -157,7 +157,8 @@ export function pinBaseNames(pobSrc: string): Set<string> {
     } catch {
       text = '';
     }
-    for (const m of text.matchAll(/^itemBases\["((?:[^"\\]|\\.)*)"\]/gm)) bases.add(m[1].replace(/\\(.)/g, '$1'));
+    // PoB 0.25 keys a base by its game id; its name is the block's first field.
+    for (const m of text.matchAll(/^itemBases\["(?:[^"\\]|\\.)*"\] = \{\n\tname = "((?:[^"\\]|\\.)*)"/gm)) bases.add(m[1].replace(/\\(.)/g, '$1'));
   }
   pinBasesMemo.set(pobSrc, bases);
   return bases;

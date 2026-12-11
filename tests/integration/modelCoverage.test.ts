@@ -1255,8 +1255,11 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       const active = await scannedAction({ gems: ['Fireball', 'Gas Grenade', 'Snipe'] });
       expect(arr(active.flags).filter((x) => x.flag === 'stat not mapped')).toEqual([]);
       // The counts at the pin: one flag per gem, listing every qualifying stat.
-      expect(flagged).toHaveLength(115);
-      expect(expected).toHaveLength(318);
+      // 115 gems and 318 stats at PoB 0.23.1. PoE2 1.0's new support Empowered Sparks II (Data/Gems.lua) is the 116th
+      // gem, with stats of its own; 1.0's skill data changed other gems' stat sets, leaving 311 stats in all.
+      expect(actualByGem['Empowered Sparks II']).toBeDefined();
+      expect(flagged).toHaveLength(116);
+      expect(expected).toHaveLength(311);
     },
     ENGINE_TIMEOUT,
   );
@@ -1270,7 +1273,13 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       ]);
       const entries = parseCoverage(text).entries;
       expect(entries).toHaveLength(5);
-      expect(entries.every((e) => e.status === UNMODELLED)).toBe(true);
+      // The flag changes no status: each line's is PoB's red-tooltip rule's. PoB 0.25 (PoE2 1.0) maps the meta gems'
+      // Energy stats (Data/SkillStatMap.lua's "Meta gem Energy" entries, cast_on_crit_gain_X_centienergy_… among
+      // them), so Cast on Critical's lines, all marked at PoB 0.23.1, are now all fully parsed.
+      const red = await luaQuery<{ red: string[] | Record<string, never>; all: number }>(redLinesQuery('Cast on Critical'));
+      expect(entries.filter((e) => e.status === UNMODELLED).map((e) => `${e.source} | ${e.line}`)).toEqual(arr(red.red));
+      expect(entries.length).toBe(red.all);
+      expect(entries.every((e) => e.status === 'fully parsed')).toBe(true);
 
       const catalogue = await gemCatalogue();
       const metas = catalogue.filter((g) => g.meta);
@@ -1350,7 +1359,9 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
         })
         .sort();
       expect(actual).toEqual(expected);
-      expect(expected).toHaveLength(52);
+      // 52 at PoB 0.23.1; PoE2 1.0's new support Empowered Sparks II grants a visible Empowered Sparks too.
+      expect(expected).toHaveLength(53);
+      expect(actual.filter((k) => k.startsWith('Empowered Sparks II|'))).toEqual(['Empowered Sparks II|Empowered Sparks|TriggeredEmpoweredSparkPlayerTwo|-']);
       // Empowered Sparks I grants two skills named Empowered Sparks; the flag names the visible one.
       // TriggeredSparkEmpowerPlayer is hideFromSideBar, which CalcSetup.lua:1855 skips.
       expect(actual.filter((k) => k.startsWith('Empowered Sparks I|'))).toEqual(['Empowered Sparks I|Empowered Sparks|TriggeredEmpoweredSparkPlayer|-']);
@@ -1378,7 +1389,9 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       expect(entries.filter((e) => e.status === UNMODELLED).map((e) => `${e.source} | ${e.line}`)).toEqual(arr(pob.red));
 
       const withAdditional = (await gemCatalogue()).filter((g) => g.additional);
-      expect(withAdditional.length).toBe(156);
+      // 156 at PoB 0.23.1; PoE2 1.0 adds Empowered Sparks II (additionalGrantedEffectId1-2, Data/Gems.lua).
+      expect(withAdditional.map((g) => g.name)).toContain('Empowered Sparks II');
+      expect(withAdditional.length).toBe(157);
       const result = await scannedAction({ gems: withAdditional.map((g) => g.name) });
       const expected = arr(
         await luaQuery<string[]>(`

@@ -1,6 +1,6 @@
 # Gems: the rule changers
 
-The rule-changer index's gem file (amendment 8, D-401), written from the pinned Path of Building 2 (v0.23.1) game
+The rule-changer index's gem file (amendment 8, D-401), written from the pinned Path of Building 2 (v0.25.0) game
 text. One block per gem whose text changes how a standard mechanic works, among the gems whose text holds a
 rule-change phrase (`rules-index.mjs candidates`); gems PoB marks legacy are left out. Grep it by mechanic or
 family; never read it whole.

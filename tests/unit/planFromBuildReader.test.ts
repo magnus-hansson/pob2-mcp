@@ -91,7 +91,7 @@ describe('AC-W149 (WU-160): the reader on the importer fixture', () => {
   });
 
   it('the tree: starts left out, ascendancy nodes apart, weapon-set tags, attribute choices; the socketed jewel owned', () => {
-    expect(stage.tree.nodes).toEqual([59915, 7741, 42500, 59881, 54417, 49657, 63526, 48635, 21755, 54127, 43578, 19223]);
+    expect(stage.tree.nodes).toEqual([59915, 7741, 42500, 59881, 54417, 49657, 63526, 48635, 21755, 43578, 19223, 28370, 7628, 41646, 14091, 23993, 42981, 11753]);
     expect(stage.tree.ascendancyNodes).toEqual([34882, 11641]);
     expect(stage.tree.weaponSetNodes).toEqual({ set1: [43578], set2: [19223] });
     expect(stage.tree.attributeChoices).toEqual([
@@ -104,7 +104,7 @@ describe('AC-W149 (WU-160): the reader on the importer fixture', () => {
       { node: 59881, attribute: 'strength' },
       { node: 63526, attribute: 'dexterity' },
     ]);
-    expect(stage.items.treeJewels).toEqual([{ node: 54127, text: 'Rarity: RARE\nPhoenix Wound\nRuby\nItem Level: 81\nImplicits: 0\n+12% to Fire Resistance\n10% increased Attack Damage', owned: true }]);
+    expect(stage.items.treeJewels).toEqual([{ node: 11753, text: 'Rarity: RARE\nPhoenix Wound\nRuby\nItem Level: 81\nImplicits: 0\n+12% to Fire Resistance\n10% increased Attack Damage', owned: true }]);
   });
 
   it("rolls: a {range:} text is kept (PG-109: never PoB's misnumbered <ModRange>); an item with no tag reads its <ModRange> as PoB's load does; plain lines stay plain", () => {
@@ -153,7 +153,7 @@ describe('AC-W149 (WU-160): the reader on the importer fixture', () => {
 
   it("PG-111: a text on a base the pin defines twice with no Implicits: line is named; one with its line isn't", () => {
     expect(read.doubleDefined).toEqual([
-      { slot: 'Ring 1', base: 'Two-Stone Ring', reason: 'the pin defines this base more than once and keeps the last; the text has no Implicits: line (PG-111)' },
+      { slot: 'Ring 1', base: 'Two-Stone Ring', reason: 'several bases share this name and PoB takes its default one; the text has no Implicits: line (PG-111)' },
     ]);
     expect(slot('Weapon 2 Swap')?.text).toContain('Implicits: 1\nGrants Skill: Level 20 Purity of Ice');
   });
@@ -309,32 +309,32 @@ describe('AC-W149 (WU-160): the reader on the importer fixture', () => {
     const unknownJewel = xml.replace('Phoenix Wound\nRuby\n', 'Phoenix Wound\nRunemastered Ruby\n');
     expect((await L.call({ run_folder: rel, import_code: encodePobCode(unknownJewel) })).isError).toBeFalsy();
     const read1 = L.json(rel, 'read.json');
-    expect(read1.left.find((l: Json) => l.slot === 'Jewel 54127')).toMatchObject({ reason: "base Runemastered Ruby isn't in the pin (PG-110)" });
-    expect(read1.questions.find((q: Json) => q.field === 'stand_in.Jewel 54127')).toMatchObject({ fileValue: 'Runemastered Ruby' });
+    expect(read1.left.find((l: Json) => l.slot === 'Jewel 11753')).toMatchObject({ reason: "base Runemastered Ruby isn't in the pin (PG-110)" });
+    expect(read1.questions.find((q: Json) => q.field === 'stand_in.Jewel 11753')).toMatchObject({ fileValue: 'Runemastered Ruby' });
     expect(L.json(rel, 'plan.json').stages[0].items.treeJewels).toEqual([]);
-    expect((await L.call({ run_folder: rel, stand_in: { 'Jewel 54127': 'plain base' } })).isError).toBeFalsy();
+    expect((await L.call({ run_folder: rel, stand_in: { 'Jewel 11753': 'plain base' } })).isError).toBeFalsy();
     const p = L.json(rel, 'plan.json');
     expect(validatePlan(p, ref).ok).toBe(true);
     expect(p.stages[0].items.treeJewels).toEqual([
-      { node: 54127, text: 'Rarity: RARE\nPhoenix Wound\nRuby\nItem Level: 81\nImplicits: 0\n+12% to Fire Resistance\n10% increased Attack Damage', owned: true, standIn: true },
+      { node: 11753, text: 'Rarity: RARE\nPhoenix Wound\nRuby\nItem Level: 81\nImplicits: 0\n+12% to Fire Resistance\n10% increased Attack Damage', owned: true, standIn: true },
     ]);
   });
 
   it("an older tree's jewel socket the newest tree lacks: the jewel named in left, with its text, never dropped silently", async () => {
     const rel = L.run();
     const older = xml
-      .replace(/treeVersion="0_5"/g, 'treeVersion="0_4"')
-      .replace('<Socket nodeId="54127" itemId="15"/>', '<Socket nodeId="5101" itemId="15"/>')
+      .replace(/treeVersion="1_0"/g, 'treeVersion="0_4"')
+      .replace('<Socket nodeId="11753" itemId="15"/>', '<Socket nodeId="5101" itemId="15"/>')
       .replace('nodes="50986,59915,7741', 'nodes="5101,50986,59915,7741');
     expect((await L.call({ run_folder: rel, import_code: encodePobCode(older) })).isError).toBeFalsy();
     expect((await L.call({ run_folder: rel, tree: 'newest' })).isError).toBeFalsy();
     const read1 = L.json(rel, 'read.json');
     expect(read1.left.filter((l: Json) => l.node === 5101 || l.slot === 'Jewel 5101')).toEqual([
-      { node: 5101, name: 'Minion Revive Speed and Energy Shield Recharge', reason: "the pin's tree 0_5 has no node 5101" },
+      { node: 5101, name: 'Minion Revive Speed and Energy Shield Recharge', reason: "the pin's tree 1_0 has no node 5101" },
       {
         slot: 'Jewel 5101',
         text: 'Rarity: RARE\nPhoenix Wound\nRuby\nItem Level: 81\nImplicits: 0\n+12% to Fire Resistance\n10% increased Attack Damage',
-        reason: "its socket, node 5101, isn't in the pin's tree 0_5",
+        reason: "its socket, node 5101, isn't in the pin's tree 1_0",
       },
     ]);
     expect(L.json(rel, 'plan.json').stages[0].items.treeJewels).toEqual([]);

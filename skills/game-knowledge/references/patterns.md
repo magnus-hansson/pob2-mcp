@@ -933,19 +933,19 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   `Data/Skills/act_int.lua:94`); the penalty's reducers keep the pace of a build that walks as it casts or fires. A
   card says whether its clear skill is used standing or walking (D-491).
 - **Search:** `mechanic "reduced Movement Speed Penalty from using Skills while moving" (passive)`: notables
-  (`TreeData/0_5/tree.lua`) Unhindered 6% (:76368), Afterimage (:31383), Ether Flow (:50126), Freedom of Movement
-  (:109115), Run and Gun (:112505) and Spray and Pray (:62110), 5% each; the Pathfinder's Running Assault, 30% less
-  (:126975); the Gemling Legionnaire's Gem Studded, 40% less while green supports are the most numerous (:73885);
-  Mobility, 25% less (`Data/Skills/sup_dex.lua:3088`); the boots' Abyss suffix "of Ulaman", 6–10%
+  (`TreeData/1_0/tree.lua`) Unhindered 6% (:85040), Afterimage (:34874), Ether Flow (:55635), Freedom of Movement
+  (:121228), Run and Gun (:125066) and Spray and Pray (:69100), 5% each; the Pathfinder's Running Assault, 40% less
+  (:140836); the Gemling Legionnaire's Gem Studded, 40% less while green supports are the most numerous (:82298);
+  Mobility, 25% less (`Data/Skills/sup_dex.lua:3097`); the boots' Abyss suffix "of Ulaman", 6–10%
   (`Data/ModVeiled.lua:169`). Deliberation is 30% more penalty for 20% more damage (`sup_dex.lua:1898-1899`).
 - **PoB:** modelled: `MovementSpeedWhileUsingSkillPercent` for a skill usable while moving
-  (`Modules/CalcOffence.lua:3161-3168`; the lines at `Modules/ModParser.lua:6099-6102`). Messages give the regular
+  (`Modules/CalcOffence.lua:3467-3474`; the lines at `Modules/ModParser.lua:6208-6212`). Messages give the regular
   movement figure, never this one (D-491).
 - **Examples:** Shockchain Arrow Gemling took Gem Studded over quality "because I can actually move", and it later
   paid for Deliberation's slow [shockchain]; the run-and-gun Witchhunter's crossbow skills fire while moving, with
   Mobility in its HYPER endgame [mob-witchhunter].
 - **Cautions:** a reducer helps only skills usable while moving; PoB doesn't read Pyromancer's and Flurry's fire- and
-  cold-skill lines as reducers (`Data/ModCache.lua:3105-3106`).
+  cold-skill lines as reducers (`Data/ModCache.lua:4443-4444`).
 
 ### Duration to the floor
 
@@ -978,20 +978,21 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   generic line again.
 - **Search:** the skill's other damage types; `tree "ailments"`; and lines that change how ailments work, in skills as
   well as modifiers, in the game's words ("Blood Loss"): another type feeds an ailment ("Contributes to … Magnitude":
-  Blistering Bond, fire to bleeding, `Data/Uniques/ring.lua:86`; Blood Barbs, elemental to bleeding,
-  `TreeData/0_5/tree.lua:66284`; Plaguefinger, every hit to poison, `Data/Uniques/gloves.lua:377`; for the
-  non-damaging ailments, Vestige of Darkness, physical to chill and freeze, `Data/Uniques/helmet.lua:462`); a type
-  feeds a different ailment (fire to shock and the like, `Modules/ModParser.lua:3027-3036`); an ailment ties into
-  stun (Rupture aggravates bleeding on heavily stunned enemies, `Data/Skills/sup_str.lua:6424`; Bloodhound's Mark, a
-  skill: "Marked target receives Heavy Stun buildup equal to 300% of Blood Loss", `Data/Skills/act_dex.lua:496-620`,
-  the build-up stat at `:570`, `Data/StatDescriptions/Specific_Skill_Stat_Descriptions/bloodhounds_mark.lua:52`).
+  Blistering Bond, fire to bleeding, `Data/Uniques/ring.lua:87`; the Ritualist's Wildwood Persistence (Blood Barbs
+  before 1.0), elemental to bleeding, `TreeData/1_0/tree.lua:142296`; Plaguefinger, every hit to poison,
+  `Data/Uniques/gloves.lua:378`; for the non-damaging ailments, Vestige of Darkness, physical to chill and freeze,
+  `Data/Uniques/helmet.lua:462`); a type feeds a different ailment (fire to shock and the like,
+  `Modules/ModParser.lua:3099-3108`); an ailment ties into stun (Rupture aggravates bleeding on heavily stunned
+  enemies, `Data/Skills/sup_str.lua:6425`; Bloodhound's Mark, a skill: "Marked target receives Heavy Stun buildup
+  equal to 300% of Blood Loss", `Data/Skills/act_dex.lua:495-619`, the build-up stat at `:569`,
+  `Data/StatDescriptions/Specific_Skill_Stat_Descriptions/bloodhounds_mark.lua:52`).
 - **PoB:** modelled for the types, one instance each unless `<Ailment>CanStack`
-  (`Modules/CalcOffence.lua:5063-5069`); Bloodhound's Mark's stun build-up is not modelled (PG-101).
+  (`Modules/CalcOffence.lua:5576-5582`); Bloodhound's Mark's stun build-up is not modelled (PG-101).
 - **Examples:** Spud's Warbringer: Shield Wall's ignite and bleeding nearly match its hit, the bleeding fed by fire
   through Blistering Bond (22% of Shield Wall) [spud] §4.1, §9.
 - **Cautions:** Contagion, Essence Drain and Decaying Hex's debuff aren't ailments: in PoB they take damage over time
-  and chaos damage over time lines but not the ailment lines (`Modules/CalcOffence.lua:5874-5882` against
-  `:5040-5048`), unconfirmed (PoB's model only; if it fails: the damage over time lines, which they take either
+  and chaos damage over time lines but not the ailment lines (`Modules/CalcOffence.lua:6400-6408` against
+  `:5553-5561`), unconfirmed (PoB's model only; if it fails: the damage over time lines, which they take either
   way). Each type needs its own chance and damage type; duration raises damage only where stacks or uptime are
   short. A second ailment pays only with its chance sources: Lexd's Poison III and Supercritical, moved alone into
   the Titan Rake run's Shield Wall, with no poison chance beyond the gem, cut it 20% [amendment-13] §2.
@@ -1103,7 +1104,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Search:** `mechanic "to Critically Hit" (unique)` (Nebuloch: "Attacks consume an Endurance Charge to Critically
   Hit"), `mechanic "always Critical"`; then the crit clusters (`tree "Critical Damage Bonus"`) and Supercritical
   (more damage with crits, 20% less crit chance, pin).
-- **PoB:** not modelled for Nebuloch's guarantee, which PoB doesn't parse (`Data/ModCache.lua:4794`); the crit damage
+- **PoB:** not modelled for Nebuloch's guarantee, which PoB doesn't parse (`Data/ModCache.lua:6624`); the crit damage
   bonus and Supercritical are modelled.
 - **Examples:** Lexd's Shield Wall + Rake Bleed Titan, on Nebuloch: Supercritical is worth 20% of its Shield Wall's
   damage, and four crit damage passives on weapon set 2 26% [amendment-13] §2.

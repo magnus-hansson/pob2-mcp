@@ -374,13 +374,17 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
       armour?: Record<string, number>;
     }
 
+    /**
+     * PoB's bases of an item type, hidden ones left out. Since PoB 0.25 (PoE2 1.0) `data.itemBases` is keyed by
+     * the game's base type id (Data/Bases/*.lua, Modules/Data.lua:1156); the name the item shows is `base.name`.
+     */
     async function pobBases(type: string): Promise<PobBase[]> {
       return luaQuery(`
         local out = {}
-        for name, base in pairs(data.itemBases) do
+        for _, base in pairs(data.itemBases) do
           if base.type == ${JSON.stringify(type)} and not base.hidden then
             local req = base.req or {}
-            table.insert(out, { name = name, type = base.type, level = req.level or 0, str = req.str, dex = req.dex, int = req.int,
+            table.insert(out, { name = base.name, type = base.type, level = req.level or 0, str = req.str, dex = req.dex, int = req.int,
               implicit = base.implicit, armour = base.armour })
           end
         end

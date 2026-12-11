@@ -1113,6 +1113,9 @@ rule may require an optional key in some cases.
 | `stages[].tree.attributeChoices` | object[] | yes | The attribute picked on each `+5 to any Attribute` node | C-31 |
 | `stages[].tree.attributeChoices[].node` | integer | yes | In `tree.nodes` | C-31 |
 | `stages[].tree.attributeChoices[].attribute` | `strength`, `dexterity` or `intelligence` | yes | The attribute the node grants | C-31 |
+| `stages[].tree.variantChoices` | object[] | no | The option picked on each allocated multiple-choice node of the 1.0 tree (sixteen ascendancy nodes: Pathfinder's Path Seeker, a Knight's Bannerlord, ...). Allocated without a choice such a node has no stats, so `compile_check` refuses it; it also refuses a choice on a node that isn't one and an option the node lacks. An option that lets the tree start from another class's start (`AlternateClassStart`) opens that start while its node is reached | D-526 |
+| `stages[].tree.variantChoices[].node` | integer | yes | In `tree.nodes` or `tree.ascendancyNodes`, at most one choice per node | D-526 |
+| `stages[].tree.variantChoices[].option` | integer | yes | Positive. The option's effect id, as PoB saves it (`<VariantOverride nodeId effectId>`) | D-526 |
 | `stages[].tree.needs` | object[] | no | What the tree keeps whatever node power says: sustain, an attribute a gem needs, area for clear, a boss-only gain, a node that grants the skill (see a tree's needs above). Schema version 6 | D-418 |
 | `stages[].tree.needs[].nodes` | integer[] | yes | At least one. The nodes the need keeps, each in `tree.nodes` (error at `nodes[k]`) | D-418 |
 | `stages[].tree.needs[].stat` | string | no | Non-empty. The node power stat that measures the need, by PoB's id (`ManaRegen`), when PoB has one | D-418 |
