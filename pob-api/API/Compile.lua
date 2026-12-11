@@ -3134,10 +3134,19 @@ local function measure_set_two(fields)
   local sets = Util.group_sets()
   Util.set_weapon_set(itemSet, 2)
   itemsTab.lastWeaponFlagState = nil
-  local ok, outputs, skills, meta = pcall(function()
+  -- Every calculation on set 2 (Util.with_calc_weapon_set), whichever set the main group is on: PoB 0.25 would
+  -- otherwise stay on a set-1 main group's set, and the set-2 figures would be set 1's. The per-group breakdown covers
+  -- the groups on set 2 alone: a group off it has its figure on its own set, and PoB can't calculate it on another
+  -- (a minion group there has no minion).
+  local _, number = group_indices()
+  local onTwo = {}
+  for gi, group in ipairs(build.skillsTab.socketGroupList or {}) do
+    if group.set2 ~= false and number[gi] then onTwo[number[gi]] = true end
+  end
+  local ok, outputs, skills, meta = pcall(Util.with_calc_weapon_set, 2, function()
     local output, err = rebuild()
     local map = output_map(must('measuring the stage with weapon set 2 active', output, err))
-    local breakdown, _, _, metas = skill_outputs(fields)
+    local breakdown, _, _, metas = skill_outputs(fields, onTwo)
     return map, breakdown, metas
   end)
   Util.set_weapon_set(itemSet, 1)

@@ -58,7 +58,8 @@
  *
  * **A skill on a weapon set and the travel skill** (WU-102; D-426, D-427, §24.2; the user's HG-12 grant), additive. A
  * stage that uses weapon set 2 (`outputsSet2`'s stages, which now include a stage with a group on set 2) gets
- * `skillOutputsSet2`, every group's figures with set 2 active, keyed as `skillOutputs`. Every measured stage's clear
+ * `skillOutputsSet2`, the figures of every group on set 2 with set 2 active, keyed as `skillOutputs` (PoB 0.25: a group
+ * off set 2 has none; its figure is on its own set). Every measured stage's clear
  * measure gets `travel` (`travelOf`): the first enabled group other than the clear group whose active skill has PoB's
  * Travel skill type, with its uses per second, or null. The clear measure and `travel` read a group's figures on its
  * own set (`groupFigures`).

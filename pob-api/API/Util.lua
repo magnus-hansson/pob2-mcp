@@ -57,6 +57,31 @@ function M.restore_group_sets(saved)
   end
 end
 
+-- `fn()` with every PoB calculation on weapon set `set`: PoB 0.25 calculates on the main group's set
+-- (CalcSetup.lua initEnv, `override.weaponSet or SkillsTab:GetSocketGroupWeaponSet(main group)`), so a main group not on
+-- `set` keeps every calculation on its own set, the active item set's whichever it is. Here each initEnv without its own
+-- weaponSet gets `set`, so the main calculation, Full DPS and a misc calculator measure that set's items, passives and
+-- groups (a group on another set keeps its own context, as PoB builds it). The caller switches the active item set
+-- and puts back the groups' sets (group_sets) as well.
+function M.with_calc_weapon_set(set, fn)
+  local calcs = build and build.calcsTab and build.calcsTab.calcs
+  if not calcs or not calcs.initEnv then return fn() end
+  local own = calcs.initEnv
+  calcs.initEnv = function(b, mode, override, specEnv)
+    if override == nil or override.weaponSet == nil then
+      local o = {}
+      for k, v in pairs(override or {}) do o[k] = v end
+      o.weaponSet = set
+      override = o
+    end
+    return own(b, mode, override, specEnv)
+  end
+  local ok, a, b, c, d = pcall(fn)
+  calcs.initEnv = own
+  if not ok then error(a, 0) end
+  return a, b, c, d
+end
+
 -- The item set's active weapon set. PoB 0.25 keeps it as `weaponSet` (1-3, ItemsTab.lua loadWeaponSet); earlier
 -- releases as the flag `useSecondWeaponSet` (set 2 when true).
 function M.weapon_set(itemSet)

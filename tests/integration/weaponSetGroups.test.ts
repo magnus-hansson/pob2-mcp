@@ -203,7 +203,11 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
       const s = record.stages.ws;
       expect(s.skillOutputsSet2).toBeDefined();
       const set2 = s.skillOutputsSet2!;
-      expect(Object.keys(set2).sort()).toEqual(Object.keys(s.skillOutputs).sort());
+      // Keyed as skillOutputs, for the groups on set 2 alone (PoB 0.25: Boneshatter, set 1 only, has none).
+      const keys = Object.keys(set2);
+      expect(keys.filter((k) => !(k in s.skillOutputs))).toEqual([]);
+      expect(keys.filter((k) => k.startsWith('g1s'))).toEqual([]);
+      expect(keys).toEqual(expect.arrayContaining(['g2s1p1', 'g3s1p1']));
       const fields = ['TotalDPS', 'Speed'];
       const pob = await pobGroups(WS, fields);
       // Boneshatter (group 1, set 1) in skillOutputs; Rolling Slam (group 2, set 2) in skillOutputsSet2.

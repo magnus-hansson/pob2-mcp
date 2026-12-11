@@ -2454,6 +2454,8 @@ local function measure_call(params, ctx)
       if switched then
         Util.set_weapon_set(itemSet, m)
         if wipeGlobalCache then wipeGlobalCache() end
+        -- Every calculation on set m, whichever set the main group is on (PoB 0.25 stays on the main group's set).
+        return Util.with_calc_weapon_set(m, function() return fn(pool_context(m)) end)
       end
       return fn(pool_context(m))
     end)
