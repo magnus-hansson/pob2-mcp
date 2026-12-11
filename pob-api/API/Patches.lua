@@ -248,7 +248,40 @@ local PG114 = {
   end,
 }
 
-M.PATCHES = { PG106, PG109, PG114 }
+-- PG-117: PoB 0.25's build-planner export section selects the first entry of its tree, skill and item set lists
+-- (ImportTabClass:RefreshBuildPlannerSets, SetSel(1)) even when a list is empty, and its select function indexes the
+-- nil entry. A build whose load raised (an invalid class id) keeps an empty spec list, and the next frame, the next
+-- load's, raises there, so every later load fails until the engine restarts. The wrap leaves the lists as they are
+-- when one is empty; PoB fills them again at the next refresh.
+local restorePG117
+local PG117 = {
+  pg = 'PG-117',
+  fingerprints = {
+    { file = 'Classes/ImportTab.lua',
+      func = 'function ImportTabClass:RefreshBuildPlannerSets()',
+      sha1 = '6175260840cecbb13a8b5052222c6f9ba9b9ca89' },
+  },
+  test = { file = 'tests/integration/pg117.test.ts',
+    case = "with the wrap reverted, a valid load after a load that raised fails in ImportTab (if this fails, PoB guards its build-planner lists: remove PG-117's entry from pob-api/API/Patches.lua)" },
+  apply = function()
+    restorePG117 = M.wrap('ImportTab', 'RefreshBuildPlannerSets', function(pob)
+      return function(self, ...)
+        local b = self.build
+        if b and b.treeTab and b.skillsTab and b.itemsTab and (#(b.treeTab.specList or {}) == 0
+            or #(b.skillsTab.skillSetOrderList or {}) == 0 or #(b.itemsTab.itemSetOrderList or {}) == 0) then
+          return
+        end
+        return pob(self, ...)
+      end
+    end)
+  end,
+  revert = function()
+    if restorePG117 then restorePG117() end
+    restorePG117 = nil
+  end,
+}
+
+M.PATCHES = { PG106, PG109, PG114, PG117 }
 
 local applied = {}
 

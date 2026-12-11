@@ -867,6 +867,19 @@ its check didn't hold at M-29 (D-512).
   - **Workaround:** recorded, not patched: a bridge patch (D-509) needs the cause found first. Compare such a figure
     across versions only after the base check above.
   - **Upstream:** not reported.
+- **PG-117, every load after a load that raised fails.** bug, confirmed in code and by probe (PoB 0.25).
+  - **Where:** PoB 0.25's build-planner export section (`Classes/ImportTab.lua`'s `RefreshBuildPlannerSets`, which
+    `Modules/Build.lua`'s loadout sync calls) selects the first entry of its tree, skill and item set lists with
+    `SetSel(1)` even when a list is empty, and the list's select function indexes the nil entry (`value.key`). A build
+    whose load raised (an invalid class id: `PassiveSpec` raises before any spec is listed) keeps an empty spec list,
+    and the next frame, which is the next load's, raises there.
+  - **Effect:** after one build fails to load, every later load fails with "attempt to index local 'value'" in
+    `ImportTab.lua` until the engine restarts.
+  - **Workaround:** corrected in the bridge (D-509). `pob-api/API/Patches.lua`'s PG-117 entry wraps
+    `ImportTabClass:RefreshBuildPlannerSets` and leaves the lists as they are while one of them is empty; PoB fills
+    them at its next refresh. Its retirement test, `tests/integration/pg117.test.ts`, fails once PoB guards the lists
+    itself.
+  - **Upstream:** not reported.
 
 ## Data: missing, out of range, or stale
 
