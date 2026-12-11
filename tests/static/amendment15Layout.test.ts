@@ -158,6 +158,15 @@ const A8D735C_WITHOUT_PATHS: Record<string, string> = {
 };
 
 /**
+ * The references whose PoB citations the pin upgrade to v0.25.0 (PoE2 1.0, 2026-12-11) re-cited, with their hash since
+ * (the same normalization): patterns.md's PoB lines and the 1.0 figures its entries quote moved. Its `a8d735c` hash above
+ * is kept for the record.
+ */
+const PIN_RECITED: Record<string, string> = {
+  'patterns.md': 'bd4e2df3558dd4c7a9f82851e3bf9429159ecf4b1e0b02016eb73a6fc886d051',
+};
+
+/**
  * Amendment 16 (WU-151, D-507): the lines the running-league rule changed after the move, each `[its text now, its text
  * before]`. The hash is taken with them put back, so any other change to the moved references still shows.
  */
@@ -196,10 +205,7 @@ describe("AC-W120 (WU-145, D-503): game knowledge's six files", () => {
         expect({ name, edited: text.includes(now) }).toEqual({ name, edited: true });
         text = text.replace(now, before);
       }
-      // patterns.md cites PoB's lines, which the pin upgrade to v0.25.0 moved (2026-12-11); its text is checked by
-      // patternLibraryEngine, patternLibraryM22 and buildGuidePipeline instead.
-      if (name === 'patterns.md') continue;
-      expect({ name, sha: crypto.createHash('sha256').update(withoutPaths(text)).digest('hex') }).toEqual({ name, sha });
+      expect({ name, sha: crypto.createHash('sha256').update(withoutPaths(text)).digest('hex') }).toEqual({ name, sha: PIN_RECITED[name] ?? sha });
     }
   });
 

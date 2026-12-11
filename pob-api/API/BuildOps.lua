@@ -126,7 +126,8 @@ end
 
 -- `fn()` with weapon set `set` (1-3) active on the active item set, measured as PoB would with that set chosen in the
 -- Items tab. The set and PoB's last weapon-fit flags are put back and the build recalculated however it ends, so the
--- build is as it was (the same restore as Compile.lua's measure_set_two, D-426).
+-- build is as it was (the same restore as Compile.lua's measure_set_two, D-426), each socket group's weapon sets too
+-- (Util.group_sets): a later measure, after another item goes in, isn't judged by this one's weapons.
 function M.with_weapon_set(set, fn)
   set = tonumber(set)
   local limit = Util.weapon_set_limit()
@@ -138,12 +139,14 @@ function M.with_weapon_set(set, fn)
   local itemSet = itemsTab.activeItemSet
   local prior = Util.weapon_set(itemSet)
   local flags = itemsTab.lastWeaponFlagState
+  local sets = Util.group_sets()
   Util.set_weapon_set(itemSet, set)
   itemsTab.lastWeaponFlagState = nil
   build.buildFlag = true
   local ok, a, b = pcall(fn)
   Util.set_weapon_set(itemSet, prior)
   itemsTab.lastWeaponFlagState = flags
+  Util.restore_group_sets(sets)
   build.buildFlag = true
   M.get_main_output()
   if not ok then return nil, tostring(a) end

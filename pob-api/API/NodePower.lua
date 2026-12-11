@@ -2449,6 +2449,7 @@ local function measure_call(params, ctx)
   local function in_pool(m, fn)
     local prior = Util.weapon_set(itemSet)
     local switched = m ~= active and itemSet ~= nil
+    local sets = Util.group_sets()
     local ok, res = pcall(function()
       if switched then
         Util.set_weapon_set(itemSet, m)
@@ -2460,6 +2461,7 @@ local function measure_call(params, ctx)
       Util.set_weapon_set(itemSet, prior)
       if wipeGlobalCache then wipeGlobalCache() end
     end
+    Util.restore_group_sets(sets)
     if not ok then error(res, 0) end
     return res
   end

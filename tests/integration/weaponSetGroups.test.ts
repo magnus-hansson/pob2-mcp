@@ -333,4 +333,22 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
     },
     ENGINE_TIMEOUT,
   );
+
+  it(
+    "D-426: a stage fails when PoB takes a group's set away while that set holds a weapon: Rolling Slam on set 2 beside a bow there",
+    async () => {
+      const plan = JSON.parse(fs.readFileSync(FIXTURE, 'utf8')) as Json;
+      const g2 = plan.stages.find((s: Json) => s.id === 'g2');
+      g2.items.slots.push({ slot: 'Weapon 1 Swap', text: 'Rarity: Normal\nCrude Bow' });
+      plan.stages = [g2];
+      const made = await f.call('guide_run', { new_run: 'weapon-set-groups-bow' });
+      if (made.isError) throw new Error(`guide_run failed: ${made.text}`);
+      const planPath = /^plan_path for this run: (\S+)$/m.exec(made.text)![1];
+      fs.writeFileSync(path.join(f.guides, planPath), JSON.stringify(plan, null, 2));
+      const out = await f.call('compile_plan', { plan_path: planPath, measure_only: true });
+      expect(out.isError).toBe(true);
+      expect(out.text).toContain("group 2: PoB can't use it on weapon set 2 (its skill needs another weapon there)");
+    },
+    ENGINE_TIMEOUT,
+  );
 });

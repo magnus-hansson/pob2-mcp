@@ -10,9 +10,9 @@
  *   four passives are tagged to set 2. PoB 0.23 gave Boneshatter neither an area radius nor a speed with set 2 active, so
  *   a measured set-2 pool move's clear entry was an empty table, which dkjson writes as `[]`; before the fix the reply
  *   failed its contract there (`result.poolSwaps.1.swaps.<k>.clear: Expected object, received array`). PoB 0.25 takes
- *   set 2 away from the group (SkillsTab:ReconcileSocketGroupWeaponSets) and calculates it on set 1 whichever set is
- *   active, so the set-2 pool holds no main group and ranks by Full DPS (D-437); the `[]` entry is checked on the
- *   contract's own schema.
+ *   set 2 away from the group in its main calculation (SkillsTab:ReconcileSocketGroupWeaponSets) and calculates it on
+ *   set 1; the bridge puts the group's sets back after each measure (Util.group_sets), so node power's misc calculator
+ *   still measures the set-2 pool unarmed, at no damage. The `[]` entry is checked on the contract's own schema.
  * - B2: `lookup_game_data {mode: "mechanic"}` with no `kind` returns its hits, Data/Misc.lua's constant among them,
  *   for "Deflected" and "can_evade_spells".
  * - B4: `lua_get_stats {category: "defense"}` prints Appendix A's fields wherever PoB sets them, each equal to PoB's
@@ -117,6 +117,7 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
           build:SetActiveLoadout(l)
           local set = build.itemsTab.activeItemSet
           local priorSet = set.weaponSet
+          local sets = require('API.Util').group_sets()
           local function measure(w)
             set.weaponSet = w
             wipeGlobalCache()
@@ -130,6 +131,7 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
           local two = measure(2)
           local one = measure(1)
           set.weaponSet = priorSet
+          require('API.Util').restore_group_sets(sets)
           wipeGlobalCache()
           build.buildFlag = true
           require('API.Util').build_output()
@@ -150,13 +152,15 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
     );
 
     it(
-      'AC-K73 (B1): get_node_power {stats: ["TotalEHP", "MainDamage"]} returns a result, not "Invalid input"; set 2 holds no main group, so Full DPS ranks its move; a clear entry PoB writes empty reads as one with no figures',
+      'AC-K73 (B1): get_node_power {stats: ["TotalEHP", "MainDamage"]} returns a result, not "Invalid input"; with set 2 active its pool measures Boneshatter unarmed, at no damage; a clear entry PoB writes empty reads as one with no figures',
       async () => {
         const text = await ok('get_node_power', { stats: ['TotalEHP', 'MainDamage'], loadout: UNARMED, limit: 15 });
         expect(text).not.toContain('Invalid input');
         expect(text).toMatch(/^Ranked by Effective Hit Pool \(TotalEHP\); also measured: Main damage \(MainDamage\)\./m);
         expect(text).toMatch(/^Best swap \(weapon set 2\): /m);
-        expect(text).toMatch(/^Weapon set 2: 4 nodes; .*It holds no main group, so Full DPS ranks its move in place of Main damage\.$/m);
+        // The main group is on both sets (a measure doesn't keep the set PoB takes away), so the pool ranks by Main damage,
+        // which PoB's calculator gives as 0 with nothing in set 2.
+        expect(text).toMatch(/^Weapon set 2: 4 nodes; with it active, Effective Hit Pool \d+ \| Main damage 0\.$/m);
 
         // The same call through the bridge passes its contract, with a pool for set 2.
         const params: NodePowerParams = { stats: ['TotalEHP', 'MainDamage'], loadout: UNARMED, limit: 15 };
@@ -165,6 +169,30 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
         // dkjson's empty table, `[]`, is a clear entry with no figures.
         const swap = powerSwapSchema.parse({ branches: [], freed: 1, verdict: 'no-gain', gain: [0], clear: [] });
         expect(swap.clear).toEqual({});
+      },
+      ENGINE_TIMEOUT,
+    );
+
+    it(
+      "lua_get_stats weapon_set 2 with a set-2 weapon Boneshatter can't use is calculated on set 1; with a mace put there next, on set 2: one measure's weapons don't take the set away from the next (the overlay's order)",
+      async () => {
+        const measure = async () => {
+          const text = (await f.call('lua_get_stats', { category: 'offense', weapon_set: 2 })).text;
+          return { set: /^Weapon Set: (\d)/m.exec(text)?.[1], dps: Number(/CombinedDPS: ([\d.]+)/.exec(text)?.[1]) };
+        };
+        const one = Number(/CombinedDPS: ([\d.]+)/.exec((await f.call('lua_get_stats', { category: 'offense' })).text)?.[1]);
+        expect((await f.call('add_item', { item_text: 'Rarity: Normal\nCrude Bow', slot_name: 'Weapon 1 Swap' })).isError).toBe(false);
+        const bow = await measure();
+        expect(bow).toEqual({ set: '1', dps: one });
+        expect((await f.call('add_item', { item_text: 'Rarity: Normal\nSlim Mace', slot_name: 'Weapon 1 Swap' })).isError).toBe(false);
+        const mace = await measure();
+        expect(mace.set).toBe('2');
+        expect(mace.dps).toBeGreaterThan(0);
+        expect(mace.dps).not.toBe(one);
+        // The build's own sets are as they were: set 1 active, the main group on both sets.
+        expect(await lua<Json>(`
+          local g = build.skillsTab.socketGroupList[build.mainSocketGroup]
+          return { active = build.itemsTab.activeItemSet.weaponSet, set1 = g.set1 ~= false, set2 = g.set2 ~= false }`)).toEqual({ active: 1, set1: true, set2: true });
       },
       ENGINE_TIMEOUT,
     );

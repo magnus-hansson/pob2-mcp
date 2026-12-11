@@ -40,6 +40,23 @@ function M.build_output()
   return build.calcsTab:BuildOutput()
 end
 
+-- Each socket group's weapon sets (PoB 0.25's set1/set2/set3), to put back with restore_group_sets after a measure with
+-- another weapon set active: PoB takes a set away from a group whose skill can't be used with that set's weapons
+-- (SkillsTab:ReconcileSocketGroupWeaponSets) and never gives it back, so without this a measure would change the build
+-- and judge every later one by its own weapons.
+function M.group_sets()
+  local out = {}
+  for _, group in ipairs(build and build.skillsTab and build.skillsTab.socketGroupList or {}) do
+    out[#out + 1] = { group = group, group.set1, group.set2, group.set3 }
+  end
+  return out
+end
+function M.restore_group_sets(saved)
+  for _, s in ipairs(saved or {}) do
+    s.group.set1, s.group.set2, s.group.set3 = s[1], s[2], s[3]
+  end
+end
+
 -- The item set's active weapon set. PoB 0.25 keeps it as `weaponSet` (1-3, ItemsTab.lua loadWeaponSet); earlier
 -- releases as the flag `useSecondWeaponSet` (set 2 when true).
 function M.weapon_set(itemSet)

@@ -790,12 +790,14 @@ local function onSlotWeaponSet(fn)
     if not set or not itemSet or set == Util.weapon_set(itemSet) then return fn(params) end
     local itemsTab = build.itemsTab
     local prior, flags = Util.weapon_set(itemSet), itemsTab.lastWeaponFlagState
+    local sets = Util.group_sets()
     Util.set_weapon_set(itemSet, set)
     itemsTab.lastWeaponFlagState = nil
     build.buildFlag = true
     local ok, res = pcall(fn, params)
     Util.set_weapon_set(itemSet, prior)
     itemsTab.lastWeaponFlagState = flags
+    Util.restore_group_sets(sets)
     build.buildFlag = true
     Util.build_output()
     if not ok then error(res, 0) end

@@ -3131,6 +3131,7 @@ local function measure_set_two(fields)
   local itemsTab = build.itemsTab
   local itemSet = itemsTab.activeItemSet
   local flags = itemsTab.lastWeaponFlagState
+  local sets = Util.group_sets()
   Util.set_weapon_set(itemSet, 2)
   itemsTab.lastWeaponFlagState = nil
   local ok, outputs, skills, meta = pcall(function()
@@ -3141,6 +3142,7 @@ local function measure_set_two(fields)
   end)
   Util.set_weapon_set(itemSet, 1)
   itemsTab.lastWeaponFlagState = flags
+  Util.restore_group_sets(sets)
   if not ok then error(outputs, 0) end
   return outputs, skills, meta
 end
@@ -3162,6 +3164,7 @@ local function with_config(what, options, fn)
   local itemSet = itemsTab.activeItemSet
   local priorSet = Util.weapon_set(itemSet)
   local flags = itemsTab.lastWeaponFlagState
+  local sets = Util.group_sets()
   local ok, res = pcall(function()
     for _, option in ipairs(names) do cs.input[option] = options[option] end
     ct:BuildModList()
@@ -3169,6 +3172,7 @@ local function with_config(what, options, fn)
   end)
   Util.set_weapon_set(itemSet, priorSet)
   itemsTab.lastWeaponFlagState = flags
+  Util.restore_group_sets(sets)
   for _, option in ipairs(names) do cs.input[option] = prior[option] end
   ct:BuildModList()
   rebuild()
@@ -3389,6 +3393,7 @@ local function measure_switches(st)
     local priorOn = on.enabled
     local itemSet = itemsTab.activeItemSet
     local priorSet, flags = Util.weapon_set(itemSet), itemsTab.lastWeaponFlagState
+    local sets = Util.group_sets()
     local set = tonumber(sw.set) == 2 and 2 or 1
     local ok, res = pcall(function()
       on.enabled = true
@@ -3411,6 +3416,7 @@ local function measure_switches(st)
     for k, g in ipairs(offs) do g.enabled = priorOffs[k] end
     Util.set_weapon_set(itemSet, priorSet)
     itemsTab.lastWeaponFlagState = flags
+    Util.restore_group_sets(sets)
     rebuild()
     if not ok then error(res, 0) end
     out[#out + 1] = res
