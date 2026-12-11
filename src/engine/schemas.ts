@@ -2082,6 +2082,8 @@ export interface CompileCheckStage {
   ascendancyNodes: number[];
   weaponSets: { set1: number[]; set2: number[] };
   attributeChoices: Array<{ node: number; attribute: AttributeChoice }>;
+  /** D-526: each allocated multiple-choice node's option, by effect id. */
+  variantChoices: Array<{ node: number; option: number }>;
   /** D-519 (WU-161): an `owned` jewel (a read plan's) PoB says is no longer obtainable is measured, not refused. */
   jewels: Array<{ node: number; text: string; owned?: boolean }>;
   /**
@@ -2137,6 +2139,8 @@ export interface CompileStageParams {
   ascendancyNodes: number[];
   weaponSets: { set1: number[]; set2: number[] };
   attributeChoices: Array<{ node: number; attribute: AttributeChoice }>;
+  /** D-526: each allocated multiple-choice node's option, by effect id. */
+  variantChoices: Array<{ node: number; option: number }>;
   /** D-519 (WU-161): an `owned` jewel keeps its text's quality. */
   jewels: Array<{ node: number; text: string; owned?: boolean }>;
   itemSet: StageSetRef;

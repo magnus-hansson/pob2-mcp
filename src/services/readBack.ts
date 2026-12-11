@@ -40,6 +40,8 @@ export interface PobSpec {
   sockets: Map<number, string>;
   /** Attribute node → its chosen attribute (`<AttributeOverride>`). */
   attributes: Map<number, AttributeName>;
+  /** D-526: multiple-choice node → its chosen option's effect id (`<VariantOverride nodeId effectId>`). */
+  variants: Map<number, number>;
   /** D-517: the nodes tagged to weapon set 1 and 2 (`<WeaponSet1 nodes>`, `<WeaponSet2 nodes>`). */
   weaponSets: { set1: number[]; set2: number[] };
 }
@@ -126,7 +128,7 @@ export interface PobFile {
 }
 
 const ARRAYS = new Set([
-  'Spec', 'Socket', 'AttributeOverride', 'Item', 'ItemSet', 'Slot', 'SkillSet', 'Skill', 'Gem', 'ConfigSet', 'Input', 'ModRange',
+  'Spec', 'Socket', 'AttributeOverride', 'VariantOverride', 'Item', 'ItemSet', 'Slot', 'SkillSet', 'Skill', 'Gem', 'ConfigSet', 'Input', 'ModRange',
   'CustomModifierBlock',
 ]);
 
@@ -197,8 +199,14 @@ export function parsePobXml(xml: string): PobFile {
       for (const id of idList(o.dexNodes)) attributes.set(id, 'Dexterity');
       for (const id of idList(o.intNodes)) attributes.set(id, 'Intelligence');
     }
+    const variants = new Map<number, number>();
+    for (const o of asNodes(child(spec, 'Overrides')?.VariantOverride)) {
+      const node = Number(str(o.nodeId));
+      const effect = Number(str(o.effectId));
+      if (Number.isInteger(node) && Number.isInteger(effect)) variants.set(node, effect);
+    }
     const weaponSets = { set1: idList(child(spec, 'WeaponSet1')?.nodes), set2: idList(child(spec, 'WeaponSet2')?.nodes) };
-    return { title: str(spec.title) || 'Default', treeVersion: str(spec.treeVersion), nodes: idList(spec.nodes), sockets, attributes, weaponSets };
+    return { title: str(spec.title) || 'Default', treeVersion: str(spec.treeVersion), nodes: idList(spec.nodes), sockets, attributes, variants, weaponSets };
   });
 
   const itemsNode = child(root, 'Items');

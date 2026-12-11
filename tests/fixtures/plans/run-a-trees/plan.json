@@ -8,7 +8,7 @@
   "versions": {
     "pobTag": "v0.23.1",
     "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
-    "treeVersion": "0_5",
+    "treeVersion": "1_0",
     "enginePatch": "0.5.4",
     "externalPatch": "0.5.5"
   },
@@ -230,8 +230,6 @@
           35660,
           18548,
           28992,
-          22795,
-          42781,
           13828,
           1140,
           15507,
@@ -240,9 +238,6 @@
           33053,
           17726,
           11826,
-          4844,
-          58013,
-          50795,
           35987,
           16489,
           48568,
@@ -251,8 +246,6 @@
           45137,
           44487,
           39884,
-          49799,
-          46224,
           16484,
           18923,
           61976,
@@ -269,15 +262,6 @@
           26952,
           59661,
           12245,
-          61312,
-          21280,
-          28050,
-          63888,
-          26068,
-          37389,
-          28061,
-          35878,
-          50884,
           29843,
           4739,
           22419,
@@ -293,20 +277,34 @@
           38300,
           39716,
           31326,
-          54911,
-          32135,
-          28625,
-          35848,
-          51509,
-          20831
+          20831,
+          2847,
+          8493,
+          9227,
+          9240,
+          13895,
+          19767,
+          20952,
+          21225,
+          21762,
+          24786,
+          28175,
+          28304,
+          30657,
+          31903,
+          35223,
+          36677,
+          37258,
+          38463,
+          54099,
+          55802,
+          64471
         ],
         "ascendancyNodes": [
           49503,
           57141,
-          38004,
           12183,
-          16433,
-          12795
+          16433
         ],
         "weaponSetNodes": {
           "set1": [],
@@ -382,22 +380,6 @@
             "attribute": "dexterity"
           },
           {
-            "node": 61312,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 21280,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 28050,
-            "attribute": "dexterity"
-          },
-          {
-            "node": 63888,
-            "attribute": "dexterity"
-          },
-          {
             "node": 22419,
             "attribute": "strength"
           },
@@ -432,6 +414,72 @@
           {
             "node": 44733,
             "attribute": "strength"
+          },
+          {
+            "node": 2847,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 8493,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 20952,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 21762,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 24786,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 28175,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 28304,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 30657,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 31903,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 37258,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 38463,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 54099,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 55802,
+            "attribute": "dexterity"
+          },
+          {
+            "node": 64471,
+            "attribute": "dexterity"
+          }
+        ],
+        "variantChoices": [
+          {
+            "node": 16433,
+            "option": 12795
+          },
+          {
+            "node": 57141,
+            "option": 38004
           }
         ]
       },

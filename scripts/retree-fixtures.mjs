@@ -65,13 +65,24 @@ export function loadTree(version) {
       b.edges.add(a.id);
     }
   }
+  // D-526: a multiple-choice node's options by effect id (0.5's option nodes keep their ids as effect ids), with the
+  // class whose start an option opens ("Can Allocate Passive Skills from the <class>'s starting point").
+  const options = new Map();
+  for (const [key, rn] of Object.entries(raw.nodes ?? {})) {
+    if (!rn.isMultipleChoiceVariant) continue;
+    for (const o of rn.options ?? []) {
+      if (!o || o.effectId == null) continue;
+      const opens = (o.stats ?? []).map((l) => /from the (\w+)'s starting point/.exec(String(l))?.[1]).find(Boolean) ?? null;
+      options.set(Number(o.effectId), { node: Number(key), option: Number(o.effectId), opens });
+    }
+  }
   const classes = (raw.classes ?? []).filter(Boolean).map((c) => ({
     name: String(c.name),
     integerId: c.integerId,
     // PoB's ascendClassId is the 1-based index here; a file's ascendancyInternalId is `internalId`.
     ascendancies: (c.ascendancies ?? []).filter(Boolean).map((a) => ({ internalId: a.internalId ?? null, name: String(a.id ?? a.name) })),
   }));
-  return { version, nodes, classes };
+  return { version, nodes, classes, options };
 }
 
 const isStart = (n) => n.classStart !== null || n.ascStart;
@@ -125,12 +136,25 @@ function pathTo(tree, from, target, through, prefer) {
  * path of equal length goes through first, the previous stage's), on `tree` for `className`/`ascendancy`. Returns the
  * new allocation (starts left out), the tags, the dropped and the added nodes (those not in `want`).
  */
-export function repath(tree, { className, ascendancy, want, tags = new Map(), prefer = new Set(), avoid = new Set() }) {
+export function repath(tree, { className, ascendancy, want, tags = new Map(), prefer = new Set(), avoid = new Set(), variants = [] }) {
   const start = classStartOf(tree, className);
   const ascStart = ascStartOf(tree, ascendancy);
   const starts = new Set([start, ...(ascStart !== null ? [ascStart] : [])]);
   const dropped = [];
   const kept = [];
+  // D-526: an old option node (0.5's 12795, Path of the Sorceress) is now an option of a multiple-choice node: the node
+  // goes in its place with that choice. An option that opens another class's start makes it a start of the tree.
+  const choices = new Map(variants.map((v) => [v.node, v.option]));
+  want = want.flatMap((id) => {
+    const o = !tree.nodes.has(id) ? tree.options.get(id) : undefined;
+    if (!o || tree.nodes.get(o.node)?.asc !== ascendancy) return [id];
+    choices.set(o.node, o.option);
+    return want.includes(o.node) ? [] : [o.node];
+  });
+  for (const [node, option] of choices) {
+    const opens = tree.options.get(option)?.opens;
+    if (opens && opens !== className && want.includes(node)) starts.add(classStartOf(tree, opens));
+  }
   for (const id of want) {
     const n = tree.nodes.get(id);
     if (!n || isStart(n) || (n.asc !== null && n.asc !== ascendancy)) dropped.push(id);
@@ -204,7 +228,8 @@ export function repath(tree, { className, ascendancy, want, tags = new Map(), pr
     if (kept.includes(id)) overBudget.push(id);
     else added.splice(added.indexOf(id), 1);
   }
-  return { nodes: [...placed], tags: tagOf, dropped: dropped.sort((a, b) => a - b), overBudget: overBudget.sort((a, b) => a - b), added };
+  const variantChoices = [...choices].filter(([node]) => placed.has(node)).sort(([a], [b]) => a - b).map(([node, option]) => ({ node, option }));
+  return { nodes: [...placed], tags: tagOf, dropped: dropped.sort((a, b) => a - b), overBudget: overBudget.sort((a, b) => a - b), added, variantChoices };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -230,7 +255,8 @@ function retreePlan(plan, tree, log) {
     const want = [...t.nodes, ...(t.ascendancyNodes ?? [])];
     // A plan's excluded nodes (D-490) are never a connector.
     const avoid = new Set((t.exclude ?? []).flatMap((e) => e.nodes ?? []));
-    const r = repath(tree, { className, ascendancy: ascendancy || null, want, tags, prefer: new Set(previous?.now ?? []), avoid });
+    const r = repath(tree, { className, ascendancy: ascendancy || null, want, tags, prefer: new Set(previous?.now ?? []), avoid, variants: t.variantChoices ?? [] });
+    if (r.variantChoices.length || t.variantChoices) t.variantChoices = r.variantChoices;
     const isAsc = (id) => tree.nodes.get(id)?.asc !== null;
     const order = (ids, old) => [...old.filter((id) => ids.includes(id)), ...ids.filter((id) => !old.includes(id)).sort((a, b) => a - b)];
     t.nodes = order(r.nodes.filter((id) => !isAsc(id)), before.nodes);
@@ -331,6 +357,15 @@ function retreeBuild(xml, tree, log) {
       }
       return t;
     });
+    // D-526: a choice the old option nodes became, as PoB saves it; the old ones not on the new tree go.
+    out = out.replace(/\s*<VariantOverride\b[^>]*\/>/g, (tag) => (keepIds.has(Number(attr(tag, 'nodeId'))) ? tag : ''));
+    for (const v of r.variantChoices) {
+      if (new RegExp(`<VariantOverride\\b[^>]*nodeId="${v.node}"`).test(out)) continue;
+      const line = `<VariantOverride nodeId="${v.node}" effectId="${v.option}"/>`;
+      if (/<\/Overrides>/.test(out)) out = out.replace(/(\s*)<\/Overrides>/, (m, ws) => `${ws}\t${line}${m}`);
+      else if (/<Overrides\/>/.test(out)) out = out.replace(/<Overrides\/>/, `<Overrides>${line}</Overrides>`);
+      else lost.push(`variant ${v.node} (no <Overrides> to write it in)`);
+    }
     out = out.replace(/\s*<Socket\b[^>]*nodeId="(\d+)"[^>]*\/>/g, (tag, id) => {
       if (keepIds.has(Number(id))) return tag;
       lost.push(`socket ${id}`);
@@ -457,8 +492,17 @@ export function patchJson(text, updated) {
           walk(p.value, old[p.key], now[p.key]);
         }
       });
+      // A new key goes after the last one, on a line of its own when the object has them.
       const added = Object.keys(now).filter((key) => !props.some((p) => p.key === key));
-      if (added.length) throw new Error(`patchJson: new keys ${added.join(', ')} aren't supported`);
+      if (added.length) {
+        const last = props[props.length - 1];
+        const multi = text.slice(span.start, span.end).includes('\n');
+        const pad = last ? indentAt(text, last.start) : '';
+        const inline = (v) => layout(text, { start: 0, end: 0, kind: 'scalar' }, undefined, v);
+        const body = added.map((key) => `${JSON.stringify(key)}: ${inline(now[key])}`);
+        const at = last ? last.value.end : span.start + 1;
+        edits.push({ start: at, end: at, text: (last ? ',' : '') + body.map((b) => (multi ? `\n${pad}${b}` : ` ${b}`)).join(',') });
+      }
       return;
     }
     // A list of the same length whose entries aren't all numbers (the stages, a slot list): entry by entry.

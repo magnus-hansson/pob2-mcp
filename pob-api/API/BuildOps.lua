@@ -354,19 +354,48 @@ local function tree_state_params(params, nodes)
       end
     end
   end
+  -- D-526: a multiple-choice node's option (the 1.0 tree's ascendancy choices), by the option's effect id.
+  local variants = {}
+  if params.variantChoices ~= nil then
+    if type(params.variantChoices) ~= 'table' then
+      return nil, 'variantChoices must map node ids to an option effect id'
+    end
+    for _, key in ipairs(sorted_keys(params.variantChoices)) do
+      local effectId = tonumber(params.variantChoices[key])
+      local id = allocated_node(key)
+      if id then
+        local treeNode = spec.tree.nodes[id]
+        if not (treeNode and treeNode.isMultipleChoiceVariant) then
+          bad(key, 'not a multiple-choice node')
+        else
+          local names = {}
+          local found = false
+          for _, option in ipairs(treeNode.options or {}) do
+            if option.effectId == effectId then found = true end
+            names[#names + 1] = tostring(option.effectId) .. ' (' .. tostring(option.name) .. ')'
+          end
+          if not found then bad(key, 'no option ' .. tostring(params.variantChoices[key]) .. '; its options are ' .. table.concat(names, ', '))
+          else variants[#variants + 1] = { id = id, effectId = effectId } end
+        end
+      end
+    end
+  end
   if #problems > 0 then return nil, table.concat(problems, '; ') end
 
-  if params.attributeChoices ~= nil then
-    -- The kept choices, with each new one made by PoB's own switch (PassiveSpec:SwitchAttributeNode),
-    -- written into the copy the import takes rather than into the spec.
+  if params.attributeChoices ~= nil or params.variantChoices ~= nil then
+    -- The kept choices, with each new one made by PoB's own switch (PassiveSpec:SwitchAttributeNode,
+    -- :SwitchVariantNode), written into the copy the import takes rather than into the spec.
     local hashOverrides = copyTable(spec.hashOverrides or {}, true)
     local own = spec.hashOverrides
     spec.hashOverrides = hashOverrides
     local ok, switchErr = pcall(function()
       for _, c in ipairs(choices) do spec:SwitchAttributeNode(c.id, c.index) end
+      for _, v in ipairs(variants) do
+        if not spec:SwitchVariantNode(v.id, v.effectId) then error('PoB refused option ' .. v.effectId .. ' of node ' .. v.id) end
+      end
     end)
     spec.hashOverrides = own
-    if not ok then return nil, 'switching an attribute node failed: ' .. tostring(switchErr) end
+    if not ok then return nil, 'switching an attribute or multiple-choice node failed: ' .. tostring(switchErr) end
     state.hashOverrides = hashOverrides
   end
   return state

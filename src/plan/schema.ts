@@ -273,6 +273,9 @@ const treeSchema = z
     attributeChoices: z.array(
       z.object({ node: nodeId, attribute: z.enum(['strength', 'dexterity', 'intelligence']) }).strict(),
     ),
+    // D-526: each allocated multiple-choice node's option (the 1.0 tree's ascendancy choices: Pathfinder's Path Seeker,
+    // a Knight's Bannerlord, ...), by the option's effect id as PoB saves it (`<VariantOverride effectId>`).
+    variantChoices: z.array(z.object({ node: nodeId, option: z.number().int().positive() }).strict()).optional(),
     needs: z.array(needSchema).optional(),
     // D-438 (schema 7): the stats that scale the stage, one short line.
     scales: text('scales').optional(),
@@ -303,6 +306,14 @@ const treeSchema = z
     });
     tree.attributeChoices.forEach((c, i) => {
       if (!nodes.has(c.node)) issue(ctx, ['attributeChoices', i, 'node'], `node ${c.node} isn't in tree.nodes`);
+    });
+    // D-526: a variant choice is on a node the stage allocates; the 1.0 tree's are ascendancy nodes.
+    const allocated = new Set([...tree.nodes, ...tree.ascendancyNodes]);
+    const chosen = new Set<number>();
+    (tree.variantChoices ?? []).forEach((c, i) => {
+      if (!allocated.has(c.node)) issue(ctx, ['variantChoices', i, 'node'], `node ${c.node} isn't in tree.nodes or tree.ascendancyNodes`);
+      else if (chosen.has(c.node)) issue(ctx, ['variantChoices', i, 'node'], `node ${c.node} has two variant choices`);
+      chosen.add(c.node);
     });
     // D-490: an excluded node is one the tree search may never add, so the stage's tree doesn't hold it (node power
     // refuses a call whose exclude list names an allocated node).

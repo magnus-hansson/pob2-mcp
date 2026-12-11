@@ -565,6 +565,12 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
     .filter(([id]) => allocated.has(id))
     .sort(([a], [b]) => a - b)
     .map(([node, attribute]) => ({ node, attribute: attribute.toLowerCase() }));
+  // D-526: each allocated multiple-choice node's option, as the file saved it.
+  const withAscendancy = new Set([...nodes, ...ascendancyNodes]);
+  const variantChoices = [...loadout.spec.variants]
+    .filter(([id]) => withAscendancy.has(id))
+    .sort(([a], [b]) => a - b)
+    .map(([node, option]) => ({ node, option }));
 
   // Items, as owned (§13).
   const itemSet: PobItemSet = loadout.itemSet ?? { id: '', title: '', slots: new Map(), useSecondWeaponSet: false, active: new Map() };
@@ -904,7 +910,7 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
       sha1: input.source.sha1,
       loadout: loadout.title,
     },
-    tree: { nodes, ascendancyNodes, weaponSetNodes: { set1, set2 }, attributeChoices },
+    tree: { nodes, ascendancyNodes, weaponSetNodes: { set1, set2 }, attributeChoices, ...(variantChoices.length ? { variantChoices } : {}) },
     items: { slots, treeJewels, toggles, useSecondWeaponSet: itemSet.useSecondWeaponSet },
     skills: { groups: planGroups, main: { group: planMain, activeSkill }, rolledGroup: planMain },
     config: {

@@ -555,6 +555,27 @@ local function granted_sockets(tree, jewels, holds)
   return out
 end
 
+-- D-526: the starts the stage's multiple-choice options open (the 1.0 tree's Path of the Sorceress and Path of the
+-- Warrior: "Can Allocate Passive Skills from the <class>'s starting point", PoB's `AlternateClassStart`, which
+-- PassiveSpec:BuildAllDependsAndPaths reads off allocated nodes). `variantOf` maps a node to its chosen option. A start
+-- opens (`granted`) when `connected` reaches its node; the class's own start adds nothing. Sorted by node.
+local function variant_starts(tree, roll, variantOf, connected)
+  local out = {}
+  for id, option in pairs(variantOf) do
+    for _, line in ipairs(option.sd or option.stats or {}) do
+      local className = tostring(line):match("Can Allocate Passive Skills from the (%a+)'s starting point")
+        or tostring(line):match("Can Allocate Passives from the (%a+)'s starting point")
+      local startId = className and tree.classStartNodeNameMap and tree.classStartNodeNameMap[className]
+      if startId and startId ~= roll.classStart and tree.nodes[startId] then
+        out[#out + 1] = { node = startId, name = className, exits = main_links(tree.nodes, tree.nodes[startId]), grantedBy = id,
+          grantedByName = tostring(option.dn or option.name), granted = connected(id) == true }
+      end
+    end
+  end
+  table.sort(out, function(a, b) return a.grantedBy < b.grantedBy end)
+  return out
+end
+
 -- D-463 (amendment 13 §4): the starts the stage's Split Personality jewels name, one tree start entry each (tree_shape's
 -- `starts`): a jewel PoB parses as "Can Allocate Passive Skills from the <class>'s starting point" (`AlternateClassStart`,
 -- Modules/ModParser.lua:2755-2756; its `jewelData.alternateClassStart`, Classes/Item.lua:2075-2077, the selected variant's
@@ -650,6 +671,37 @@ local function check_tree(tree, roll, st, defect, jewels)
         .. 'one is chosen (tree.attributeChoices)'):format(id))
     end
   end
+  -- D-526: each allocated multiple-choice node names one of its options; an option that opens another class's start
+  -- (AlternateClassStart) is kept for the connectivity below.
+  local variantOf = {}
+  for _, choice in ipairs(list(st.variantChoices)) do
+    local id, node = choice.node, nodes[choice.node]
+    if node and not node.isMultipleChoiceVariant then
+      defect(('node %d (%s) has a variant choice but is not a multiple-choice node'):format(id, tostring(node.dn)))
+    elseif node then
+      local option
+      for _, o in ipairs(node.options or {}) do
+        if o.effectId == choice.option then option = o end
+      end
+      if not option then
+        local names = {}
+        for _, o in ipairs(node.options or {}) do names[#names + 1] = ('%s (%s)'):format(tostring(o.effectId), tostring(o.dn or o.name)) end
+        defect(('node %d (%s) has no option %s; its options are %s'):format(id, tostring(node.dn), tostring(choice.option),
+          table.concat(names, ', ')))
+      else
+        variantOf[id] = option
+      end
+    end
+  end
+  for _, id in ipairs(listed) do
+    local node = nodes[id]
+    if node.isMultipleChoiceVariant and not variantOf[id] then
+      local names = {}
+      for _, o in ipairs(node.options or {}) do names[#names + 1] = ('%s (%s)'):format(tostring(o.effectId), tostring(o.dn or o.name)) end
+      defect(('multiple-choice node %d (%s) has no variant choice: PoB gives it no stat until one is chosen '
+        .. '(tree.variantChoices; its options are %s)'):format(id, tostring(node.dn), table.concat(names, ', ')))
+    end
+  end
   -- D-383: a node whose unlock constraint names a node the stage doesn't list is locked: PoB unlocks it only
   -- while every node its constraint names is allocated (BuildOps.unmet_unlock). The Oracle's The Unseen Path
   -- (5571) unlocks 197 main-tree nodes, which no other ascendancy can take.
@@ -683,6 +735,8 @@ local function check_tree(tree, roll, st, defect, jewels)
   -- D-463: each Split Personality on a socket reached without its own start opens that start; the stage is reached again
   -- with it among the seeds.
   local jewelStarts = jewel_starts(tree, jewels or {}, connected)
+  -- D-526: an option that lets the tree start from another class's start opens it while its node is reached.
+  for _, s in ipairs(variant_starts(tree, roll, variantOf, connected)) do jewelStarts[#jewelStarts + 1] = s end
   local opened = false
   for _, s in ipairs(jewelStarts) do
     if s.granted then
@@ -1759,14 +1813,16 @@ local function stage_set(setType, ref, first, extra)
   return res.targetId, true
 end
 
--- Weapon-set tags and attribute choices as set_tree takes them: node id (as a string key) -> value.
+-- Weapon-set tags, attribute choices and (D-526) variant choices as set_tree takes them: node id (as a string key) ->
+-- value.
 local function tree_state(st)
-  local weaponSets, choices = {}, {}
+  local weaponSets, choices, variants = {}, {}, {}
   for set, name in ipairs(SET_NAMES) do
     for _, id in ipairs(list(st.weaponSets and st.weaponSets[name])) do weaponSets[tostring(id)] = set end
   end
   for _, c in ipairs(list(st.attributeChoices)) do choices[tostring(c.node)] = c.attribute end
-  return weaponSets, choices
+  for _, c in ipairs(list(st.variantChoices)) do variants[tostring(c.node)] = c.option end
+  return weaponSets, choices, variants
 end
 
 local function build_tree(st)
@@ -1783,7 +1839,7 @@ local function build_tree(st)
   local nodes = {}
   for _, id in ipairs(list(st.nodes)) do nodes[#nodes + 1] = id end
   for _, id in ipairs(list(st.ascendancyNodes)) do nodes[#nodes + 1] = id end
-  local weaponSets, choices = tree_state(st)
+  local weaponSets, choices, variants = tree_state(st)
   -- B3 (amendment 12 §15): the tree jewels go in first, into the new spec's sockets (the slot writes spec.jewels), so
   -- the import keeps the nodes a radius jewel frees: PoB prunes an unconnected node unless a jewel already socketed
   -- holds it (Classes/PassiveSpec.lua:1870-1910), and set_tree's dry run reads the spec's jewels.
@@ -1804,7 +1860,7 @@ local function build_tree(st)
   must('importing the tree', BuildOps.set_tree({
     classId = spec.curClassId, ascendClassId = spec.curAscendClassId,
     secondaryAscendClassId = spec.curSecondaryAscendClassId or 0, nodes = imported, treeVersion = spec.treeVersion,
-    weaponSets = weaponSets, attributeChoices = choices,
+    weaponSets = weaponSets, attributeChoices = choices, variantChoices = variants,
   }))
   return specId
 end

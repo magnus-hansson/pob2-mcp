@@ -640,6 +640,7 @@ export function checkStageOf(stage: Stage, companion?: CompanionPlan, planIndex?
     ascendancyNodes: stage.tree.ascendancyNodes,
     weaponSets: { set1: stage.tree.weaponSetNodes.set1, set2: stage.tree.weaponSetNodes.set2 },
     attributeChoices: stage.tree.attributeChoices,
+    variantChoices: stage.tree.variantChoices ?? [],
     jewels: stage.items.treeJewels,
     items: slotTexts(stage),
     groups: stage.skills.groups.map((g) => ({
@@ -1190,6 +1191,7 @@ export function stageParams(
     ascendancyNodes: stage.tree.ascendancyNodes,
     weaponSets: { set1: stage.tree.weaponSetNodes.set1, set2: stage.tree.weaponSetNodes.set2 },
     attributeChoices: stage.tree.attributeChoices,
+    variantChoices: stage.tree.variantChoices ?? [],
     jewels: stage.items.treeJewels,
     itemSet: refs.item,
     // In PoB's slot order, so a main hand is in place before the off-hand is checked against it, and a set-1 slot before
