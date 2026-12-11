@@ -14,12 +14,12 @@
  * - `g2`: a Slim Mace in set 1 and nothing in set 2's slots; Rolling Slam on set 2 is set 2's only use.
  * - `none`: no set-2 use and no travel skill (Boneshatter and Rolling Slam only).
  * - `p2`: one weapon, no `weaponSet`, two passives tagged to set 2: set 2's only use is its passives.
- * Every expected value comes from PoB itself (its weapon swap, the item set's `useSecondWeaponSet`, and its main socket
- * group, then a rebuild, as the items and skills tabs set them), from the saved XML, or from the game data's files.
+ * Every expected value comes from PoB itself (its weapon set, the item set's `weaponSet`, and its main socket group,
+ * then a rebuild, as the items and skills tabs set them), from the saved XML, or from the game data's files.
  *
- * - AC-W81: a group with `weaponSet: 1` and one with `weaponSet: 2` compile with PoB's slots for their sets (`Weapon 1`,
- *   tagged set 1, and `Weapon 1 Swap`, tagged set 2, in PoB and in the saved file); each is enabled only while its set is
- *   active (PoB's `slotEnabled`, and its active skills); the stage records `skillOutputsSet2` with the set-2 group's
+ * - AC-W81: a group with `weaponSet: 1` and one with `weaponSet: 2` compile with PoB 0.25's set flags for their sets
+ *   (`set1`/`set2`, in PoB and in the saved file; no slot); PoB uses each on its own set whichever set is active
+ *   (GetSocketGroupWeaponSet), and a group on no set on the active one; the stage records `skillOutputsSet2` with the set-2 group's
  *   figure and `skillOutputs` with the set-1 group's, each PoB's own on that set; a group with no `weaponSet` keeps
  *   today's figures (no slot, and the same figures as in a plan that names no set); a group on a set with no weapon
  *   fails V1 (`empty-weapon-set`).
@@ -92,8 +92,8 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
   }
 
   /**
-   * A loadout's plan groups (the groups without a `source`, in order) as PoB holds them: each one's slot and its slot's
-   * weapon set; with set 1 and with set 2 active, each one's `slotEnabled` and the player's active skills' names; and
+   * A loadout's plan groups (the groups without a `source`, in order) as PoB holds them: each one's slot and set flags;
+   * with set 1 and with set 2 active, the set PoB uses each one on and the player's active skills' names; and
    * PoB's own `fields` for each group as the main skill on each set (its first active skill, its main socket group, then
    * a rebuild). Everything it changes is put back.
    */
@@ -105,7 +105,7 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
       build.characterLevelAutoMode = false
       build.configTab:BuildModList()
       local set = build.itemsTab.activeItemSet
-      local prior, priorSet, priorMain = set.useSecondWeaponSet, set.weaponSet, build.mainSocketGroup
+      local priorSet, priorMain = set.weaponSet, build.mainSocketGroup
       local groups = {}
       for i, g in ipairs(build.skillsTab.socketGroupList) do
         if not g.source then groups[#groups + 1] = { index = i, g = g } end
@@ -115,22 +115,22 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
         build.buildFlag = true
         build.calcsTab:BuildOutput()
       end
-      local out = { slots = {}, slotSets = {}, enabled = {}, active = {}, figures = {} }
+      local out = { slots = {}, sets = {}, using = {}, active = {}, figures = {} }
       for k, e in ipairs(groups) do
         out.slots[k] = e.g.slot or ''
-        out.slotSets[k] = e.g.slot and build.itemsTab.slots[e.g.slot].weaponSet or 0
+        out.sets[k] = { e.g.set1 ~= false, e.g.set2 ~= false }
       end
       for _, two in ipairs({ false, true }) do
         local key = two and 'two' or 'one'
-        set.useSecondWeaponSet = two; set.weaponSet = two and 2 or 1
+        set.weaponSet = two and 2 or 1
         build.mainSocketGroup = priorMain
         rebuild()
         local en, names = {}, {}
-        for k, e in ipairs(groups) do en[k] = e.g.slotEnabled == true end
+        for k, e in ipairs(groups) do en[k] = build.skillsTab:GetSocketGroupWeaponSet(e.g) end
         for _, s in ipairs(build.calcsTab.mainEnv.player.activeSkillList) do
           names[#names + 1] = s.activeEffect.grantedEffect.name
         end
-        out.enabled[key], out.active[key] = en, names
+        out.using[key], out.active[key] = en, names
         local figs = {}
         for k, e in ipairs(groups) do
           build.mainSocketGroup = e.index
@@ -142,7 +142,7 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
         end
         out.figures[key] = figs
       end
-      set.useSecondWeaponSet = prior; set.weaponSet = priorSet
+      set.weaponSet = priorSet
       build.mainSocketGroup = priorMain
       rebuild()
       return out`);
@@ -164,35 +164,35 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
   afterAll(async () => f?.close(), 60_000);
 
   it(
-    "AC-W81: groups with weaponSet 1 and 2 compile with PoB's slots for their sets, in PoB and in the saved file; a group with no weaponSet gets no slot",
+    "AC-W81: groups with weaponSet 1 and 2 compile with PoB's set flags for their sets, in PoB and in the saved file, and no slot; a group with no weaponSet is on both",
     async () => {
       const ws = await pobGroups(WS, []);
-      expect({ slots: ws.slots, sets: ws.slotSets }).toEqual({ slots: ['Weapon 1', 'Weapon 1 Swap', ''], sets: [1, 2, 0] });
+      expect({ slots: ws.slots, sets: ws.sets }).toEqual({ slots: ['', '', ''], sets: [[true, false], [false, true], [true, true]] });
       const both = await pobGroups(BOTH, []);
-      expect({ slots: both.slots, sets: both.slotSets }).toEqual({ slots: ['', '', ''], sets: [0, 0, 0] });
-      // The saved build keeps the slots: PoB writes a group's slot as its <Skill slot="…"> attribute.
+      expect({ slots: both.slots, sets: both.sets }).toEqual({ slots: ['', '', ''], sets: [[true, true], [true, true], [true, true]] });
+      // The saved build keeps the flags: PoB writes them as the <Skill set1="…" set2="…"> attributes.
       const xml = fs.readFileSync(path.join(run.abs, 'compiled-build.xml'), 'utf8');
       const skills = [...xml.matchAll(/<Skill\b[^>]*>/g)].map((m) => m[0]);
-      const slotOf = (label: string) =>
-        [...new Set(skills.filter((s) => s.includes(`label="${label}"`)).map((s) => /\bslot="([^"]*)"/.exec(s)?.[1] ?? ''))].sort();
-      expect(slotOf('Boneshatter')).toEqual(['', 'Weapon 1']);
-      expect(slotOf('Rolling Slam')).toEqual(['', 'Weapon 1 Swap']);
-      expect(slotOf('Leap Slam')).toEqual(['']);
+      const flagsOf = (label: string) =>
+        [...new Set(skills.filter((s) => s.includes(`label="${label}"`)).map((s) => `${/\bset1="([^"]*)"/.exec(s)?.[1]},${/\bset2="([^"]*)"/.exec(s)?.[1]}`))].sort();
+      expect(flagsOf('Boneshatter')).toEqual(['true,false', 'true,true']);
+      expect(flagsOf('Rolling Slam')).toEqual(['false,true', 'true,true']);
+      expect(flagsOf('Leap Slam')).toEqual(['true,true']);
     },
     ENGINE_TIMEOUT,
   );
 
   it(
-    "AC-W81: each group is enabled only while its set is active, by PoB's own slotEnabled and active skills; a group on no set is enabled on both",
+    "AC-W81: PoB uses each group on its own set whichever set is active, and a group on no set on the active one; the player's active skills follow",
     async () => {
       const ws = await pobGroups(WS, []);
-      expect(ws.enabled).toEqual({ one: [true, false, true], two: [false, true, true] });
-      // Rolling Slam, not the main skill, is among the player's skills only on set 2; Leap Slam on both. (PoB always
-      // builds the main group, Boneshatter, so it is no evidence either way.)
-      expect({ one: ws.active.one.includes('Rolling Slam'), two: ws.active.two.includes('Rolling Slam') }).toEqual({ one: false, two: true });
+      expect(ws.using).toEqual({ one: [1, 2, 1], two: [1, 2, 2] });
+      // PoB 0.25 builds every enabled group's skills, each on the set it uses it on, so Rolling Slam (set 2) and Leap Slam
+      // are among the player's skills with either set active.
+      expect({ one: ws.active.one.includes('Rolling Slam'), two: ws.active.two.includes('Rolling Slam') }).toEqual({ one: true, two: true });
       expect({ one: ws.active.one.includes('Leap Slam'), two: ws.active.two.includes('Leap Slam') }).toEqual({ one: true, two: true });
       const both = await pobGroups(BOTH, []);
-      expect(both.enabled).toEqual({ one: [true, true, true], two: [true, true, true] });
+      expect(both.using).toEqual({ one: [1, 1, 1], two: [2, 2, 2] });
     },
     ENGINE_TIMEOUT,
   );
@@ -218,9 +218,11 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
       }
       expect(s.skillOutputs.g1s1p1.fields.TotalDPS).toBeGreaterThan(0);
       expect(set2.g2s1p1.fields.TotalDPS).toBeGreaterThan(0);
-      // Set 2's Wooden Club is slower than set 1's Slim Mace, so a skill's figure differs between the sets.
-      expect(set2.g2s1p1.fields.Speed).toBeLessThan(s.skillOutputs.g2s1p1.fields.Speed);
+      // Set 2's Wooden Club is slower than set 1's Slim Mace, so Leap Slam (on both sets) differs between them; Rolling
+      // Slam, on set 2 alone, is calculated with set 2's club whichever set is active.
       expect(set2.g3s1p1.fields.Speed).toBeLessThan(s.skillOutputs.g3s1p1.fields.Speed);
+      expect(set2.g2s1p1.fields.Speed).toBe(s.skillOutputs.g2s1p1.fields.Speed);
+      expect(set2.g2s1p1.fields.Speed).toBeLessThan(s.skillOutputs.g1s1p1.fields.Speed);
       // outputsSet2 rides on the same measure: the main output with set 2 active.
       expect(s.outputsSet2).toBeDefined();
     },
@@ -322,8 +324,8 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
       expect({ group: c.group, key: c.key, skill: c.skill }).toEqual({ group: 2, key: 'g2s1p1', skill: 'Rolling Slam' });
       expect(c.usesPerSecond).toBe(ws.skillOutputsSet2!.g2s1p1.fields.Speed);
       expect(c.radiusMetres).toBe(ws.skillOutputsSet2!.g2s1p1.fields.AreaOfEffectRadiusMetres ?? 0);
-      // Set 2's slower Wooden Club makes it differ from set 1's figure, which the group never uses.
-      expect(c.usesPerSecond).not.toBe(ws.skillOutputs.g2s1p1.fields.Speed);
+      // Set 2's slower Wooden Club makes it slower than set 1's Boneshatter with the Slim Mace.
+      expect(c.usesPerSecond).toBeLessThan(ws.skillOutputs.g1s1p1.fields.Speed);
       const pob = await pobGroups(WS, ['Speed']);
       expect(close(c.usesPerSecond, pob.figures.two[1].Speed)).toBe(true);
       // A clear group on both sets keeps reading skillOutputs: `both` names no set.

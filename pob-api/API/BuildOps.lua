@@ -33,7 +33,7 @@ function M.get_main_output()
     skillsTab:UpdateGlobalGemCountAssignments()
   end
   if build.calcsTab.BuildOutput then
-    build.calcsTab:BuildOutput()
+    Util.build_output()
   end
   local output = build.calcsTab and build.calcsTab.mainOutput or nil
   if not output then
@@ -1481,7 +1481,7 @@ function M.select_minion_skill(params)
       return nil, ('minion stat set %s is not a stat set number (1, 2, …)'):format(tostring(params.statSet))
     end
   end
-  if groupIndex ~= build.mainSocketGroup and not (g.enabled and g.slotEnabled ~= false) then
+  if groupIndex ~= build.mainSocketGroup and not g.enabled then
     return nil, ('socket group %d is disabled and not the main group, so PoB builds none of its skills; enable it or make it the main group'):format(groupIndex)
   end
   rebuild_outputs()
@@ -2382,7 +2382,7 @@ local function measure_candidates(groupIndex, group, candidates)
   local measured
   local ok, err = pcall(function()
     build.mainSocketGroup = groupIndex
-    build.calcsTab:BuildOutput()
+    Util.build_output()
     local calcFunc, calcBase = build.calcsTab:GetMiscCalculator()
     local baseline, stat = selector_value(calcBase, field)
     for _, c in ipairs(candidates) do
@@ -2414,31 +2414,32 @@ local function measure_candidates(groupIndex, group, candidates)
   while #gemList > count do table.remove(gemList) end
   group.displayGemList = savedDisplay
   build.mainSocketGroup = origMain
-  build.calcsTab:BuildOutput()
+  Util.build_output()
   if not ok then return nil, 'support measurement failed: ' .. tostring(err) end
   return measured
 end
 
--- A socket group's active skills as PoB builds them (`displaySkillList`). PoB builds them only for the
--- main group and for the enabled groups whose slot is in the active weapon set (CalcSetup: `index ==
--- env.mainSocketGroup or (group.enabled and group.slotEnabled)`); every other group gets an empty list.
--- For such a group (disabled, or on the inactive weapon swap) the list is built with the group made the
--- main skill, the way PoB shows it when it is selected; the main socket group and the outputs are
--- restored afterwards.
+-- A socket group's active skills as PoB builds them (`displaySkillList`). PoB builds them for the main group and
+-- the enabled groups, and keeps the list only for a group it uses on the active weapon set (PoB 0.25's
+-- `usingSkillSet == env.weaponSet`, Modules/CalcSetup.lua:2440-2495); every other group gets an empty list.
+-- For such a group (disabled, or on another weapon set) the list is built with the group made the main skill,
+-- the way PoB shows it when it is selected; the main socket group and the outputs are restored afterwards.
 local function group_active_skills(groupIndex, group)
   if group.displaySkillList == nil then M.get_main_output() end
-  if groupIndex == build.mainSocketGroup or (group.enabled and group.slotEnabled) then
+  local activeSet = build.itemsTab.activeItemSet and build.itemsTab.activeItemSet.weaponSet or 1
+  if groupIndex == build.mainSocketGroup
+      or (group.enabled and build.skillsTab:GetSocketGroupWeaponSet(group) == activeSet) then
     return group.displaySkillList or {}
   end
   local origMain = build.mainSocketGroup
   local list
   local ok, err = pcall(function()
     build.mainSocketGroup = groupIndex
-    build.calcsTab:BuildOutput()
+    Util.build_output()
     list = group.displaySkillList or {}
   end)
   build.mainSocketGroup = origMain
-  build.calcsTab:BuildOutput()
+  Util.build_output()
   if not ok then return nil, 'building the group\'s skills failed: ' .. tostring(err) end
   return list
 end

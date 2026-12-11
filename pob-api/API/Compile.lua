@@ -1974,22 +1974,24 @@ end
 -- D-402: with a companion, the stage's Tame Beast gem goes in as PoB's companion gem, as the game turns the gem when
 -- it captures the beast, with the beast as its minion (skillMinion, which CalcActiveSkill picks from the beast library,
 -- Modules/CalcActiveSkill.lua:904-929).
--- D-426 (§24.2): a group with a `weaponSet` is socketed in one of that set's weapon slots, which PoB enables only while
--- its set is active (Modules/CalcSetup.lua:1728-1729): `slot`, the compiler's pick of the set's slots (the one whose item
--- grants no skill, PG-74), else the set's main hand (WEAPON_SET_SLOT); a group without one gets no slot, as before.
+-- D-426 (§24.2): a group with a `weaponSet` is on that weapon set alone. PoB 0.25 has no slot for a group: its `set1`,
+-- `set2` and `set3` say which sets it is used in (Classes/SkillsTab.lua:305-321), and PoB calculates it on the first of
+-- them when another is active (GetSocketGroupWeaponSet, :1425-1436; `usingSkillSet`, Modules/CalcSetup.lua:2231). A
+-- group with a slot would have its supports copied into the slot item's granted skill (migrateLegacySlotSupports), so
+-- none gets one (PG-74 is gone with it). A group without a `weaponSet` is on every set, as before; check_group_sets
+-- refuses a set PoB takes away.
 local function build_skills(st, fresh)
   if not fresh then return end
   local beast = companion_id(st)
   for gi, group in ipairs(list(st.groups)) do
     local weaponSet = tonumber(group.weaponSet)
-    local slot = weaponSet ~= nil and (group.slot or WEAPON_SET_SLOT[weaponSet]) or nil
-    local tagged = slot ~= nil and WEAPON_SLOT[slot] and build.itemsTab.slots[slot]
-    if weaponSet ~= nil and not (tagged and tagged.weaponSet == weaponSet) then
-      fail(('group %d: weapon set %s has no weapon slot %s'):format(gi, tostring(group.weaponSet), tostring(slot)))
+    local slot = nil
+    if weaponSet ~= nil and WEAPON_SET_SLOT[weaponSet] == nil then
+      fail(('group %d: weapon set %s is not 1 or 2'):format(gi, tostring(group.weaponSet)))
     end
     local created = must('creating socket group ' .. gi, BuildOps.create_socket_group({
       label = group.label, enabled = group.enabled ~= false, includeInFullDPS = group.includeInFullDPS == true,
-      groupCount = group.groupCount, slot = slot,
+      groupCount = group.groupCount,
     }))
     -- PoB 0.25 takes a sourceless group whose first gem is a skill the stage grants, at the grant's level, as that grant's
     -- group (Modules/CalcSetup.lua:1945-1985: the legacy group keeps its gems and gets the grant's `source`), so the
@@ -1997,6 +1999,8 @@ local function build_skills(st, fresh)
     local made = build.skillsTab.socketGroupList[created.index]
     made.planGroup = gi
     made.planSlot = slot or false
+    made.planWeaponSet = weaponSet or false
+    for set = 1, 3 do made['set' .. set] = weaponSet == nil or set == weaponSet end
     for _, gem in ipairs(list(group.gems)) do
       local captured = beast ~= nil and is_companion_gem(BuildOps.resolve_gem(gem.name))
       local added = must(('adding gem "%s" to group %d'):format(tostring(gem.name), gi), BuildOps.add_gem({
@@ -2036,6 +2040,12 @@ local function release_plan_groups()
   local set = build.skillsTab.skillSets and build.skillsTab.skillSets[build.skillsTab.activeSkillSetId or 1]
   do
     for _, group in ipairs(set and set.socketGroupList or {}) do
+      -- D-426: the group's sets as the plan gives them. PoB takes a set away where the group's skill can't be used
+      -- (SkillsTab:ReconcileSocketGroupWeaponSets), and keeps that on the group, so a stage sharing the skill set with
+      -- another whose weapons differ would inherit it.
+      if group.planGroup ~= nil then
+        for k = 1, 3 do group['set' .. k] = not group.planWeaponSet or k == group.planWeaponSet end
+      end
       if group.planGroup ~= nil and group.source then
         group.source, group.sourceItem, group.sourceNode = nil, nil, nil
         group.slot = group.planSlot or nil
@@ -2094,6 +2104,29 @@ local function plan_groups_first()
   end
   for i, group in ipairs(plan) do groups[i] = group end
   for k, group in ipairs(own) do groups[#plan + k] = group end
+end
+
+-- D-426: each plan group with a `weaponSet` still on that set once PoB has calculated (it takes a set away where the
+-- group's skill can't be used there, SkillsTab:ReconcileSocketGroupWeaponSets); a set it took away fails the stage,
+-- unless the set holds no weapon at all, which V1's `empty-weapon-set` reports.
+local SET_SLOTS = { { 'Weapon 1', 'Weapon 2' }, { 'Weapon 1 Swap', 'Weapon 2 Swap' } }
+local function check_group_sets(st)
+  local pob = group_indices()
+  local itemsTab = build.itemsTab
+  local function holds_weapon(set)
+    for _, name in ipairs(SET_SLOTS[set] or {}) do
+      local slot = itemsTab.slots[name]
+      if slot and slot.selItemId and slot.selItemId ~= 0 and itemsTab.items[slot.selItemId] then return true end
+    end
+    return false
+  end
+  for gi, group in ipairs(list(st.groups)) do
+    local weaponSet = tonumber(group.weaponSet)
+    local made = weaponSet ~= nil and pob[gi] and build.skillsTab.socketGroupList[pob[gi]]
+    if made and made['set' .. weaponSet] == false and holds_weapon(weaponSet) then
+      fail(('group %d: PoB can\'t use it on weapon set %d (its skill needs another weapon there)'):format(gi, weaponSet))
+    end
+  end
 end
 
 -- D-382: PoB's index of the plan's group `gi` in the active skill set.
@@ -3069,8 +3102,8 @@ local function output_map(output)
 end
 
 -- D-426: whether the stage uses weapon set 2: passives tagged to it, an item in a Swap slot, or a skill group
--- socketed in one (PoB's own group for a Swap item's skill, or a plan group on weapon set 2, which build_skills
--- sockets in `Weapon 1 Swap`: a group follows a set only through its slot, Modules/CalcSetup.lua:1729).
+-- socketed in one (PoB's own group for a Swap item's skill), or a plan group on weapon set 2 (PoB 0.25's set flags,
+-- which build_skills sets; the plan's set is kept on the group, as PoB clears a set the group's skill can't use there).
 local function uses_set_two(st)
   if #list(st.weaponSets and st.weaponSets.set2) > 0 then return true end
   for _, it in ipairs(list(st.items)) do
@@ -3080,6 +3113,7 @@ local function uses_set_two(st)
   for _, group in ipairs(build.skillsTab.socketGroupList or {}) do
     local slot = group.slot and slots[group.slot]
     if slot and slot.weaponSet == 2 then return true end
+    if group.planWeaponSet == 2 then return true end
   end
   return false
 end
@@ -3422,6 +3456,7 @@ function M.compile_stage(st)
     end)
     rebuild()
     plan_groups_first()
+    check_group_sets(st)
     mark_switched(st)
     local minionSkills = select_minion_skills(st)
     select_main(st)
@@ -3566,6 +3601,17 @@ function M.compile_finish(params)
   build:SetActiveLoadout(active)
   settle_off_hands(active.itemSetId, before)
   restore_item_sets(before, active.itemSetId)
+  -- D-426: each skill set's plan groups saved on the sets the plan gives them, after the saved loadout's calculation.
+  -- PoB took sets away on the stages that calculated them (a skill set shared by stages with other weapons keeps the
+  -- last one's), and it never gives a valid one back (SkillsTab:ApplySocketGroupWeaponSetValidity); it takes away again,
+  -- per loadout, only the sets that loadout's weapons can't use.
+  for _, set in pairs(build.skillsTab.skillSets or {}) do
+    for _, group in ipairs(set.socketGroupList or {}) do
+      if group.planGroup ~= nil then
+        for k = 1, 3 do group['set' .. k] = not group.planWeaponSet or k == group.planWeaponSet end
+      end
+    end
+  end
   must('setting the saved level', BuildOps.set_level(params.level, true))
   local itemSets = {}
   for _, id in ipairs(build.itemsTab.itemSetOrderList) do

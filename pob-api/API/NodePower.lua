@@ -2279,10 +2279,15 @@ local function measure_call(params, ctx)
   end
   local itemSet = build.itemsTab.activeItemSet
   local active = Util.weapon_set(itemSet)
-  -- D-437: the weapon sets that hold the main group: the set of the weapon slot its socket group is in, else both.
+  -- D-437: the weapon sets that hold the main group. PoB 0.25 gives a group no slot but set flags (set1, set2), which it
+  -- also clears where the group's skill can't be used (SkillsTab:ReconcileSocketGroupWeaponSets), and calculates it on
+  -- its own set whichever set is active (GetSocketGroupWeaponSet): the one of sets 1 and 2 it is on, else both (nil).
   local mainGroup = build.skillsTab.socketGroupList[build.mainSocketGroup]
-  local mainSlot = mainGroup and mainGroup.slot and build.itemsTab.slots[mainGroup.slot]
-  local mainSet = mainSlot and tonumber(mainSlot.weaponSet) or nil
+  local mainSet
+  if mainGroup then
+    local on1, on2 = mainGroup.set1 ~= false, mainGroup.set2 ~= false
+    if on1 ~= on2 then mainSet = on1 and 1 or 2 end
+  end
   local fullDps = full_dps_stat()
 
   -- D-467: a pool group's figure on the boss config: the misc calculator's output with the group the main one.

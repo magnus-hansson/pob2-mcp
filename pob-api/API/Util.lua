@@ -31,6 +31,15 @@ function M.construct(className, ...)
   return new(className, ...)
 end
 
+-- PoB's calcs tab's output rebuild, with the build's output revision moved on first, as PoB's frame loop does before it
+-- rebuilds (Modules/Build.lua OnFrame). PoB 0.25 keys caches to the revision: the skills tab's weapon-set validity
+-- (Classes/SkillsTab.lua CacheSocketGroupWeaponSetValidity) is cleared only when it changes, so without it a group would
+-- be judged by the weapons of the build, loadout or stage calculated first.
+function M.build_output()
+  build.outputRevision = (build.outputRevision or 0) + 1
+  return build.calcsTab:BuildOutput()
+end
+
 -- The item set's active weapon set. PoB 0.25 keeps it as `weaponSet` (1-3, ItemsTab.lua loadWeaponSet); earlier
 -- releases as the flag `useSecondWeaponSet` (set 2 when true).
 function M.weapon_set(itemSet)

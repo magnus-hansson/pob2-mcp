@@ -60,12 +60,11 @@
  * every stage's record gives `requirements`, the highest level requirement among its items and gems and what sets it
  * (D-413, `stageRequirements`). A plan's `tree.needs` (schema 6, D-418) compiles as written: the compile reads no need.
  *
- * WU-102 (D-426, D-427, §24.2): a group's `weaponSet` goes to `compile_stage` with the set's slot it is socketed in,
- * so PoB enables it only while that set is active, and a group on set 2 makes its stage one that uses set 2; such a
- * stage's record gains `skillOutputsSet2` beside `skillOutputs`. The slot is the set's one whose item grants no skill
- * (`groupSlots`, from `compile_check`'s `weaponGrants`; PG-74: PoB gives an item's granted skill the supports of every
- * group in its slot), the main hand when both do (V1's `weapon-skill-supports`), and stages whose items pick different
- * slots never share a skill set. Every measured stage's clear measure gains `travel`, from `compile_stage`'s
+ * WU-102 (D-426, D-427, §24.2): a group's `weaponSet` goes to `compile_stage`, which puts the group on that set alone
+ * with PoB 0.25's set flags (no slot), so PoB calculates it on that set whichever set is active, and a group on set 2
+ * makes its stage one that uses set 2; such a stage's record gains `skillOutputsSet2` beside `skillOutputs`. (PoB 0.23
+ * tied a group to a set through a weapon slot, which leaked its supports to the slot's granted skill, PG-74; retired with
+ * 0.25.) Every measured stage's clear measure gains `travel`, from `compile_stage`'s
  * `travelSkills` (`travelOf`). V1 reports a group on a set whose weapon slots are empty.
  *
  * WU-111 (amendment 11 §5, §8, §9b; D-437, D-440, D-447): each endgame variant stage is measured a second time against a
@@ -216,7 +215,7 @@ import {
   type WriteLedgerEntry,
 } from './writeLedger.js';
 import { loadConfigBaseline, type ConfigBaseline } from './checks/configBaseline.js';
-import { checkV1, DEFENCE_CHECKS_SINCE, groupWeaponSlot, predecessorOf, type WeaponGrants } from './checks/v1.js';
+import { checkV1, DEFENCE_CHECKS_SINCE, predecessorOf, type WeaponGrants } from './checks/v1.js';
 import { checkV2, producerKey } from './checks/v2.js';
 import { compareBuilds, parsePobXml, readBackSummary, type ReadBackFile, type ReadBackNames } from '../services/readBack.js';
 import { stageOverlayNames } from '../services/leagueOverlay.js';
@@ -284,26 +283,15 @@ const CONTENT_OF: Record<ContentKind, (s: Stage) => Stage['items'] | Stage['skil
 /**
  * What a stage's sets are grouped by (A-P2): its content of the kind. D-402: a skill set's content includes the stage's
  * companion, the beast its Tame Beast gem summons (`beastOf` the stage, its resolved monster id; else its species), so
- * stages naming different beasts, or one and none, never share a skill set. WU-102 (PG-74): on a stage with a group on
- * a weapon set, it includes each group's weapon slot (`slotsOf`, the compiler's pick from the stage's items), so stages
- * whose items put a group in different slots never share one; a stage with none keeps its key as before.
+ * stages naming different beasts, or one and none, never share a skill set. (WU-102 also split skill sets by the weapon
+ * slot PoB 0.23 socketed a group on a set in, PG-74; PoB 0.25 gives a group no slot.)
  */
-function groupingKey(
-  kind: ContentKind,
-  stage: Stage,
-  beastOf?: (stageId: string) => string | undefined,
-  slotsOf?: (stage: Stage) => (string | null)[],
-): string {
+function groupingKey(kind: ContentKind, stage: Stage, beastOf?: (stageId: string) => string | undefined): string {
   if (kind === 'item') return stableText(setContent(stage).items);
   if (kind !== 'skill') return stableText(CONTENT_OF[kind](stage));
   const skills = setContent(stage).skills;
-  const onSet = slotsOf !== undefined && stage.skills.groups.some((g) => g.weaponSet !== undefined);
-  if (stage.companion === undefined && !onSet) return stableText(skills);
-  return stableText({
-    ...skills,
-    ...(stage.companion !== undefined ? { companion: beastOf?.(stage.id) ?? stage.companion.species } : {}),
-    ...(onSet ? { slots: slotsOf!(stage) } : {}),
-  });
+  if (stage.companion === undefined) return stableText(skills);
+  return stableText({ ...skills, companion: beastOf?.(stage.id) ?? stage.companion.species });
 }
 
 /**
@@ -314,14 +302,6 @@ function setContent(stage: Stage): { items: Omit<Stage['items'], 'bootsException
   const { bootsException: _boots, ...items } = stage.items;
   const { cull: _cull, engagement: _engagement, boss: _boss, ...skills } = stage.skills;
   return { items, skills };
-}
-
-/**
- * WU-102 (D-426, PG-74): each of a stage's groups' weapon slot, the compiler's pick from the stage's weapon slots whose
- * item grants a skill (`groupWeaponSlot`); null for a group on both sets (no slot).
- */
-export function groupSlots(stage: Pick<Stage, 'skills'>, grants: WeaponGrants = {}): (string | null)[] {
-  return stage.skills.groups.map((g) => (g.weaponSet === 1 || g.weaponSet === 2 ? groupWeaponSlot(g.weaponSet, grants) : null));
 }
 
 const sha1 = (data: string | Buffer) => crypto.createHash('sha1').update(data).digest('hex');
@@ -363,7 +343,6 @@ export interface SetGroup {
 export function groupSets(
   stages: readonly Stage[],
   beastOf?: (stageId: string) => string | undefined,
-  slotsOf?: (stage: Stage) => (string | null)[],
 ): Record<ContentKind, { groups: SetGroup[]; groupOf: Map<string, number> }> {
   const out = {} as Record<ContentKind, { groups: SetGroup[]; groupOf: Map<string, number> }>;
   for (const kind of CONTENT_KINDS) {
@@ -371,7 +350,7 @@ export function groupSets(
     const groups: { kind: ContentKind; first: Stage; stageIds: string[] }[] = [];
     const groupOf = new Map<string, number>();
     for (const stage of stages) {
-      const key = groupingKey(kind, stage, beastOf, slotsOf);
+      const key = groupingKey(kind, stage, beastOf);
       let index = byKey.get(key);
       if (index === undefined) {
         index = groups.length;
@@ -1179,7 +1158,6 @@ export function stageParams(
   schemaVersion?: number,
   read?: { rung?: PlanVariant; referenceHits?: Record<string, number> },
 ): CompileStageParams {
-  const slots = groupSlots(stage, grants);
   const rung = read?.rung ?? stage.variant;
   const switches = switchesOf(stage);
   return {
@@ -1225,8 +1203,8 @@ export function stageParams(
           ...(gem.corrupt !== undefined ? { corrupt: gem.corrupt } : {}),
         })),
         ...minionFields(g),
-        // D-426 (§24.2): the weapon set the group is on, socketed in that set's slot; absent, both sets.
-        ...(g.weaponSet !== undefined ? { weaponSet: g.weaponSet, slot: slots[k]! } : {}),
+        // D-426 (§24.2): the weapon set the group is on (PoB 0.25's set flags; no slot); absent, both sets.
+        ...(g.weaponSet !== undefined ? { weaponSet: g.weaponSet } : {}),
         // D-518 (WU-161): a buff switched as needed, written disabled, carries the switched mark for the recount.
         ...(g.switch !== undefined ? { switched: true } : {}),
       };
@@ -1453,10 +1431,11 @@ export async function compilePlan(env: CompilerEnv, request: CompileRequest): Pr
 
   // 4. Shared sets (A-P2), after the preflight: a companion's lines are part of its stage's config, and its resolved
   // beast part of its skills.
-  // WU-102 (PG-74): each stage's weapon slots whose item grants a skill, which pick a group's weapon-set slot.
+  // WU-102: each stage's weapon slots whose item grants a skill (the record's `weaponGrants`). PoB 0.25 gives a group no
+  // slot (PG-74 is gone), so the slots no longer split skill sets.
   const grantsOf = new Map<string, Record<string, string[]>>();
   for (const g of check.weaponGrants) grantsOf.set(g.stage, { ...grantsOf.get(g.stage), [g.slot]: [...g.skills] });
-  const grouped = groupSets(compiled, (id) => companionChecks.get(id)?.id, (s) => groupSlots(s, grantsOf.get(s.id)));
+  const grouped = groupSets(compiled, (id) => companionChecks.get(id)?.id);
 
   // 6. A new build replaces the engine's build (D-210).
   await ctx.newBuild({ className: plan.roll.className, ascendancy: plan.roll.ascendancy });
@@ -1524,8 +1503,6 @@ export async function compilePlan(env: CompilerEnv, request: CompileRequest): Pr
       checks: reply.checks,
       ref: refData,
       trees: treesOf.get(stage.id),
-      // WU-102 (PG-74): which weapon slots grant a skill, for weapon-skill-supports.
-      weaponGrants: grantsOf.get(stage.id) ?? {},
       // D-426: V1's Spirit check reads weapon set 2 too.
       ...(reply.outputsSet2 !== undefined ? { outputsSet2: reply.outputsSet2 } : {}),
       // D-440 (schema 7): the boots' movement-speed tiers, and the stage's travel skill for a travel exception.

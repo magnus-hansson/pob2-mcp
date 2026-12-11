@@ -477,7 +477,7 @@ function M.generate_query(params)
   end
 
   local t0 = nowMs()
-  build.calcsTab:BuildOutput()
+  Util.build_output()
 
   -- Additive (C-13): the report stats a later trade_evaluate_items will be asked for, checked now with
   -- the same rule, so a bad name fails before the caller sends any trade request.
@@ -633,7 +633,7 @@ function M.evaluate_items(params)
   if not shows.runeBehaviour then runeBehaviour = nil end
   if not shows.anointBehaviour then anointBehaviour = nil end
 
-  build.calcsTab:BuildOutput()
+  Util.build_output()
   local itemsTab = build.itemsTab
   local tq = getTradeQuery()
   local calcFunc, baseOutput = build.calcsTab:GetMiscCalculator()
@@ -797,7 +797,7 @@ local function onSlotWeaponSet(fn)
     Util.set_weapon_set(itemSet, prior)
     itemsTab.lastWeaponFlagState = flags
     build.buildFlag = true
-    build.calcsTab:BuildOutput()
+    Util.build_output()
     if not ok then error(res, 0) end
     return res
   end

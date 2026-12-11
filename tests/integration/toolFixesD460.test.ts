@@ -7,9 +7,12 @@
  * - B1: `get_node_power` with TotalEHP first on the fixture `tests/fixtures/plans/weapon-set-2-unarmed/plan.json`,
  *   written from the pinned game data: a Warrior / Titan at level 14 whose main and clear skill, Boneshatter, needs a
  *   mace (`Data/Skills/act_str.lua`); set 1 holds a Slim Mace and a Splintered Tower Shield, set 2 holds nothing, and
- *   four passives are tagged to set 2. With set 2 active PoB gives Boneshatter neither an area radius nor a speed, so a
- *   measured set-2 pool move's clear entry is an empty table, which dkjson writes as `[]`; before the fix the reply
- *   failed its contract there (`result.poolSwaps.1.swaps.<k>.clear: Expected object, received array`).
+ *   four passives are tagged to set 2. PoB 0.23 gave Boneshatter neither an area radius nor a speed with set 2 active, so
+ *   a measured set-2 pool move's clear entry was an empty table, which dkjson writes as `[]`; before the fix the reply
+ *   failed its contract there (`result.poolSwaps.1.swaps.<k>.clear: Expected object, received array`). PoB 0.25 takes
+ *   set 2 away from the group (SkillsTab:ReconcileSocketGroupWeaponSets) and calculates it on set 1 whichever set is
+ *   active, so the set-2 pool holds no main group and ranks by Full DPS (D-437); the `[]` entry is checked on the
+ *   contract's own schema.
  * - B2: `lookup_game_data {mode: "mechanic"}` with no `kind` returns its hits, Data/Misc.lua's constant among them,
  *   for "Deflected" and "can_evade_spells".
  * - B4: `lua_get_stats {category: "defense"}` prints Appendix A's fields wherever PoB sets them, each equal to PoB's
@@ -26,7 +29,7 @@ import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
-import type { NodePowerParams } from '../../src/engine/schemas';
+import { powerSwapSchema, type NodePowerParams } from '../../src/engine/schemas';
 
 const FIXTURES = path.resolve(__dirname, '..', 'fixtures');
 const UNARMED_PLAN = path.join(FIXTURES, 'plans', 'weapon-set-2-unarmed', 'plan.json');
@@ -107,59 +110,61 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
     }, ENGINE_TIMEOUT);
 
     it(
-      'the fixture: PoB gives Boneshatter a speed with set 1 and, with set 2 active (nothing equipped), neither a speed nor an area radius; four passives are tagged to set 2',
+      'the fixture: PoB calculates Boneshatter on set 1 with either set active, takes set 2 away from its group (nothing equipped there), and four passives are tagged to set 2',
       async () => {
         const pob = await lua<{ one: Json; two: Json; set2: number }>(`
           local l = build:GetLoadoutByName(${JSON.stringify(UNARMED)})
           build:SetActiveLoadout(l)
           local set = build.itemsTab.activeItemSet
-          local prior, priorSet = set.useSecondWeaponSet, set.weaponSet
-          local function measure(two)
-            set.useSecondWeaponSet = two; set.weaponSet = two and 2 or 1
+          local priorSet = set.weaponSet
+          local function measure(w)
+            set.weaponSet = w
             wipeGlobalCache()
             build.buildFlag = true
-            build.calcsTab:BuildOutput()
+            require('API.Util').build_output()
             local o = build.calcsTab.mainOutput
-            return { speed = o.Speed, radius = o.AreaOfEffectRadiusMetres }
+            local g = build.skillsTab.socketGroupList[build.mainSocketGroup]
+            return { speed = o.Speed, radius = o.AreaOfEffectRadiusMetres, env = build.calcsTab.mainEnv.weaponSet,
+              set1 = g.set1 ~= false, set2 = g.set2 ~= false }
           end
-          local two = measure(true)
-          local one = measure(false)
-          set.useSecondWeaponSet = prior; set.weaponSet = priorSet
+          local two = measure(2)
+          local one = measure(1)
+          set.weaponSet = priorSet
           wipeGlobalCache()
           build.buildFlag = true
-          build.calcsTab:BuildOutput()
+          require('API.Util').build_output()
           local n = 0
           for _, node in pairs(build.spec.allocNodes) do if (node.allocMode or 0) == 2 then n = n + 1 end end
           return { one = one, two = two, set2 = n }`);
         expect(typeof pob.one.speed).toBe('number');
         expect(pob.one.speed).toBeGreaterThan(0);
-        expect(pob.two.speed).toBeUndefined();
-        expect(pob.two.radius).toBeUndefined();
+        expect({ env: pob.two.env, speed: pob.two.speed, set1: pob.two.set1, set2: pob.two.set2 }).toEqual({
+          env: 1,
+          speed: pob.one.speed,
+          set1: true,
+          set2: false,
+        });
         expect(pob.set2).toBe(4);
       },
       ENGINE_TIMEOUT,
     );
 
     it(
-      'AC-K73 (B1): get_node_power {stats: ["TotalEHP", "MainDamage"]} returns a result, not "Invalid input"; its set-2 pool moves were measured with an empty clear entry, the field that failed',
+      'AC-K73 (B1): get_node_power {stats: ["TotalEHP", "MainDamage"]} returns a result, not "Invalid input"; set 2 holds no main group, so Full DPS ranks its move; a clear entry PoB writes empty reads as one with no figures',
       async () => {
         const text = await ok('get_node_power', { stats: ['TotalEHP', 'MainDamage'], loadout: UNARMED, limit: 15 });
         expect(text).not.toContain('Invalid input');
         expect(text).toMatch(/^Ranked by Effective Hit Pool \(TotalEHP\); also measured: Main damage \(MainDamage\)\./m);
         expect(text).toMatch(/^Best swap \(weapon set 2\): /m);
+        expect(text).toMatch(/^Weapon set 2: 4 nodes; .*It holds no main group, so Full DPS ranks its move in place of Main damage\.$/m);
 
-        // The same call through the bridge: the reply passes its contract, and set 2's measured moves carry a clear
-        // entry with no figures (an empty Lua table on the wire).
+        // The same call through the bridge passes its contract, with a pool for set 2.
         const params: NodePowerParams = { stats: ['TotalEHP', 'MainDamage'], loadout: UNARMED, limit: 15 };
         const { value: r } = await f.session.run({ tool: 'test:tool-fixes-power', kind: 'read' }, (ctx) => ctx.client.nodePower(params));
-        const two = (r.poolSwaps ?? []).find((p) => p.set === 2);
-        expect(two).toBeDefined();
-        const measured = two!.swaps.filter((s) => s.gain !== undefined);
-        expect(measured.length).toBeGreaterThan(0);
-        for (const s of measured) {
-          expect(s.clear).toBeDefined();
-          expect({ radius: s.clear!.radius, usesPerSecond: s.clear!.usesPerSecond }).toEqual({ radius: undefined, usesPerSecond: undefined });
-        }
+        expect((r.poolSwaps ?? []).find((p) => p.set === 2)).toBeDefined();
+        // dkjson's empty table, `[]`, is a clear entry with no figures.
+        const swap = powerSwapSchema.parse({ branches: [], freed: 1, verdict: 'no-gain', gain: [0], clear: [] });
+        expect(swap.clear).toEqual({});
       },
       ENGINE_TIMEOUT,
     );
