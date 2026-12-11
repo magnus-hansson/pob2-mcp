@@ -195,7 +195,10 @@ export class TradeApiClient {
     return this.stats;
   }
 
-  /** `/data/leagues` in API order, cached for 4 h. */
+  /**
+   * `/data/leagues` in API order, cached for 4 h. An empty list isn't cached: the trade site answers `{"result":[]}`
+   * around a league launch (PoE2 1.0, 2026-12-11), and a cached empty list would hold "no league" for 4 h after.
+   */
   async getLeagues(): Promise<LeagueEntry[]> {
     if (this.leagues && this.now() - this.leagues.fetchedAt < LEAGUES_TTL_MS) return this.leagues.value;
     if (!this.leaguesInFlight) {
@@ -207,7 +210,7 @@ export class TradeApiClient {
           const value = (Array.isArray(parsed.result) ? parsed.result : [])
             .filter((l) => typeof l?.id === 'string')
             .map((l) => ({ id: l.id as string, realm: String(l.realm ?? ''), text: String(l.text ?? l.id) }));
-          this.leagues = { value, fetchedAt: this.now() };
+          if (value.length > 0) this.leagues = { value, fetchedAt: this.now() };
           return value;
         } finally {
           this.leaguesInFlight = null;
