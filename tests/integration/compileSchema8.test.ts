@@ -12,8 +12,8 @@
  *   fixture's `record-before-schema8.json` is its compile record from the build before WU-119 (M-25's integration head,
  *   2ac662c), less the fields that change on every compile (`compiledAt`, `timing`, each stage's `elapsedMs`, the import
  *   code, the saved file's sha1 and path). A compile now keeps every one of those fields equal but `measures.arbiter` (the
- *   Pinnacle pass changes it, §22) and the saved file's size (D-511, amendment 16 §7: the saved file holds no
- *   `<ModRange>`), and `two-stage-count` (schema 2) keeps its findings. The records were re-frozen at the move to PoB
+ *   Pinnacle pass changes it, §22) and the saved file's size (D-511 dropped PoB's
+ *   `<ModRange>` copies until PG-109 retired at PoB 0.26), and `two-stage-count` (schema 2) keeps its findings. The records were re-frozen at the move to PoB
  *   0.25 and the 1.0 tree, each field they held taken from that compile: the fixtures' trees moved, and PoB 0.25's own
  *   figures moved with them (its leech outputs, two config placeholders 20 and 15 → 10, `doomBlastSource` and
  *   `ReqIntString` gone, Price of Freedom converting mana costs to life on the 1.0 tree), which no WU-119 code touches.
@@ -266,8 +266,7 @@ engineDescribe('WU-119: plan schema 8 and V1 through compile_plan (amendment 12 
     it("AC-P82: a schema-7 plan's record keeps every field but measures.arbiter equal to record-before-schema8.json", () => {
       const before = read(path.join(LADDER7, 'record-before-schema8.json'));
       for (const s of Object.values(before.stages) as Json[]) delete s.measures?.arbiter;
-      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies; its size is the file's own.
-      expect(ladder7Xml).not.toContain('<ModRange');
+      // The saved file's size is the file's own.
       expect(ladder7.pobFile.bytes).toBe(Buffer.byteLength(ladder7Xml));
       delete before.pobFile.bytes;
       expect(differences(before, ladder7)).toEqual([]);
@@ -288,8 +287,7 @@ engineDescribe('WU-119: plan schema 8 and V1 through compile_plan (amendment 12 
       for (const id of Object.keys(before.stages)) {
         expect({ id, v1: count.stages[id].v1, v2: count.stages[id].v2 }).toEqual({ id, v1: before.stages[id].v1, v2: before.stages[id].v2 });
       }
-      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies; its size is the file's own.
-      expect(countXml).not.toContain('<ModRange');
+      // The saved file's size is the file's own.
       expect(count.pobFile.bytes).toBe(Buffer.byteLength(countXml));
       delete before.pobFile.bytes;
       expect(differences(before, count)).toEqual([]);

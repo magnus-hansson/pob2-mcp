@@ -65,14 +65,15 @@ Written by hand from the game data and the open-spell plan's items (`tests/fixtu
 not from any player's build: a level-90 Witch with no passives and one Spark group, holding the corrupted Liminal Coil
 (`Data/Uniques/wand.lua`) with Hedgewitch Assandra's Rune of Wisdom, whose two wand lines are the item's two rune lines
 (`Data/ModRunes.lua`), and the Veilpiercer ring, with no rune. `pg109-rune-wand.xml` writes both items' rolls as
-`{range:}` tags, as a plan does, and holds no `<ModRange>`. `pg109-pob-copies.xml` holds the wand as PoB2 `v0.23.1`'s
-own save writes it (the text with its tags and eight `<ModRange>` copies, numbered across the rune lines) and the ring
-as an older PoB writes one: its text with bare ranges, its rolls (1, 0.25, 0.9, 0.75) only in `<ModRange>`.
+`{range:}` tags, as a plan does, and holds no `<ModRange>`. `pg109-pob-copies.xml` holds the wand as PoB2 `v0.26.0`'s
+own save writes it (the text with its tags in PoB's own explicit order and eight `<ModRange>` copies, numbered across
+the enchant, rune, implicit and explicit lines; re-captured from the engine's export at the 0.26 pin) and the ring as
+an older PoB writes one: its text with bare ranges, its rolls (1, 0.25, 0.9, 0.75) only in `<ModRange>`.
 
 | | |
 |---|---|
-| Effect | On PoB2 `v0.23.1` unpatched, one save and load moves the wand's rolls: 9% Cast Speed reads 13% and the per-curse gains 29% read 27%. With the bridge's PG-109 patch, the rolls stay (`tests/integration/pg109.test.ts`). |
-| Re-check | On a PoB pin bump: whether PoB's load still skips the rune lines (`Classes/ItemsTab.lua`, `ItemsTabClass:Load`); the retirement test says so. |
+| Effect | Before PoB2 `v0.26.0`, one save and load moved the wand's rolls (9% Cast Speed read 13%, the per-curse gains 29% read 27%) and the bridge patched it (PG-109). PoB 0.26 (#2762) loads across the rune lines, PG-109 retired, and the rolls stay with PoB's own code (`tests/integration/pg109.test.ts`). |
+| Re-check | On a PoB pin bump: whether PoB's save and load still number `<ModRange>` the same way (`Classes/ItemsTab.lua`), and whether its explicit order moved (re-capture the wand from the export). |
 
 ## `imported-character.xml`, its code `imported-character.code.txt`, and `imported-ninja.xml` (the file reader, D-517)
 

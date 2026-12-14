@@ -730,6 +730,13 @@ Legionnaire), read in the session; nothing copied. The user sees the first two o
 Reports from `pob-upstream.md` §2, checked against the pin's code and, where a probe could show it, on the engine.
 
 - **PG-109, a saved item's rolls move to other lines when it holds a rune.** bug, confirmed by probe.
+  **Retired with PoB 0.26.0 (2026-12-14):** PoB's load walks the rune lines too, in the save's order
+  (`Classes/ItemsTab.lua:1267`, PR #2762, which fixes issue #2275), so a file keeps its rolls through PoB's own save and
+  load. The Patches.lua entry and `import_build {save_as}`'s drop of the `<ModRange>` copies are removed, the engine
+  writes PoB's own files, and `plan_from_build`'s reader numbers `<ModRange>` across the rune lines as the load does.
+  `tests/integration/pg109.test.ts` now holds that PoB's own save and load keep every roll. A file an older PoB saved
+  can still load moved rolls (0.26 also lists an item's explicit lines in its own order); the user wants no backward
+  compatibility. The entry below is PoB 0.25's, kept for the record.
   - **Where:** a save writes each line's roll as a `<ModRange>`, numbered across the enchant, rune, implicit and
     explicit lines (`Classes/ItemsTab.lua:1221-1245`). A load walks the lines without the rune lines (`:1118`), so
     each roll lands as many lines further down as the item has rune lines, and the last ones are dropped. The load
@@ -755,8 +762,7 @@ Reports from `pob-upstream.md` §2, checked against the pin's code and, where a 
     `tests/integration/pg109.test.ts`, fails once a release keeps the rolls on their lines itself. What it can't
     cover: a file the user saves again in desktop PoB holds the misnumbered copies again, and the next open there
     moves the rolls; only an upstream fix prevents that, though our engine still reads the file right.
-  - **Upstream:** issue #2275 (open), no pull request. Its thread blames hybrid mods and doesn't name this cause.
-    Unchanged on `dev` (checked 2026-11-06).
+  - **Upstream:** fixed in PoB 0.26.0 (PR #2762, closing issue #2275).
 - **PG-110, an item on a base the pin lacks is dropped without a word.** data, confirmed by probe.
   - **Where:** the pin has no Runeforged quarterstaff and one Runemastered one, the Warding Quarterstaff
     (`Data/Bases/staff.lua:452-487`). A character import skips an item whose base isn't in the data, with only a

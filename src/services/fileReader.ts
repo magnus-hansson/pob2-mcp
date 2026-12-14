@@ -302,8 +302,9 @@ const NOT_MOD_LINES = new Set(['--------', 'Sanctified', 'Mirrored', 'Corrupted'
 
 /**
  * An item's text with its `<ModRange>` rolls written into it as `{range:<r>}` tags, numbered as PoB's load numbers them
- * (`Classes/ItemsTab.lua`:1108–1125): the base's flask or charm buff lines first, then the enchant lines, the implicit
- * lines and the explicit lines; rune lines are skipped (PG-109's misnumbering, the load side as it is). Only a line with a
+ * (`Classes/ItemsTab.lua`:1267): the base's flask or charm buff lines first, then the enchant lines, the rune lines, the
+ * implicit lines and the explicit lines, as its save numbers them (PoB 0.26, #2762; before it the load skipped the rune
+ * lines, PG-109). A `{rune}` line is a rune line even when it carries `{enchant}` too (`Classes/Item.lua`:1373). Only a line with a
  * `(min-max)` range takes a tag; an item whose text already carries a `{range:` tag keeps its text (the rolls are there).
  */
 export function withModRanges(lines: readonly string[], ranges: readonly PobModRange[] | undefined, item: ItemRead): string[] {
@@ -313,6 +314,7 @@ export function withModRanges(lines: readonly string[], ranges: readonly PobModR
   const implicitsAt = lines.findIndex((l) => /^Implicits: \d+$/.test(l));
   const implicitCount = implicitsAt >= 0 ? Number(/\d+/.exec(lines[implicitsAt])?.[0]) : 0;
   const enchant: number[] = [];
+  const rune: number[] = [];
   const implicit: number[] = [];
   const explicit: number[] = [];
   let inImplicitBlock = 0;
@@ -323,15 +325,15 @@ export function withModRanges(lines: readonly string[], ranges: readonly PobModR
     if (spec !== null && SPEC_NAMES.has(spec[1])) continue;
     const flags = (/^((?:\{[^}]*\})*)/.exec(line)?.[1] ?? '') + (/ \((enchant|implicit|rune)\)$/.exec(line)?.[0] ?? '');
     const isRune = /\{rune\}|\(rune\)/.test(flags);
-    const isEnchant = isRune || /\{enchant\}|\(enchant\)/.test(flags);
+    const isEnchant = /\{enchant\}|\(enchant\)/.test(flags);
     const inBlock = implicitsAt >= 0 && i > implicitsAt && inImplicitBlock < implicitCount;
     if (inBlock) inImplicitBlock += 1;
-    if (isRune) continue;
-    if (isEnchant) enchant.push(i);
+    if (isRune) rune.push(i);
+    else if (isEnchant) enchant.push(i);
     else if (inBlock || /\{implicit\}|\(implicit\)/.test(flags)) implicit.push(i);
     else explicit.push(i);
   }
-  const numbered = [...new Array<number>(item.base?.buffLines ?? 0).fill(-1), ...enchant, ...implicit, ...explicit];
+  const numbered = [...new Array<number>(item.base?.buffLines ?? 0).fill(-1), ...enchant, ...rune, ...implicit, ...explicit];
   for (const r of ranges) {
     const at = numbered[r.id - 1];
     if (at === undefined || at < 0) continue;

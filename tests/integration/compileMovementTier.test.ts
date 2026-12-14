@@ -11,7 +11,7 @@
  *   config sets, each set's lines sorted. A compile now keeps every one of those fields equal (new fields may be added),
  *   and the saved config sets are the same lines: the boss measure puts `enemyIsBoss` back. WU-120 (amendment 12 §22):
  *   every field but `measures.arbiter`, which now reads the Pinnacle pass; the new passes put their options back too.
- *   D-511 (amendment 16 §7): nor the saved file's size (it leaves out PoB's `<ModRange>` copies). Both files were
+ *   nor the saved file's size (D-511 dropped PoB's `<ModRange>` copies until PG-109 retired at PoB 0.26). Both files were
  *   re-frozen at the move to PoB 0.25 and the 1.0 tree, each field and set taken from that compile: the ladder's trees
  *   moved, and PoB 0.25's own output moved with them (its leech outputs, two config placeholders 20 and 15 → 10,
  *   `doomBlastSource` gone, `monsterPower`'s placeholder, and the config set's custom modifier block, which PoB 0.24+
@@ -167,8 +167,7 @@ engineDescribe('WU-111: movement-tier and a schema-6 plan through compile_plan (
       // WU-120 (amendment 12 §22): the Arbiter rows now read the Pinnacle pass on every recompiled plan, so the equality
       // leaves measures.arbiter out (AC-P82's rule); compileMeasures.test.ts checks those rows against PoB.
       for (const s of Object.values<Json>(before.stages)) delete s.measures?.arbiter;
-      // D-511 (amendment 16 §7): the saved file leaves out PoB's <ModRange> copies; its size is the file's own.
-      expect(ladderXml).not.toContain('<ModRange');
+      // The saved file's size is the file's own.
       expect(ladder.pobFile.bytes).toBe(Buffer.byteLength(ladderXml));
       delete before.pobFile.bytes;
       expect(differences(before, ladder)).toEqual([]);

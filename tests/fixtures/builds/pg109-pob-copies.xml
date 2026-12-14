@@ -28,21 +28,21 @@ Implicits: 4
 {enchant}{rune}Bonded: Archon recovery period expires 30% faster
 {enchant}+1 to Level of all Chaos Spell Skills
 {range:0.95}Grants Skill: Level (1-20) Coiling Bolts
+{range:0.75}Spell Hits Gain (23-31)% of Damage as Extra Chaos Damage per Curse on target
+{range:0.75}Spell Hits Gain (23-31)% of Damage as Extra Physical Damage per Curse on target
 {range:0.25}(71-113)% increased Spell Damage
 {range:0.25}(7-13)% increased Cast Speed
 Magnitudes of Curses you inflict are zero
 Curses you inflict ignore Curse limit
-{range:0.75}Spell Hits Gain (23-31)% of Damage as Extra Chaos Damage per Curse on target
-{range:0.75}Spell Hits Gain (23-31)% of Damage as Extra Physical Damage per Curse on target
 Corrupted
 			<ModRange id="1" range="0.5"/>
 			<ModRange id="4" range="0.95"/>
-			<ModRange id="5" range="0.25"/>
-			<ModRange id="6" range="0.25"/>
-			<ModRange id="7" range="0.5"/>
-			<ModRange id="8" range="0.5"/>
-			<ModRange id="9" range="0.75"/>
-			<ModRange id="10" range="0.75"/>
+			<ModRange id="5" range="0.75"/>
+			<ModRange id="6" range="0.75"/>
+			<ModRange id="7" range="0.25"/>
+			<ModRange id="8" range="0.25"/>
+			<ModRange id="9" range="0.5"/>
+			<ModRange id="10" range="0.5"/>
 		</Item>
 		<Item id="2">
 Rarity: UNIQUE

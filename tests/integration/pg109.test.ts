@@ -1,13 +1,12 @@
 /**
- * AC-W135 (WU-153, amendment 16 §7, D-511, PG-109; engine): rune rolls on both sides.
+ * AC-W135 (WU-153, amendment 16 §7, D-511, PG-109; engine): rune rolls on both sides, PoB's own.
  *
- * PoB's save writes each line's roll twice, as the `{range:<r>}` tag on the item text's line
- * (`Classes/Item.lua`:1461-1463) and as a `<ModRange>` numbered across the enchant, rune, implicit and explicit lines
- * (`Classes/ItemsTab.lua`:1221-1245); its load walks the lines without the rune lines (:1118) and sets each
- * `<ModRange>` roll over the text's, so on an item with rune lines every roll lands that many lines further down
- * (PG-109). The PG-109 entry of `pob-api/API/Patches.lua` wraps both sides: the save drops the `<ModRange>` copies
- * from every item, and the load drops them from every item whose text carries a `{range:` tag, so the rolls come
- * from the text. `import_build {save_as}` writes the decoded code by the load side's rule (`dropModRangeCopies`).
+ * PoB's save writes each line's roll twice, as the `{range:<r>}` tag on the item text's line and as a `<ModRange>`
+ * numbered across the enchant, rune, implicit and explicit lines. Before PoB 0.26 its load walked the lines without
+ * the rune lines, so on an item with rune lines every roll landed that many lines further down (PG-109), and the
+ * bridge wrapped both sides. PoB 0.26 (#2762) loads across the rune lines too (`Classes/ItemsTab.lua`:1267), so
+ * PG-109 retired: the engine saves and loads with PoB's own code, `import_build {save_as}` writes the decoded code as
+ * it came, and these cases hold that PoB's own save and load keep every roll on its line.
  *
  * The fixtures (`tests/fixtures/builds/pg109-*.xml`) are written from the pinned game data and the open-spell plan's
  * items (`tests/fixtures/plans/open-spell/r1-s-4/plan.json`), PG-109's probe case: a Witch holding the corrupted
@@ -70,13 +69,6 @@ const WAND_AS_WRITTEN = [
   'Spell Hits Gain 29% of Damage as Extra Physical Damage per Curse on target',
 ];
 
-/** The wand's lines PoB's own save and load move, as the pin reads them: Coiling Bolts' 0.95 on Cast Speed, 0.5 per curse. */
-const WAND_MOVED = [
-  '13% increased Cast Speed',
-  'Spell Hits Gain 27% of Damage as Extra Chaos Damage per Curse on target',
-  'Spell Hits Gain 27% of Damage as Extra Physical Damage per Curse on target',
-];
-
 /** The ring's ranged lines at its rolls (1, 0.25, 0.9, 0.75), in either fixture. */
 const RING_ROLLED = ['+13% to Chaos Resistance', '+70 to maximum Mana', '+24 to Intelligence', '35% increased Damage with Hits against targets in your Presence'];
 
@@ -90,7 +82,7 @@ const shaped = (rolls: Roll[], lines: string[]) => {
 /** The `<Item>` blocks of a PoB file, in order. */
 const itemBlocks = (xml: string) => [...xml.matchAll(/<Item\b[^>]*>[\s\S]*?<\/Item>/g)].map((m) => m[0]);
 
-engineDescribe("AC-W135 (WU-153): PG-109, a saved item's rolls stay on their lines, saved and loaded (D-511)", () => {
+engineDescribe("AC-W135 (WU-153): PG-109 retired, a saved item's rolls stay on their lines, saved and loaded by PoB's own code", () => {
   let engine: LuaLineClient;
   /** The rolls as the fixture's text writes them, read on its first load (it holds no `<ModRange>`). */
   let written: Rolls | undefined;
@@ -113,16 +105,6 @@ engineDescribe("AC-W135 (WU-153): PG-109, a saved item's rolls stay on their lin
     return reply.xml as string;
   };
 
-  /** Runs `fn` with PG-109 reverted (both wraps), then applies it again. */
-  const reverted = async <T>(fn: () => Promise<T>): Promise<T> => {
-    expect(await evalLua<boolean>(`return require('API.Patches').revert('PG-109')`)).toBe(true);
-    try {
-      return await fn();
-    } finally {
-      await evalLua(`require('API.Patches').apply('PG-109') return true`);
-    }
-  };
-
   beforeAll(async () => {
     engine = await startLuaLineClient({ testActions: true });
   }, ENGINE_TIMEOUT);
@@ -132,9 +114,9 @@ engineDescribe("AC-W135 (WU-153): PG-109, a saved item's rolls stay on their lin
   });
 
   it(
-    'bootstrap applies PG-109, and the rune wand reads its rolls from its text: two rune lines, then 9% Cast Speed and 29% per curse',
+    'bootstrap applies no PG-109, and the rune wand reads its rolls from its text: two rune lines, then 9% Cast Speed and 29% per curse',
     async () => {
-      expect(await evalLua<string[]>(`return require('API.Patches').applied()`)).toContain('PG-109');
+      expect(await evalLua<string[]>(`return require('API.Patches').applied()`)).not.toContain('PG-109');
       expect(RUNE_WAND).not.toContain('<ModRange');
       await load('pg109-rune-wand.xml', RUNE_WAND);
       const rolls = await evalLua<Rolls>(ROLLS);
@@ -150,12 +132,12 @@ engineDescribe("AC-W135 (WU-153): PG-109, a saved item's rolls stay on their lin
   );
 
   it(
-    'saved through the export, the file has no <ModRange, its text carries every roll, and the reload reads every roll as before',
+    "saved through the export (PoB's own save, its <ModRange> copies numbered across the rune lines), its text carries every roll, and the reload reads every roll as before",
     async () => {
       expect(written).toBeDefined();
       await load('pg109-rune-wand.xml', RUNE_WAND);
       const xml = await exportXml();
-      expect(xml).not.toContain('<ModRange');
+      expect(itemBlocks(xml)[0]).toContain('<ModRange');
       const [wand, ring] = itemBlocks(xml);
       for (const line of ['{range:0.95}Grants Skill', '{range:0.25}(71-113)%', '{range:0.25}(7-13)%', '{range:0.75}Spell Hits Gain (23-31)% of Damage as Extra Chaos']) {
         expect({ line, inWand: wand.includes(line) }).toEqual({ line, inWand: true });
@@ -168,22 +150,7 @@ engineDescribe("AC-W135 (WU-153): PG-109, a saved item's rolls stay on their lin
   );
 
   it(
-    "the export, read by PoB's own load (both wraps reverted), gives every roll as written: an unpatched PoB reads our files right on their first open",
-    async () => {
-      expect(written).toBeDefined();
-      await load('pg109-rune-wand.xml', RUNE_WAND);
-      const xml = await exportXml();
-      const own = await reverted(async () => {
-        await load('pg109-exported.xml', xml);
-        return evalLua<Rolls>(ROLLS);
-      });
-      expect(own).toEqual(written);
-    },
-    ENGINE_TIMEOUT,
-  );
-
-  it(
-    "a file holding PoB's copies and {range:} text loads the wand's rolls from the text; the ring, with no {range:} tag, loads its <ModRange> rolls",
+    "a file PoB 0.26 saved (its copies and {range:} text) loads every wand roll on its line; the ring, with no {range:} tag, loads its <ModRange> rolls",
     async () => {
       expect(written).toBeDefined();
       const [wandBlock, ringBlock] = itemBlocks(POB_COPIES);
@@ -198,43 +165,9 @@ engineDescribe("AC-W135 (WU-153): PG-109, a saved item's rolls stay on their lin
     },
     ENGINE_TIMEOUT,
   );
-
-  describe('with both wraps reverted', () => {
-    /** The wand's rolls after PoB's own save and load of the rune wand. */
-    let pobOwn: Roll[] | undefined;
-
-    it(
-      "reverts PG-109, saves the rune wand with PoB's own Save, loads that file with PoB's own Load, and applies the patch again",
-      async () => {
-        expect(written).toBeDefined();
-        const { xml, rolls } = await reverted(async () => {
-          await load('pg109-rune-wand.xml', RUNE_WAND);
-          const own = await exportXml();
-          await load('pg109-pob-saved.xml', own);
-          return { xml: own, rolls: await evalLua<Rolls>(ROLLS) };
-        });
-        // PoB's own save writes its copies, numbered across the wand's rune lines.
-        expect(itemBlocks(xml)[0]).toContain('<ModRange');
-        expect(await evalLua<string[]>(`return require('API.Patches').applied()`)).toContain('PG-109');
-        pobOwn = rolls.wand;
-      },
-      ENGINE_TIMEOUT,
-    );
-
-    it(
-      "with both wraps reverted, PoB's own save and load move the wand's rolls onto other lines (if this fails, PoB no longer moves a saved item's rolls: remove PG-109's entry from pob-api/API/Patches.lua)",
-      () => {
-        // Unset only when the case before failed, which carries the setup error (D-509): this case asserts the bug
-        // alone. The text writes 9% Cast Speed and 29% per curse; PoB's own copies put the Coiling Bolts roll (0.95) on
-        // Cast Speed and 0.5 on the per-curse lines.
-        if (pobOwn === undefined || written === undefined) return;
-        expect(shaped(pobOwn, WAND_MOVED)).toEqual([...WAND_MOVED].sort());
-      },
-    );
-  });
 });
 
-engineDescribe('AC-W135 (WU-153): the tools write and read PG-109\'s files by the same rules (D-511)', () => {
+engineDescribe('AC-W135 (WU-153): the tools write and read files with rune rolls by PoB\'s own rules', () => {
   let f: SessionFixture;
 
   const rolls = async (): Promise<Rolls> => {
@@ -254,7 +187,7 @@ engineDescribe('AC-W135 (WU-153): the tools write and read PG-109\'s files by th
   });
 
   it(
-    'lua_save_build writes a file with no <ModRange, and lua_load_build of it reads every roll as the text wrote it',
+    'lua_save_build writes PoB\'s own file, and lua_load_build of it reads every roll as the text wrote it',
     async () => {
       expect((await f.call('lua_load_build', { build_name: 'pg109-rune-wand.xml' })).isError).toBe(false);
       const before = await rolls();
@@ -262,7 +195,7 @@ engineDescribe('AC-W135 (WU-153): the tools write and read PG-109\'s files by th
       const saved = await f.call('lua_save_build', { build_name: 'pg109-saved' });
       expect(saved.isError).toBe(false);
       const file = fs.readFileSync(path.join(f.builds, 'pg109-saved.xml'), 'utf8');
-      expect(file).not.toContain('<ModRange');
+      expect(itemBlocks(file)[0]).toContain('<ModRange');
       expect((await f.call('lua_load_build', { build_name: 'pg109-saved.xml' })).isError).toBe(false);
       expect(await rolls()).toEqual(before);
     },
@@ -270,21 +203,12 @@ engineDescribe('AC-W135 (WU-153): the tools write and read PG-109\'s files by th
   );
 
   it(
-    "import_build {save_as} of a code holding PoB's copies writes none on its {range:} item, keeps the older ring's, and changes no other byte",
+    "import_build {save_as} of a code holding PoB's copies writes the decoded code as it came, and loads every roll on its line",
     async () => {
       const out = await f.call('import_build', { source: encodePobCode(POB_COPIES), save_as: 'imported/pg109' });
       expect(out.isError).toBe(false);
       const file = fs.readFileSync(path.join(f.builds, 'imported', 'pg109.xml'), 'utf8');
-      const [wand, ring] = itemBlocks(file);
-      expect(wand).not.toContain('<ModRange');
-      expect(ring.match(/<ModRange/g)?.length).toBe(6);
-      // The decoded code, less the wand's eight <ModRange> lines (the lines before the ring's <Item>).
-      const lines = POB_COPIES.split('\n');
-      const ringAt = lines.findIndex((l) => l.includes('<Item id="2">'));
-      const expected = lines.filter((l, i) => !(i < ringAt && l.trim().startsWith('<ModRange'))).join('\n');
-      expect(lines.length - expected.split('\n').length).toBe(8);
-      expect(file).toBe(expected);
-      // The import loaded the rolls the file now holds: the wand's from its text, the ring's from its <ModRange>.
+      expect(file).toBe(POB_COPIES);
       const loaded = await rolls();
       expect(shaped(loaded.wand, WAND_AS_WRITTEN)).toEqual([...WAND_AS_WRITTEN].sort());
       expect(shaped(loaded.ring, RING_ROLLED)).toEqual([...RING_ROLLED].sort());

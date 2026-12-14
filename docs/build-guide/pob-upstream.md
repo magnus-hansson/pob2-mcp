@@ -58,7 +58,7 @@ Every `pob-gaps.md` entry not listed here (about 75 of them) has no issue or PR 
 | Prism of Belief's generated list (PG-105) | Issue #2549: Living Bomb missing from the list (the other direction) | Open, related |
 | A support in a granted skill counts its group against the skill slots (PG-106) | PR #2411 | Merged 2026-08-26; checked on dev (`Classes/SkillsTab.lua` skips supports). Issues #2400, #2412 still open. |
 | An imported character has every skill turned on (PG-107) | Issue #2401, an exact match | Open. Checked on dev: a re-import keeps your on/off choices; a first import still turns all on. |
-| A saved item's rolls move to other lines when it holds a rune (PG-109) | Issue #2275: a reopened build resets rolls with a decimal step to the middle of their range | Open; no PR. Checked on dev: the load still skips the rune lines. |
+| A saved item's rolls move to other lines when it holds a rune (PG-109) | Issue #2275: a reopened build resets rolls with a decimal step to the middle of their range | Fixed in PoB 0.26.0 (PR #2762): the load walks the rune lines. PG-109 retired. |
 | An item on a base the pin lacks is dropped without a word (PG-110) | Issue #2582; PR #2583 adds the missing quarterstaff bases | Open |
 | A base name defined more than once keeps its last definition (PG-111) | Noted in issue #2582 | Open; PR #2583 doesn't change it |
 | Node power gives a node the score of another with the same lines (PG-112, ours) | PR #2559 fixes the same cache in PoB | Open |

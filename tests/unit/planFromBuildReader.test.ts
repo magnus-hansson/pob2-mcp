@@ -107,7 +107,7 @@ describe('AC-W149 (WU-160): the reader on the importer fixture', () => {
     expect(stage.items.treeJewels).toEqual([{ node: 11753, text: 'Rarity: RARE\nPhoenix Wound\nRuby\nItem Level: 81\nImplicits: 0\n+12% to Fire Resistance\n10% increased Attack Damage', owned: true }]);
   });
 
-  it("rolls: a {range:} text is kept (PG-109: never PoB's misnumbered <ModRange>); an item with no tag reads its <ModRange> as PoB's load does; plain lines stay plain", () => {
+  it("rolls: a {range:} text is kept; an item with no tag reads its <ModRange> as PoB's load does; plain lines stay plain", () => {
     expect(slot('Boots')?.text).toContain('{range:0.8}+(20-30)% to Fire Resistance\n{range:0.25}+(40-60) to maximum Life\n30% increased Movement Speed');
     expect(slot('Ring 2')?.text).toContain('Grants 1 additional Skill Slot\n{range:0.75}+(40-60) to maximum Life\n+28% to Lightning Resistance');
     const spear = String(slot('Weapon 1')?.text);
@@ -428,13 +428,16 @@ describe('AC-W149 (WU-160): the reader on the poe.ninja fixture', () => {
 
 describe('AC-W149 (WU-160): rolls from <ModRange> are numbered as PoB\'s load numbers them', () => {
   const data = loadReaderGameData(POB_SRC);
-  it('the base\'s buff lines first, then enchant, implicit and explicit lines; rune lines skipped; only a ranged line takes the tag', () => {
+  it('the base\'s buff lines first, then enchant, rune, implicit and explicit lines (PoB 0.26); only a ranged line takes the tag', () => {
     const lines = ['Rarity: MAGIC', 'Thawing Charm of the Medic', 'Implicits: 2', '{enchant}{rune}+(5-10) to Strength', 'Used when you become Frozen', '+(10-20) to maximum Life', 'Recover (40-60) Life when Used'];
     const item = readItem(lines, data);
     expect(item.base?.buffLines).toBe(1);
-    // id 1 is the charm's buff line; 2 the implicit "Used when"; 3 Life; 4 Recover. The rune line takes no id.
-    expect(withModRanges(lines, [{ id: 1, range: 0.9 }, { id: 3, range: 0.2 }, { id: 4, range: 1 }], item)).toEqual([
-      ...lines.slice(0, 5),
+    // id 1 is the charm's buff line; 2 the rune line (a {rune} line is a rune line, {enchant} or not); 3 the implicit
+    // "Used when"; 4 Life; 5 Recover. Before PoB 0.26 the load skipped the rune line (PG-109).
+    expect(withModRanges(lines, [{ id: 1, range: 0.9 }, { id: 2, range: 0.4 }, { id: 4, range: 0.2 }, { id: 5, range: 1 }], item)).toEqual([
+      ...lines.slice(0, 3),
+      '{enchant}{rune}{range:0.4}+(5-10) to Strength',
+      lines[4],
       '{range:0.2}+(10-20) to maximum Life',
       '{range:1}Recover (40-60) Life when Used',
     ]);
