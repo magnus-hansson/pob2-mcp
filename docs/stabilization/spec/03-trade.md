@@ -836,7 +836,7 @@ Search on the trade site: <searchUrl>    ← always the last line; the pace line
   found `rune.stat_3170380905`). Generating in **two fresh engine processes** yields parsed `query` and
   `rankedWeights` that are deep-equal: arrays in order, object keys unordered.
 - **AC-T22 (WU-16, NFR-5).** Engine-required. Generation for `Body Armour`, `Weapon 1`, `Ring 1`,
-  `Amulet` and `Boots` each completes in ≤ 8 s and reports `meta.calcCount ≥ 1`.
+  `Amulet` and `Boots` each completes in ≤ 10 s (8 s before PoB 0.26's 1.0 data) and reports `meta.calcCount ≥ 1`.
 - **AC-T23 (WU-16, D-38).** Engine-required.
   - `Charm 1`, `Arm 1` and `Weapon 1 Jewel Socket 1` → `FAILED`, with the supported list in the error.
   - A tree jewel slot without `jewelType` → `FAILED` "jewel_type is required".

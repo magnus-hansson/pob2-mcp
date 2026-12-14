@@ -3381,7 +3381,7 @@ One table, ordered by ID: the server's R-1…R-14 (stabilization spine §10), th
 | R-9 | Parallel units conflict on shared files | medium / medium | §10 serialized-wiring rule. Dependency changes only in WU-02 (and WU-14's `bottleneck` removal) |
 | R-10 | A future pin bump breaks `Trade.lua` and `construct()` | certain (later) / medium | Out of scope. Golden and trade tests guard it. Upgrade procedure in S-2. **amended by D-492 (amendment 14, as built)**: the bridge's parse fix (`pob-api/API/ParseFixes.lua`) is a new piece a pin bump can break; AC-P95's test guards it, and CLAUDE.md's pin-upgrade procedure re-checks it (R-78; amendment 14 §26) |
 | R-11 | Backward compatibility: removed tools and env vars break an existing registration | low (single user, not yet registered) / low | §13.1 lists every break. README migration notes |
-| R-12 | The engine is blocked ≤ 8 s per `find_upgrades` generation while it holds the lock | certain / low | Single user. Other calls wait (D-8a). Query cache (C-14) |
+| R-12 | The engine is blocked ≤ 10 s per `find_upgrades` generation while it holds the lock | certain / low | Single user. Other calls wait (D-8a). Query cache (C-14) |
 | R-13 | poe.ninja league ids ≠ trade league names, or poe.ninja blocks our client (D-25 deviation) | medium / low | D-11 fallback path. WU-20 checks |
 | R-14 | Case-variant build names on drvfs alias one file | certain / high (if unmitigated) | D-52 canonical paths; a unit test with a case-insensitive fs; WU-20 step |
 | R-20 | Compile time against the 30 s request timeout and Claude Code's 120 s backgrounding | medium / high | WU-30 first, at D-229's 20 s margin; one request per stage plus a fixed overhead (D-221); `stages` subsets (D-156); HG-13 |
@@ -3616,7 +3616,7 @@ class names, using only that class's allowed fakes. Every HTTP-sending AC assert
 | NFR-2 | `checkPin()` ≤ 1 s | full vendor checkout | AC-F3 |
 | NFR-3 | `find_upgrades` ≤ 15 s end to end | golden build, Body Armour, fixture fetch, no limiter waits | AC-T40 |
 | NFR-4 | `find_upgrades` returns ≤ 90 s (+1 s) after the call arrives | any conditions, including lock waits and hung steps | AC-T34 |
-| NFR-5 | `trade_generate_query` ≤ 8 s | any supported slot, golden build | AC-T22 |
+| NFR-5 | `trade_generate_query` ≤ 10 s (8 s before PoB 0.26's 1.0 data) | any supported slot, golden build | AC-T22 |
 | NFR-6 | Post-change snapshot ≤ 100 ms | golden build | AC-E22 |
 | NFR-7 | `tools/list` answered ≤ 1 s after `initialize` | `fetch` and `spawn` mocked to fail | AC-F10 |
 | NFR-8 | Every stdout line is a valid JSON-RPC 2.0 message | stdio e2e session, including an engine call | AC-F12 |
