@@ -35,6 +35,14 @@ import { concatTemplates, forgetPobSourceNames, pobSourceNames, pobSourceScan, t
 import { remainderText } from '../../src/handlers/coverageHandlers';
 
 const ENGINE_TIMEOUT = 240_000;
+/**
+ * PoB's data.describeStats as PoB runs for its users (on Windows): PoB 0.26's Skewer names its stat description scope
+ * "Skewer" while the file is Specific_Skill_Stat_Descriptions/skewer.lua, so on a case-sensitive file system the call
+ * raises "cannot open Data/StatDescriptions/Skewer.lua", where Windows opens skewer.lua. A Lua expression for the test's
+ * own queries: it retries a failed scope lowercased (the file Windows opens) and raises anything else. The bridge's own
+ * describer (pob-api/API/Util.lua describe_stats) does the same, then falls back to skill_stat_descriptions.
+ */
+const DESCRIBE_STATS = `(function(s, scope, q) local ok, a, b = pcall(data.describeStats, s, scope, q) if ok then return a, b end if type(scope) == 'string' and scope:lower() ~= scope then return data.describeStats(s, scope:lower(), q) end error(a, 0) end)`;
 const FIXTURES = path.resolve(__dirname, '..', 'fixtures');
 const AMULET = fs.readFileSync(path.join(FIXTURES, 'items', 'coverage-amulet.txt'), 'utf8');
 const POB_SRC = resolvePobSrc(process.env);
@@ -437,7 +445,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
     for _, ge in ipairs(effects) do
       for i, ss in ipairs(ge.statSets or {}) do
         local label = (ss.label and ss.label ~= '') and ss.label or ge.name
-        local lines, lineMap = data.describeStats(calcLib.buildSkillInstanceStats({ level = level, quality = quality }, ge, ss), ss.statDescriptionScope)
+        local lines, lineMap = ${DESCRIBE_STATS}(calcLib.buildSkillInstanceStats({ level = level, quality = quality }, ge, ss), ss.statDescriptionScope)
         for _, line in ipairs(lines) do
           all = all + 1
           local stat = lineMap[line]
@@ -999,22 +1007,22 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   }
 
   it(
-    'AC-K50 (mapped but unread): Aftershock I flags its AftershockChance line; Mirage Archer\'s "cannot consume Charges" line is read through skill-data condition tags',
+    'AC-K50 (mapped but unread): Aftershock I flags its AftershockChance line; Projected Mirage\'s "cannot consume Charges" line is read through skill-data condition tags',
     async () => {
       const aftershock = await okTool({ gems: ['Aftershock I'] });
-      const line = 'Supported skills have 25% chance to cause an additional Aftershock';
+      const line = 'Supported skills have 25% Surpassing chance to cause an Aftershock';
       const flags = ofFlag(parseFlags(aftershock), 'mapped but unread');
       expect(flags.map((x) => ({ source: x.source, line: x.line }))).toEqual([{ source: 'Gem Aftershock I / Aftershock I', line }]);
       expect(flags[0].note).toContain('AftershockChance');
       // D-243's suffix rule reads it (it ends with the template literal "Chance"); the strict reading doesn't:
-      // "aftershock" appears in no file of Modules/ or Classes/, and Data/SkillStatMap.lua:2706 only maps it.
+      // "aftershock" appears in no file of Modules/ or Classes/, and Data/SkillStatMap.lua:2875 only maps it.
       const dataNames = await skillDataNames();
       expect(readByName(scan, 'AftershockChance')).toBe(true);
       expect(strictlyRead(dataNames, 'AftershockChance')).toBe(false);
       // The line's status is unchanged: fully parsed, as AC-K13's rule rates a mapped stat.
       expect(parseCoverage(aftershock).entries.find((e) => e.line === line)?.status).toBe('fully parsed');
 
-      const mirage = await okTool({ gems: ['Mirage Archer'] });
+      const mirage = await okTool({ gems: ['Projected Mirage'] });
       const charges = parseCoverage(mirage).entries.find((e) => e.line === 'Socketed Skills cannot consume Charges');
       expect(charges?.status).toBe('fully parsed');
       expect(ofFlag(parseFlags(mirage), 'mapped but unread').filter((x) => x.line === 'Socketed Skills cannot consume Charges')).toEqual([]);
@@ -1026,17 +1034,19 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
   );
 
   it(
-    'AC-K50 (mapped but unread, literal): PoB reads Raise Zombie\'s limit, Flameblast\'s stage cap and Flicker Strike\'s extra strikes, so none is flagged',
+    'AC-K50 (mapped but unread, literal): PoB reads Raise Zombie\'s limit and Flameblast\'s stage cap, so neither is flagged',
     async () => {
       // Each gem's line for the stat below, and the mod name its stat map gives (Lua query).
       const cases = [
-        // Data/Minions.lua:29 gives Raised Zombie `limit = "ActiveZombieLimit"`; Modules/CalcPerform.lua:1298-1303
+        // Data/Minions.lua:30 gives Raised Zombie `limit = "ActiveZombieLimit"`; Modules/CalcPerform.lua:1561-1563
         // sums the minion data's limit by name.
         { gem: 'Raise Zombie', stat: 'base_number_of_zombies_allowed', mod: 'ActiveZombieLimit' },
-        // Modules/CalcActiveSkill.lua:866-869 builds "Multiplier:"..name:gsub("%s+", "").."MaxStages".
+        // Modules/CalcActiveSkill.lua:920-923 builds "Multiplier:"..name:gsub("%s+", "").."MaxStages".
         { gem: 'Flameblast', stat: 'flameblast_maximum_stages', mod: 'Multiplier:FlameblastMaxStages' },
-        // Data/Skills/act_int.lua:8673: skillModList:Sum("BASE", cfg, "AdditionalFlickersPerPowerCharge").
-        { gem: 'Flicker Strike', stat: 'flicker_strike_additional_flickers_from_power_charges', mod: 'AdditionalFlickersPerPowerCharge' },
+        // Until PoB 0.26, Flicker Strike's extra strikes were a third case (Data/Skills/act_int.lua's
+        // skillModList:Sum("BASE", cfg, "AdditionalFlickersPerPowerCharge")). 0.26 describes them in one line with
+        // flicker_strike_repeat_attack_speed_+%_final (Data/StatDescriptions/skill_stat_descriptions.lua), and PoB's
+        // describer keys a line to its last stat (Modules/StatDescriber.lua:266-273, 321), which has no stat map.
       ];
       const dataNames = await skillDataNames();
       for (const c of cases) {
@@ -1124,7 +1134,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
             local gem = gemNamed(w.name)
             for _, ge in ipairs(effectsOf(gem)) do
               for i, ss in ipairs(ge.statSets or {}) do
-                local lines, lineMap = data.describeStats(calcLib.buildSkillInstanceStats({ level = w.level, quality = w.quality }, ge, ss), ss.statDescriptionScope)
+                local lines, lineMap = ${DESCRIBE_STATS}(calcLib.buildSkillInstanceStats({ level = w.level, quality = w.quality }, ge, ss), ss.statDescriptionScope)
                 for _, line in ipairs(lines) do
                   local stat = lineMap[line]
                   local entry = stat and ((ss.statMap and ss.statMap[stat]) or build.data.skillStatMap[stat])
@@ -1159,28 +1169,29 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       // No status moved: the gem entries are still AC-K13's two statuses.
       expect(arr(result.entries).every((e) => e.status === 'fully parsed' || e.status === UNMODELLED)).toBe(true);
       // The count at the pin (default levels, or the golden build's for its gems).
-      expect(expected).toHaveLength(24);
-      expect(expected).toContain(JSON.stringify(['Gem Aftershock I / Aftershock I', 'Supported skills have 25% chance to cause an additional Aftershock']));
+      // 24 at PoB 0.25; 0.26's PoE2 1.0 data has more gems and lines.
+      expect(expected).toHaveLength(39);
+      expect(expected).toContain(JSON.stringify(['Gem Aftershock I / Aftershock I', 'Supported skills have 25% Surpassing chance to cause an Aftershock']));
     },
     ENGINE_TIMEOUT,
   );
 
   it(
-    'AC-K50 (stat not mapped): Mirage Archer reports triggered_by_lingering_mirage, which ends its false all-clear',
+    'AC-K50 (stat not mapped): Projected Mirage reports triggered_by_lingering_mirage, which ends its false all-clear',
     async () => {
-      const text = await okTool({ gems: ['Mirage Archer'] });
+      const text = await okTool({ gems: ['Projected Mirage'] });
       // Every described line is fully parsed: without the flag this would be an all-clear.
       expect(parseCoverage(text).entries.every((e) => e.status === 'fully parsed')).toBe(true);
       // One flag for the gem, no line; its note lists the stat ids sorted, triggered_by_lingering_mirage among them.
       const flags = ofFlag(parseFlags(text), 'stat not mapped');
       expect(flags).toHaveLength(1);
-      expect(flags[0].source).toBe('Gem Mirage Archer');
+      expect(flags[0].source).toBe('Gem Projected Mirage');
       expect(flags[0].line).toBeUndefined();
       const ids = unmappedIds(flags[0].note);
       expect(ids).toContain('triggered_by_lingering_mirage');
       expect(ids).toEqual([...ids].sort());
       expect(flags[0].note).toContain("PoB may derive some of these from the gem's skill types.");
-      // Display-only stats are left out (Mirage Archer's quality_display_lingering_mirage_is_gem).
+      // Display-only stats are left out (Projected Mirage's quality_display_lingering_mirage_is_gem).
       expect(ids.some((id) => id.startsWith('quality_display_') || id.startsWith('display_'))).toBe(false);
     },
     ENGINE_TIMEOUT,
@@ -1215,14 +1226,14 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
             for _, ge in ipairs(effectsOf(gem)) do
               for _, ss in ipairs(ge.statSets or {}) do
                 local stats = calcLib.buildSkillInstanceStats({ level = w.level, quality = w.quality }, ge, ss)
-                local full = data.describeStats(stats, ss.statDescriptionScope)
+                local full = ${DESCRIBE_STATS}(stats, ss.statDescriptionScope)
                 for stat, v in pairs(stats) do
                   if type(v) == 'number' and v ~= 0 and not ((ss.statMap and ss.statMap[stat]) or build.data.skillStatMap[stat])
                       and not stat:find('^display_') and not stat:find('^quality_display_') then
                     local without = {}
                     for k, x in pairs(stats) do if k ~= stat then without[k] = x end end
                     local key = gem.name .. '|' .. stat
-                    if not seen[key] and same(full, data.describeStats(without, ss.statDescriptionScope)) then
+                    if not seen[key] and same(full, ${DESCRIBE_STATS}(without, ss.statDescriptionScope)) then
                       seen[key] = true
                       table.insert(out, key)
                     end
@@ -1250,16 +1261,16 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
         actualByGem[gem] = unmappedIds(x.note);
       }
       expect(actualByGem).toEqual(expectedByGem);
-      expect(actualByGem['Mirage Archer']).toContain('triggered_by_lingering_mirage');
+      expect(actualByGem['Projected Mirage']).toContain('triggered_by_lingering_mirage');
       // Gems that are neither support nor meta get none.
       const active = await scannedAction({ gems: ['Fireball', 'Gas Grenade', 'Snipe'] });
       expect(arr(active.flags).filter((x) => x.flag === 'stat not mapped')).toEqual([]);
       // The counts at the pin: one flag per gem, listing every qualifying stat.
-      // 115 gems and 318 stats at PoB 0.23.1. PoE2 1.0's new support Empowered Sparks II (Data/Gems.lua) is the 116th
-      // gem, with stats of its own; 1.0's skill data changed other gems' stat sets, leaving 311 stats in all.
-      expect(actualByGem['Empowered Sparks II']).toBeDefined();
-      expect(flagged).toHaveLength(116);
-      expect(expected).toHaveLength(311);
+      // 115 gems and 318 stats at PoB 0.23.1, 116 and 311 at 0.25 (Empowered Sparks II, now Polar Sparks, the 116th).
+      // PoB 0.26's PoE2 1.0 data has more support and meta gems.
+      expect(actualByGem['Polar Sparks']).toBeDefined();
+      expect(flagged).toHaveLength(160);
+      expect(expected).toHaveLength(494);
     },
     ENGINE_TIMEOUT,
   );
@@ -1283,7 +1294,8 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
 
       const catalogue = await gemCatalogue();
       const metas = catalogue.filter((g) => g.meta);
-      expect(metas).toHaveLength(29);
+      // 29 at PoB 0.25; 36 at 0.26 (Data/Gems.lua's gems tagged meta, by name).
+      expect(metas).toHaveLength(36);
       const caltrops = catalogue.find((g) => g.name === 'Trail of Caltrops');
       expect(caltrops).toMatchObject({ meta: false });
       const result = await scannedAction({ gems: [...metas.map((g) => g.name), 'Trail of Caltrops'] });
@@ -1298,7 +1310,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       expect(flagged).toEqual(expected);
       expect(expected).toHaveLength(16);
       expect(expected).toEqual(expect.arrayContaining(['Cast on Critical', 'Cast on Melee Kill', 'Spellslinger', 'Barrier Invocation']));
-      expect(expected).not.toContain('Mirage Archer');
+      expect(expected).not.toContain('Projected Mirage');
       expect(expected).not.toContain('Trail of Caltrops');
 
       expect((await pobSourceNames(POB_SRC)).has('GeneratesEnergy')).toBe(false);
@@ -1325,7 +1337,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       expect(cov.entries.filter((e) => e.status === UNMODELLED).map((e) => `${e.source} | ${e.line}`)).toEqual(arr(pob.red));
 
       const supports = (await gemCatalogue()).filter((g) => g.support && g.additional);
-      const result = await scannedAction({ gems: [...supports.map((g) => g.name), 'Pounce', 'Mirage Archer'] });
+      const result = await scannedAction({ gems: [...supports.map((g) => g.name), 'Pounce', 'Projected Mirage'] });
       const levels = new Map(arr(result.gems).map((g) => [g.name, g.level]));
       const expected = arr(
         await luaQuery<string[]>(`
@@ -1359,17 +1371,21 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
         })
         .sort();
       expect(actual).toEqual(expected);
-      // 52 at PoB 0.23.1; PoE2 1.0's new support Empowered Sparks II grants a visible Empowered Sparks too.
-      expect(expected).toHaveLength(53);
-      expect(actual.filter((k) => k.startsWith('Empowered Sparks II|'))).toEqual(['Empowered Sparks II|Empowered Sparks|TriggeredEmpoweredSparkPlayerTwo|-']);
-      // Empowered Sparks I grants two skills named Empowered Sparks; the flag names the visible one.
-      // TriggeredSparkEmpowerPlayer is hideFromSideBar, which CalcSetup.lua:1855 skips.
-      expect(actual.filter((k) => k.startsWith('Empowered Sparks I|'))).toEqual(['Empowered Sparks I|Empowered Sparks|TriggeredEmpoweredSparkPlayer|-']);
+      // 52 at PoB 0.23.1, 53 at 0.25 (Empowered Sparks II, now Polar Sparks); 96 at 0.26 (PoE2 1.0's supports).
+      expect(expected).toHaveLength(96);
+      expect(actual.filter((k) => k.startsWith('Polar Sparks|'))).toEqual(['Polar Sparks|Spark|TriggeredEmpoweredSparkPlayerTwo|-']);
+      // Charged Sparks (Empowered Sparks I until PoB 0.26) grants one skill, the Spark the flag names; on 0.25 it also
+      // granted TriggeredSparkEmpowerPlayer, hideFromSideBar, which CalcSetup skipped.
+      expect(actual.filter((k) => k.startsWith('Charged Sparks|'))).toEqual(['Charged Sparks|Spark|TriggeredEmpoweredSparkPlayer|-']);
       // A granted skill with a global effect is computed only when its enableGlobal switch is on
-      // (CalcSetup.lua:1855): Morrigan's Insight's Nature's Exchange, the one such skill at the pin.
-      expect(actual.filter((k) => k.endsWith('|global'))).toEqual(["Morrigan's Insight|Nature's Exchange|TriggeredMorrigansInsightPlayer|global"]);
+      // (CalcSetup.lua's active-skill loop, `not grantedEffect.hasGlobalEffect or gemInstance["enableGlobal"..index]`):
+      // Morrigan's Insight's Nature's Exchange, and from PoB 0.26 Decaying Hex's Profane Decay.
+      expect(actual.filter((k) => k.endsWith('|global'))).toEqual([
+        'Decaying Hex|Profane Decay|TriggeredDecayingHexPlayer|global',
+        "Morrigan's Insight|Nature's Exchange|TriggeredMorrigansInsightPlayer|global",
+      ]);
       expect(actual.filter((k) => k.startsWith('Concussive Runes|'))).toEqual([]);
-      expect(actual.filter((k) => k.startsWith('Pounce|') || k.startsWith('Mirage Archer|'))).toEqual([]);
+      expect(actual.filter((k) => k.startsWith('Pounce|') || k.startsWith('Projected Mirage|'))).toEqual([]);
     },
     ENGINE_TIMEOUT,
   );
@@ -1389,9 +1405,9 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
       expect(entries.filter((e) => e.status === UNMODELLED).map((e) => `${e.source} | ${e.line}`)).toEqual(arr(pob.red));
 
       const withAdditional = (await gemCatalogue()).filter((g) => g.additional);
-      // 156 at PoB 0.23.1; PoE2 1.0 adds Empowered Sparks II (additionalGrantedEffectId1-2, Data/Gems.lua).
-      expect(withAdditional.map((g) => g.name)).toContain('Empowered Sparks II');
-      expect(withAdditional.length).toBe(157);
+      // 156 at PoB 0.23.1; 157 at 0.25 (Empowered Sparks II, Polar Sparks since 0.26); 249 at 0.26 (PoE2 1.0's gems).
+      expect(withAdditional.map((g) => g.name)).toContain('Polar Sparks');
+      expect(withAdditional.length).toBe(249);
       const result = await scannedAction({ gems: withAdditional.map((g) => g.name) });
       const expected = arr(
         await luaQuery<string[]>(`
@@ -1518,7 +1534,7 @@ engineDescribe('K2: check_model_coverage on the golden build (WU-32, C-38)', () 
     async () => {
       // No status moves: the gem lines keep PoB's red-tooltip rule, the node lines PoB's parse, and the
       // counts cover the entries.
-      const gems = ['Cast on Critical', "Paquate's Pact", 'Concussive Runes', 'Mirage Archer', 'Aftershock I'];
+      const gems = ['Cast on Critical', "Paquate's Pact", 'Concussive Runes', 'Projected Mirage', 'Aftershock I'];
       const text = await okTool({ gems, nodes: ['Gem Studded'] });
       const cov = parseCoverage(text);
       expect(parseFlags(text).length).toBeGreaterThan(0);

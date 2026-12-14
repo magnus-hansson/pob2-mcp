@@ -72,7 +72,7 @@
  * entries (the named source alone without `skills.boss`), each measured with only `enemyIsBoss` set to `Pinnacle`. With
  * `skills.cull`, `cull {map, boss}` is the named source's `CullPercent` under each. Every measured stage, a card
  * skeleton's included, gains `sourceTypes` (the named source's PoB skill types) and, when the named source's group holds a
- * gem of PoB's skill types `Meta` and `Triggers`, `trigger {by, usesPerSecond}`. `measures.dps` stays as written.
+ * gem of PoB's skill types `Meta` and `TriggersOtherSkill`, `trigger {by, usesPerSecond}`. `measures.dps` stays as written.
  *
  * **The toughness reading and the resisting figure** (WU-120; amendment 12 §4, §9; D-449, D-454; the user's HG-12 grant,
  * HG-23), additive. Every variant stage's `measures` gain `toughness` (`toughnessOf`: the lowest max hit and immune types
@@ -987,7 +987,7 @@ export interface CullMeasure {
 }
 
 /**
- * `measures.trigger` (D-437): the named source's group holds a gem of PoB's skill types `Meta` and `Triggers` (Cast on
+ * `measures.trigger` (D-437): the named source's group holds a gem of PoB's skill types `Meta` and `TriggersOtherSkill` (Cast on
  * Critical and its kind): `by` is its name, and `usesPerSecond` the named source's `Speed` as PoB rates it, its hand-cast
  * speed (PoB doesn't model Energy).
  */
@@ -1017,8 +1017,12 @@ export interface BossGroupMeasure {
   poison: number;
 }
 
-/** PoB's skill types that mark a meta gem that triggers its socketed skills (D-437). */
-export const META_TRIGGER_TYPES: readonly string[] = ['Meta', 'Triggers'];
+/**
+ * PoB's skill types that mark a meta gem that triggers its socketed skills (D-437), by the names the bridge gives them:
+ * PoB 0.26 names the type `Triggers` also by its 1.0 name, `TriggersOtherSkill` (one value, Data/Global.lua), and the
+ * bridge takes the 1.0 name (Compile.lua's skill_type_names).
+ */
+export const META_TRIGGER_TYPES: readonly string[] = ['Meta', 'TriggersOtherSkill'];
 
 /**
  * The boss measure `compile_stage` gives with `boss` in its params (D-437, D-447). WU-120 (D-449): with the Pinnacle
@@ -1175,7 +1179,7 @@ function sourceFigures(
 
 /**
  * The new measures of a measured stage (WU-111; D-437, D-441, D-447): on every one, `sourceTypes` and, when the named
- * source's group holds a gem of PoB's types `Meta` and `Triggers` (one of its active skills has both, at its first stat
+ * source's group holds a gem of PoB's types `Meta` and `TriggersOtherSkill` (one of its active skills has both, at its first stat
  * set, on the group's weapon set), `trigger`; on a variant stage with the boss measure, `damage`, `bossGroups` and, with
  * `skills.cull`, `cull`. WU-120 (D-454): `damage.resisting` with the resisting measure.
  */

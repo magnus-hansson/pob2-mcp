@@ -3,7 +3,7 @@
  *
  * - AC-F23 (I-1a): load `grenadator.xml` from a temp builds dir, save it with `lua_save_build` under a
  *   new name, and compare the `<PlayerStat stat value>` pairs of both files (attribute order does not
- *   matter): all 120 pairs are identical as strings.
+ *   matter): all 121 pairs are identical as strings.
  * - AC-F24 (I-1b): save, then reload the saved file. `get_stats` with an explicit field list (every
  *   numeric key of `mainOutput`) and the `PlayerStat` pairs are identical before and after. There is
  *   no XML byte or structure comparison: `SaveDB` reorders sections, attributes and children.
@@ -14,9 +14,10 @@
  * handlers, engine); the explicit-field `get_stats` calls go through a real bridge client, because no
  * tool takes a field list.
  *
- * On a pin upgrade both are re-recorded from the new pin (tests/fixtures/builds/README.md): at PoB 0.25 the
- * fixture's recorded block is a vanilla 0.25 save's (no bridge), 120 pairs (0.25 adds Ward and the leech
- * totals), and the field list is regenerated with the script above.
+ * On a pin upgrade both are re-recorded from the new pin (tests/fixtures/builds/README.md): at PoB 0.26 the
+ * fixture's recorded block is a vanilla 0.26 save's (no bridge), 121 pairs (0.26 renames Darkness to Nightguard
+ * and adds ESPercentCost; 0.25 added Ward and the leech totals), and the field list is regenerated with the script
+ * above.
  */
 import fs from 'fs';
 import os from 'os';
@@ -32,7 +33,7 @@ import { readPin } from '../../src/engine/pinCheck';
 const REPO = path.resolve(__dirname, '..', '..');
 const GOLDEN = path.join(REPO, 'tests', 'fixtures', 'builds', 'grenadator.xml');
 const STAT_FIELDS = JSON.parse(fs.readFileSync(path.join(__dirname, 'golden-stat-fields.json'), 'utf8')) as string[];
-const GOLDEN_PAIR_COUNT = 120;
+const GOLDEN_PAIR_COUNT = 121;
 
 /** One attribute of an XML start tag, wherever it sits among the others. */
 function attr(tag: string, name: string): string | undefined {
@@ -96,7 +97,7 @@ engineDescribe('golden build save/reload (I-1a, I-1b)', () => {
     if (tmp) fs.rmSync(tmp, { recursive: true, force: true });
   }, 30000);
 
-  it('AC-F23: load the golden build, save it via lua_save_build; all 120 PlayerStat pairs are identical', async () => {
+  it('AC-F23: load the golden build, save it via lua_save_build; all 121 PlayerStat pairs are identical', async () => {
     const goldenPairs = playerStatPairs(read('grenadator.xml'));
     expect(goldenPairs).toHaveLength(GOLDEN_PAIR_COUNT);
     expect(new Set(goldenPairs.map((p) => p.split('=')[0])).size).toBe(GOLDEN_PAIR_COUNT);

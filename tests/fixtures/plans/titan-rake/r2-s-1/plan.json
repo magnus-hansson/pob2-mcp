@@ -107,7 +107,7 @@
               { "name": "Rake", "level": 16, "quality": 20, "enabled": true },
               { "name": "Deep Cuts II", "level": 1, "quality": 0, "enabled": true },
               { "name": "Momentum", "level": 1, "quality": 0, "enabled": true },
-              { "name": "Brutality III", "level": 1, "quality": 0, "enabled": true },
+              { "name": "Pure Brutality", "level": 1, "quality": 0, "enabled": true },
               { "name": "Heavy Swing", "level": 1, "quality": 0, "enabled": true },
               { "name": "Ancestral Call II", "level": 1, "quality": 0, "enabled": true }
             ]
@@ -127,7 +127,7 @@
               { "name": "Shield Wall", "level": 16, "quality": 20, "enabled": true },
               { "name": "Bleed III", "level": 1, "quality": 0, "enabled": true },
               { "name": "Deep Cuts II", "level": 1, "quality": 0, "enabled": true },
-              { "name": "Brutality III", "level": 1, "quality": 0, "enabled": true },
+              { "name": "Pure Brutality", "level": 1, "quality": 0, "enabled": true },
               { "name": "Heavy Swing", "level": 1, "quality": 0, "enabled": true },
               { "name": "Concentrated Area", "level": 1, "quality": 0, "enabled": true }
             ],
@@ -184,12 +184,6 @@
             "uptime": "map packs walk and run at you while Rake's bleed ticks on them, so most of a bleed counts as moving (an estimate); a pack that stops loses the extra 100% unless Herald of Blood's 59% aggravation lands; on a standing boss the same 100% comes from aggravation, Saitha's Spear's Rapid Assault stabs"
           },
           {
-            "option": "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
-            "value": "AVERAGE",
-            "producer": { "kind": "gem", "name": "Brutality III" },
-            "uptime": "Brutality III's 20% chance per hit to ignore physical damage reduction, averaged over hits as PoB does by default"
-          },
-          {
             "option": "multiplierRage",
             "value": 30,
             "producer": { "kind": "passive", "name": "Bestial Rage" },
@@ -238,7 +232,7 @@
         { "id": "m-reward-ngamahu", "kind": "reason", "text": "Act 4, Halls of the Dead, Ngamahu's Test: take +5% to Fire Resistance over +5 Strength, toward the capped resistances the endgame needs.", "source": "data:campaign/progress.json#q.act-4-halls-of-the-dead-ngamahu-s-test.options[1]" },
         { "id": "m-reward-goddess", "kind": "reason", "text": "Act 4, Abandoned Prison, the Goddess of Justice: take 30% increased Life Recovery from Flasks; neither option helps much here, since Blood Magic leaves no mana and Vaal Pact (see the gloves' trap) recovers life from leech alone, and the life option serves a player who later drops Atziri's Acuity.", "source": "data:campaign/progress.json#q.act-4-abandoned-prison-goddess-of-justice.options[0]" },
         { "id": "m-reward-seven-pillars", "kind": "reason", "text": "Interlude 2, Qimah, the Seven Pillars: take +5% to all Elemental Resistances, the most resistance any option gives, toward the capped resistances the endgame needs.", "source": "data:campaign/progress.json#q.interlude-2-qimah-seven-pillars.options[0]" },
-        { "id": "m-override-supports", "kind": "reason", "text": "PoB's support ranking puts Hourglass first for Rake, with Excise, Execrate and Expanse alike; Rake takes Brutality III, Heavy Swing and Ancestral Call II instead, because each of those four gives the supported skill a cooldown (8 to 10 seconds), which the skill used on every pack can't carry, and PoB's bleed figure, rated per bleed, never sees the cooldown.", "source": { "kind": "pob-data", "ref": "lookup_game_data mechanic \"Supported Skills have a Cooldown\" (Excise, Execrate, Expanse: 8 seconds; Hourglass: 10 seconds)" } },
+        { "id": "m-override-supports", "kind": "reason", "text": "PoB's support ranking puts Hourglass first for Rake, with Excise, Execrate and Expanse alike; Rake takes Pure Brutality, Heavy Swing and Ancestral Call II instead, because each of those four gives the supported skill a cooldown (8 to 10 seconds), which the skill used on every pack can't carry, and PoB's bleed figure, rated per bleed, never sees the cooldown.", "source": { "kind": "pob-data", "ref": "lookup_game_data mechanic \"Supported Skills have a Cooldown\" (Excise, Execrate, Expanse: 8 seconds; Hourglass: 10 seconds)" } },
         { "id": "m-override-momentum", "kind": "reason", "text": "PoB measures nothing from Momentum on Rake: its 'Moved 2m during Skill use?' option shows only for skills usable while moving, and Rake isn't one. Momentum stays, since Rake's slash follows its dash, and a 20% custom modifier stands for its 40% more on about half the uses; that share needs in-game testing.", "source": { "kind": "pob-data", "ref": "lookup_game_data gem \"Momentum\"; Modules/ConfigOptions.lua:484" } },
         { "id": "m-lever-crit", "kind": "reason", "text": "Crit stays unpulled: 60% increased critical hit chance with a 30% critical damage bonus added 16% to Rake on a budget-rung probe, but it takes two suffixes that the resistance caps, the amulet's melee levels and the Dexterity lines already hold.", "source": { "kind": "judgment", "ref": "D1-build's probe on b (pieces.md, row cr2-s-1-16)", "confidence": "M" } },
         { "id": "m-lever-shock", "kind": "reason", "text": "A reliable shock stays unpulled: Thunderous Leap is the only lightning hit, its shock on a Pinnacle boss isn't measured, and the leap's turn in the boss cycle is spent shattering the walls.", "source": { "kind": "judgment", "ref": "D1-build's lever check: no other lightning source in the skill groups; the boss rotation (skills.boss)", "confidence": "M" } },
@@ -365,7 +359,7 @@
               { "name": "Rake", "level": 20, "quality": 20, "enabled": true },
               { "name": "Deep Cuts II", "level": 1, "quality": 0, "enabled": true },
               { "name": "Momentum", "level": 1, "quality": 0, "enabled": true },
-              { "name": "Brutality III", "level": 1, "quality": 0, "enabled": true },
+              { "name": "Pure Brutality", "level": 1, "quality": 0, "enabled": true },
               { "name": "Heavy Swing", "level": 1, "quality": 0, "enabled": true },
               { "name": "Ancestral Call II", "level": 1, "quality": 0, "enabled": true }
             ]
@@ -385,7 +379,7 @@
               { "name": "Shield Wall", "level": 20, "quality": 20, "enabled": true },
               { "name": "Bleed III", "level": 1, "quality": 0, "enabled": true },
               { "name": "Deep Cuts II", "level": 1, "quality": 0, "enabled": true },
-              { "name": "Brutality III", "level": 1, "quality": 0, "enabled": true },
+              { "name": "Pure Brutality", "level": 1, "quality": 0, "enabled": true },
               { "name": "Heavy Swing", "level": 1, "quality": 0, "enabled": true },
               { "name": "Concentrated Area", "level": 1, "quality": 0, "enabled": true }
             ],
@@ -440,12 +434,6 @@
             "value": true,
             "producer": { "kind": "gem", "name": "Rake" },
             "uptime": "map packs walk and run at you while Rake's bleed ticks on them, so most of a bleed counts as moving (an estimate); a pack that stops loses the extra 100% unless Herald of Blood's 59% aggravation lands; on a standing boss the same 100% comes from aggravation, Saitha's Spear's Rapid Assault stabs"
-          },
-          {
-            "option": "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
-            "value": "AVERAGE",
-            "producer": { "kind": "gem", "name": "Brutality III" },
-            "uptime": "Brutality III's 20% chance per hit to ignore physical damage reduction, averaged over hits as PoB does by default"
           },
           {
             "option": "multiplierRage",
@@ -605,7 +593,7 @@
               { "name": "Rake", "level": 20, "quality": 20, "enabled": true },
               { "name": "Deep Cuts II", "level": 1, "quality": 0, "enabled": true },
               { "name": "Momentum", "level": 1, "quality": 0, "enabled": true },
-              { "name": "Brutality III", "level": 1, "quality": 0, "enabled": true },
+              { "name": "Pure Brutality", "level": 1, "quality": 0, "enabled": true },
               { "name": "Heavy Swing", "level": 1, "quality": 0, "enabled": true },
               { "name": "Ancestral Call II", "level": 1, "quality": 0, "enabled": true }
             ]
@@ -625,7 +613,7 @@
               { "name": "Shield Wall", "level": 20, "quality": 20, "enabled": true },
               { "name": "Bleed III", "level": 1, "quality": 0, "enabled": true },
               { "name": "Deep Cuts II", "level": 1, "quality": 0, "enabled": true },
-              { "name": "Brutality III", "level": 1, "quality": 0, "enabled": true },
+              { "name": "Pure Brutality", "level": 1, "quality": 0, "enabled": true },
               { "name": "Heavy Swing", "level": 1, "quality": 0, "enabled": true },
               { "name": "Concentrated Area", "level": 1, "quality": 0, "enabled": true }
             ],
@@ -688,12 +676,6 @@
             "value": true,
             "producer": { "kind": "gem", "name": "Rake" },
             "uptime": "map packs walk and run at you while Rake's bleed ticks on them, so most of a bleed counts as moving (an estimate); a pack that stops loses the extra 100% unless Herald of Blood's 59% aggravation lands; on a standing boss the same 100% comes from aggravation, Saitha's Spear's Rapid Assault stabs"
-          },
-          {
-            "option": "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
-            "value": "AVERAGE",
-            "producer": { "kind": "gem", "name": "Brutality III" },
-            "uptime": "Brutality III's 20% chance per hit to ignore physical damage reduction, averaged over hits as PoB does by default"
           },
           {
             "option": "multiplierRage",

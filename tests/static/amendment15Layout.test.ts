@@ -158,12 +158,14 @@ const A8D735C_WITHOUT_PATHS: Record<string, string> = {
 };
 
 /**
- * The references whose PoB citations the pin upgrade to v0.25.0 (PoE2 1.0, 2026-12-11) re-cited, with their hash since
- * (the same normalization): patterns.md's PoB lines and the 1.0 figures its entries quote moved. Its `a8d735c` hash above
- * is kept for the record.
+ * The references whose PoB citations the pin upgrades re-cited, with their hash since (the same normalization): at
+ * v0.25.0 (PoE2 1.0, 2026-12-11) patterns.md's PoB lines and the 1.0 figures its entries quote moved; at v0.26.0
+ * (2026-12-14) its PoB lines moved again, and lookups.md's tier example took 1.0's maximum Life tiers on boots. Their
+ * `a8d735c` hashes above are kept for the record.
  */
 const PIN_RECITED: Record<string, string> = {
-  'patterns.md': 'bd4e2df3558dd4c7a9f82851e3bf9429159ecf4b1e0b02016eb73a6fc886d051',
+  'patterns.md': 'c2c1bb3142a53fd909c00b12d87f2397eb1e76ae04fb20ac94f5f871013d83ff',
+  'lookups.md': '022e5d83d35790845a2499c064e2d4c3473038b89855020fc2bbea34e8c08470',
 };
 
 /**

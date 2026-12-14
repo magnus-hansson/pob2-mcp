@@ -56,7 +56,13 @@ const LEFT_OUT: Readonly<Record<string, readonly string[]>> = {
     'FullyBrokenArmourIncreasesAllDamageFromHits', 'IgnoreColdResistance', 'IgnoreElementalResistances',
     'IgnoreEnemyArmour', 'IgnoreEnemyImpalePhysicalDamageReduction', 'IgnoreEnemyPhysicalDamageReduction',
     'IgnoreFireResistance', 'IgnoreLightningResistance', 'PartialIgnoreEnemyPhysicalDamageReduction',
-    'reduceEnemyBlock'],
+    'reduceEnemyBlock',
+    // PoB 0.26: "Withered you inflict also increases Chaos Hit damage taken" (ModParser.lua:4487), on the enemy
+    'WitheredAddsChaosHitDamageTaken'],
+  // Guard, which absorbs hit damage before life and energy shield (Modules/CalcDefence.lua's Guard block), the three
+  // names PoB 0.26 adds (ModParser.lua:2650-2654), left out as DEFENCE_MODS leaves Guard's own names (GuardAbsorbRate,
+  // GuardAbsorbLimit, which DEFENCE_WORD doesn't catch) out: whether a custom Guard line is a defence line is open
+  guard: ['GuardFromLifeFlaskRecovery', 'GuardFromManaFlaskRecovery', 'GuardMaximumBasedOnEnergyShield'],
   // a totem's, a corpse's or an ice crystal's
   others: ['CorpseLife', 'IceCrystalLife', 'TotemChaosResist', 'TotemColdResist', 'TotemElementalResist',
     'TotemElementalResistMax', 'TotemFireResist', 'TotemLife', 'TotemLightningResist', 'TotemPhysicalResist'],

@@ -1,6 +1,6 @@
 # Uniques: the rule changers
 
-The rule-changer index's unique file (amendment 8, D-401), written from the pinned Path of Building 2 (v0.25.0) game
+The rule-changer index's unique file (amendment 8, D-401), written from the pinned Path of Building 2 (v0.26.0) game
 text. One block per unique that changes how a standard mechanic works; a unique with no rule change has no block,
 and uniques PoB marks no longer obtainable are left out. Grep it by mechanic or family; never read it whole.
 
@@ -39,7 +39,7 @@ not evidence that players build around it.
 ### Igniferis (Amulet, level 1)
 - Id: igniferis
 - Rule: Life Regeneration no longer heals continuously; every 4 seconds it heals in one pulse instead.
-- Lines: "Life Recovery from Regeneration is not applied", "Every 4 seconds, Recover 1 Life for every 0.2 Life Recovery per second from Regeneration"
+- Lines: "Life Recovery from Regeneration is not applied", "Every 4 seconds, Recover 4 Life for every 0.2 Life Recovery per second from Regeneration"
 - Creates: none | Pays off on: recovery
 - Penalties: "Life Recovery from Regeneration is not applied"
 - PoB models it: partly — a compile measures only part of what it adds
@@ -49,7 +49,7 @@ not evidence that players build around it.
 - Rule: Skills cost Divinity, made from your Energy Shield, instead of Mana or Life, and all damage is taken from Mana before Life.
 - Lines: "100% of Damage is taken from Mana before Life", "Cannot have Energy Shield", "Convert 100% of maximum Energy Shield to maximum Divinity", "Skills Cost Divinity instead of Mana or Life"
 - Creates: none | Pays off on: mana, energy-shield
-- Penalties: "Cannot have Energy Shield", "20% reduced maximum Divinity per Corrupted Item Equipped"
+- Penalties: "Cannot have Energy Shield", "50% reduced maximum Divinity per Corrupted Item Equipped"
 - PoB models it: partly — a compile measures only part of what it adds
 
 ### Ligurium Talisman (Amulet, level 35)
@@ -95,7 +95,7 @@ not evidence that players build around it.
 ### Bijouborne (Belt, level 44)
 - Id: bijouborne
 - Rule: The belt has two more Charm slots and grants Cast on Charm Use, so Charms trigger Spells.
-- Lines: "Grants Skill: Level (1-20) Cast on Charm Use", "+2 Charm Slots"
+- Lines: "Grants Skill: Level (1-20) Cast on Charm Use", "Has +2 Charm Slots"
 - Creates: charm | Pays off on: none
 - Penalties: "(10-50)% reduced Charm Effect Duration"
 - PoB models it: yes
@@ -255,12 +255,12 @@ not evidence that players build around it.
 ### Bristleboar (Body Armour, level 1)
 - Id: bristleboar
 - Rule: You gain Rage when enemies Hit you, more on Critical Hits.
-- Lines: "Gain 5 Rage when Hit by an Enemy", "Gain 10 Rage when Critically Hit by an Enemy"
+- Lines: "Gain 5 Rage when Hit by an Enemy", "Gain 30 Rage when Critically Hit by an Enemy"
 - Creates: rage | Pays off on: none
 - Penalties: "50% reduced Evasion Rating"
 - PoB models it: partly — a compile measures only part of what it adds
 
-### Cloak of Defiance (Body Armour, level 65)
+### Cloak of Defiance (Body Armour, level 61)
 - Id: cloak-of-defiance
 - Rule: Half of the damage you take comes from Mana before Life.
 - Lines: "50% of Damage is taken from Mana before Life"
@@ -276,10 +276,10 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: partly — a compile measures only part of what it adds
 
-### Couture of Crimson (Body Armour, level 52)
+### Couture of Crimson (Body Armour, level 54)
 - Id: couture-of-crimson
 - Rule: Life Leech can take you above your maximum Life.
-- Lines: "Life Leech can Overflow Maximum Life"
+- Lines: "Life Leech can Overflow maximum Life"
 - Creates: life | Pays off on: leech
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
@@ -308,7 +308,7 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: partly — a compile measures only part of what it adds
 
-### Geofri's Sanctuary (Body Armour, level 65)
+### Geofri's Sanctuary (Body Armour, level 61)
 - Id: geofris-sanctuary
 - Rule: Your maximum Energy Shield is set by your Strength and can't be converted, and you have Zealot's Oath.
 - Lines: "Your maximum Energy Shield is equal to (200-300)% of your Strength", "Maximum Energy Shield cannot be Converted", "Zealot's Oath"
@@ -361,7 +361,7 @@ not evidence that players build around it.
 - Rule: Your Charms use no charges.
 - Lines: "Charms use no Charges"
 - Creates: charm | Pays off on: none
-- Penalties: "-17% to Chaos Resistance"
+- Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
 ### Prayers for Rain (Body Armour, level 28)
@@ -401,10 +401,10 @@ not evidence that players build around it.
 - Rule: You can't use Life Flasks; instead non-unique Life Flasks apply their effects constantly.
 - Lines: "Cannot use Life Flasks", "Non-Unique Life Flasks apply their Effects constantly"
 - Creates: recovery | Pays off on: flask
-- Penalties: "-10% to Fire Resistance", "Cannot use Life Flasks", "Recovery from Life Flasks cannot be Instant", "Recovery from your Life Flasks cannot be applied to anything other than you", "(40-60)% less Life Flask Recovery"
+- Penalties: "-10% to Fire Resistance", "Cannot use Life Flasks", "Recovery from Life Flasks cannot be Instant", "Recovery from your Life Flasks cannot be applied to anything other than you", "(60-70)% less Life Flask Recovery"
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
-### Sacrosanctum (Body Armour, level 68)
+### Sacrosanctum (Body Armour, level 67)
 - Id: sacrosanctum
 - Rule: Damage you take that is Recouped as Life is also Recouped as Energy Shield.
 - Lines: "Damage taken Recouped as Life is also Recouped as Energy Shield"
@@ -420,7 +420,7 @@ not evidence that players build around it.
 - Penalties: "-15% to Cold Resistance"
 - PoB models it: partly — a compile measures only part of what it adds
 
-### Silks of Veneration (Body Armour, level 68)
+### Silks of Veneration (Body Armour, level 73)
 - Id: silks-of-veneration
 - Rule: Your current Energy Shield also grants Elemental damage reduction.
 - Lines: "Current Energy Shield also grants Elemental Damage reduction"
@@ -444,7 +444,7 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
-### The Auspex (Body Armour, level 65)
+### The Auspex (Body Armour, level 61)
 - Id: the-auspex
 - Rule: Your chance to Deflect is Lucky while on Low Life.
 - Lines: "Chance to Deflect is Lucky while on Low Life"
@@ -468,7 +468,7 @@ not evidence that players build around it.
 - Penalties: "Damage over Time bypasses your Energy Shield"
 - PoB models it: yes
 
-### The Coming Calamity (Body Armour, level 65)
+### The Coming Calamity (Body Armour, level 61)
 - Id: the-coming-calamity
 - Rule: Enemies in your Presence have no Elemental Resistances.
 - Lines: "Enemies in your Presence have no Elemental Resistances"
@@ -524,7 +524,7 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: partly — a compile measures only part of what it adds
 
-### Yriel's Fostering (Body Armour, level 52)
+### Yriel's Fostering (Body Armour, level 54)
 - Id: yriels-fostering
 - Rule: You can have two Companions of different types.
 - Lines: "You can have two Companions of different types"
@@ -548,7 +548,7 @@ not evidence that players build around it.
 - Penalties: "-(12-6)% to amount of Damage Prevented by Deflection"
 - PoB models it: yes
 
-### Beetlebite (Boots, level 52)
+### Beetlebite (Boots, level 54)
 - Id: beetlebite
 - Rule: Enemies entering your Presence have your Bleeding on them Aggravated.
 - Lines: "Aggravate Bleeding on Enemies when they Enter your Presence"
@@ -644,7 +644,7 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: yes
 
-### Death Articulated (Gloves, level 65)
+### Death Articulated (Gloves, level 61)
 - Id: death-articulated
 - Rule: Rage no longer decays and regenerates 5 per second, while you lose 5% of your Life per second.
 - Lines: "Regenerate 5 Rage per second", "No Inherent loss of Rage"
@@ -662,13 +662,13 @@ not evidence that players build around it.
 
 ### Dreadfist (Gloves, level 27)
 - Id: dreadfist
-- Rule: Critical Hits inflict Impale, but can't extract it.
-- Lines: "Critical Hits inflict Impale", "Critical Hits cannot Extract Impale"
+- Rule: Your Critical Hits Impale.
+- Lines: "Critical Hits Impale"
 - Creates: none | Pays off on: crit
-- Penalties: "Critical Hits cannot Extract Impale"
+- Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
-### Empire's Grasp (Gloves, level 52)
+### Empire's Grasp (Gloves, level 54)
 - Id: empires-grasp
 - Rule: Your Knockback pulls enemies toward you instead.
 - Lines: "Knockback direction is reversed"
@@ -676,7 +676,7 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: yes
 
-### Essentia Sanguis (Gloves, level 52)
+### Essentia Sanguis (Gloves, level 54)
 - Id: essentia-sanguis
 - Rule: Your Life Leech leeches Energy Shield instead.
 - Lines: "Life Leech is Converted to Energy Shield Leech"
@@ -740,7 +740,7 @@ not evidence that players build around it.
 - Penalties: "(10-15)% reduced Attack and Cast Speed"
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
-### Leopold's Applause (Gloves, level 52)
+### Leopold's Applause (Gloves, level 54)
 - Id: leopolds-applause
 - Rule: Your Hits can Penetrate Elemental Resistances down to -50%.
 - Lines: "Your Hits can Penetrate Elemental Resistances down to a minimum of -50%"
@@ -766,8 +766,8 @@ not evidence that players build around it.
 
 ### Nightscale (Gloves, level 45)
 - Id: nightscale
-- Rule: You regenerate Mana only if you dealt a Critical Hit recently, and much faster when you did.
-- Lines: "150% increased Mana Regeneration Rate if you've dealt a Critical Hit Recently", "Cannot Regenerate Mana if you haven't dealt a Critical Hit Recently"
+- Rule: You regenerate Mana only if you dealt a Critical Hit recently, and faster when you did.
+- Lines: "100% increased Mana Regeneration Rate if you've dealt a Critical Hit Recently", "Cannot Regenerate Mana if you haven't dealt a Critical Hit Recently"
 - Creates: mana | Pays off on: on-crit
 - Penalties: "Cannot Regenerate Mana if you haven't dealt a Critical Hit Recently"
 - PoB models it: yes
@@ -847,7 +847,7 @@ not evidence that players build around it.
 ### Corona of the Red Sun (Helmet, level 36)
 - Id: corona-of-the-red-sun
 - Rule: When you Leech Life from your Hits, allies in your Presence Leech as much.
-- Lines: "Leeching Life from your Hits causes Allies in your Presence to also Leech the same amount of Life"
+- Lines: "Leeching Life from your Hits causes Allies in your Presence to", "also Leech the same amount of Life"
 - Creates: none | Pays off on: leech
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
@@ -916,7 +916,7 @@ not evidence that players build around it.
 - Penalties: "-1 to all Attributes per Level"
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
-### Heatshiver (Helmet, level 52)
+### Heatshiver (Helmet, level 54)
 - Id: heatshiver
 - Rule: You gain Cold damage as extra Fire damage by the Chill magnitude on the enemy.
 - Lines: "Gain 1% of Cold damage as Extra Fire damage per 1% Chill Magnitude on enemy"
@@ -932,7 +932,7 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: yes
 
-### Indigon (Helmet, level 65)
+### Indigon (Helmet, level 61)
 - Id: indigon
 - Rule: Spells deal more damage, and skills cost more, by the Mana you spent recently, and only Regeneration can recover your Mana.
 - Lines: "(10-15)% increased Spell damage for each 200 total Mana you have Spent Recently", "Mana Recovery other than Regeneration cannot Recover Mana"
@@ -972,7 +972,7 @@ not evidence that players build around it.
 - Penalties: "Cannot have Energy Shield"
 - PoB models it: yes
 
-### Mind of the Council (Helmet, level 65)
+### Mind of the Council (Helmet, level 61)
 - Id: mind-of-the-council
 - Rule: Attacks cost part of your maximum Mana and gain Lightning damage from it.
 - Lines: "Attacks cost an additional 6% of your maximum Mana", "Attacks have Added maximum Lightning Damage equal to (6-9)% of maximum Mana"
@@ -1004,7 +1004,7 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: yes
 
-### The Bringer of Rain (Helmet, level 52)
+### The Bringer of Rain (Helmet, level 54)
 - Id: the-bringer-of-rain
 - Rule: You can't use a Body Armour; the helmet takes its place, with four Augment sockets that grant Body Armour bonuses, and you can wield Two-Handed weapons in one hand.
 - Lines: "Can't use Body Armour", "You can wield Two-Handed Axes, Maces and Swords in one hand", "This item gains bonuses from Socketed Items as though it was a Body Armour", "Has 4 Augment Sockets"
@@ -1102,8 +1102,8 @@ not evidence that players build around it.
 
 ### Blackflame (Ring, level 20)
 - Id: blackflame
-- Rule: Your Ignites deal Chaos damage instead of Fire, and your Withered never expires on Ignited enemies and also raises their Fire damage taken.
-- Lines: "Ignite you inflict deals Chaos Damage instead of Fire Damage", "Withered you inflict also increases Fire Damage taken", "Withered does not expire on Enemies Ignited by you"
+- Rule: Your Ignites deal Chaos damage instead of Fire, and your Withered never expires on Ignited enemies and also raises the Fire Hit damage they take.
+- Lines: "Ignite you inflict deals Chaos Damage instead of Fire Damage", "Withered you inflict also increases Fire Hit Damage Taken", "Withered does not expire on Enemies Ignited by you"
 - Creates: none | Pays off on: ignite
 - Penalties: "(60-75)% reduced Ignite Duration on Enemies"
 - PoB models it: partly — a compile measures only part of what it adds
@@ -1135,7 +1135,7 @@ not evidence that players build around it.
 ### Cracklecreep (Ring, level 8)
 - Id: cracklecreep
 - Rule: Your Ignites spread to enemies that stay near the Ignited one.
-- Lines: "Ignites you inflict spread to other Enemies that stay within 1.5 metres for 1 second"
+- Lines: "Ignites you inflict spread to other Enemies that", "stay within 1.5 metres for 0.5 seconds"
 - Creates: ignite | Pays off on: none
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
@@ -1222,8 +1222,8 @@ not evidence that players build around it.
 
 ### The Taming (Ring, level 42)
 - Id: the-taming
-- Rule: Wind skills that Elemental Ground can boost count as boosted by Ignited, Shocked and Chilled Ground at once.
-- Lines: "Wind Skills which can be boosted by Elemental Ground Surfaces can be boosted by multiple Elemental Ground Surfaces", "Wind Skills which can be boosted by Elemental Ground Surfaces count", "as being boosted by Ignited, Shocked, and Chilled Ground"
+- Rule: Wind skills that Elemental Ground can boost have a chance to count as boosted by each of Ignited, Shocked and Chilled Ground.
+- Lines: "Wind Skills which can be boosted by Elemental Ground Surfaces have:", "(25-50)% chance to count as being boosted by Ignited Ground,", "(25-50)% chance to count as being boosted by Shocked Ground,", "(25-50)% chance to count as being boosted by Chilled Ground"
 - Creates: none | Pays off on: none
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
@@ -1270,13 +1270,13 @@ not evidence that players build around it.
 
 ### Bloodbarrier (Shield, level 16)
 - Id: bloodbarrier
-- Rule: Blocking inflicts Corrupted Blood that deals half your maximum Life as Physical damage per second.
-- Lines: "Inflict Corrupted Blood for 5 seconds on Block, dealing 50% of your maximum Life as Physical damage per second"
+- Rule: Blocking inflicts Corrupted Blood based on twice your maximum Life.
+- Lines: "Inflict Corrupted Blood equal to 200% of your maximum Life when you Block"
 - Creates: none | Pays off on: block, life
 - Penalties: none
-- PoB models it: yes
+- PoB models it: no — a compile measures what it gives up, not what it adds
 
-### Calgyra's Arc (Shield, level 52)
+### Calgyra's Arc (Shield, level 54)
 - Id: calgyras-arc
 - Rule: Your Parry has infinite range.
 - Lines: "Infinite Parry Range"
@@ -1284,7 +1284,7 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: yes
 
-### Chernobog's Pillar (Shield, level 65)
+### Chernobog's Pillar (Shield, level 61)
 - Id: chernobogs-pillar
 - Rule: You gain damage as extra Fire damage by your chance to Block.
 - Lines: "Gain 1% of damage as Fire damage per 1% Chance to Block"
@@ -1302,11 +1302,11 @@ not evidence that players build around it.
 
 ### Feathered Fortress (Shield, level 26)
 - Id: feathered-fortress
-- Rule: Raising the shield doesn't slow your movement.
-- Lines: "No Movement Speed Penalty while Shield is Raised"
+- Rule: Blocking skills don't slow your movement.
+- Lines: "No Movement Speed Penalty from Blocking Skills"
 - Creates: none | Pays off on: block
 - Penalties: none
-- PoB models it: yes
+- PoB models it: no — a compile measures what it gives up, not what it adds
 
 ### Kaltenhalt (Shield, level 22)
 - Id: kaltenhalt
@@ -1342,8 +1342,8 @@ not evidence that players build around it.
 
 ### Redblade Banner (Shield, level 33)
 - Id: redblade-banner
-- Rule: Enemies in your Presence count as having double Power.
-- Lines: "Enemies in your Presence count as having double Power"
+- Rule: Changes the Power that enemies in your Presence count as having; PoB's data names this line only by its mod id.
+- Lines: "UniqueEnemiesInPresenceMonsterPower1"
 - Creates: none | Pays off on: none
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
@@ -1375,7 +1375,7 @@ not evidence that players build around it.
 ### Window to Paradise (Shield, level 16)
 - Id: window-to-paradise
 - Rule: While the shield is raised, enemies in front of you take Elemental Exposure.
-- Lines: "Inflict Elemental Exposure to Enemies 3 metres in front of you", "for 4 seconds, every 0.25 seconds while raised"
+- Lines: "Inflict Elemental Exposure to enemies 3 metres in front of you", "for 4 seconds, every 0.25 seconds while Raised"
 - Creates: exposure | Pays off on: block
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
@@ -1398,11 +1398,11 @@ not evidence that players build around it.
 
 ### Rathpith Globe (Focus, level 75)
 - Id: rathpith-globe
-- Rule: Non-Channelling Spells cost 6% of your maximum Life and gain damage and Critical Hit chance from it.
-- Lines: "Non-Channelling Spells cost an additional 6% of your maximum Life", "Non-Channelling Spells have 3% increased Critical Hit Chance per 100 maximum Life", "Non-Channelling Spells deal 6% increased Damage per 100 maximum Life"
+- Rule: Non-Channelling Spells cost 6% of your maximum Life, and Non-Channelling Skills gain Spell damage and Spell Critical Hit chance from it.
+- Lines: "Non-Channelling Spells cost an additional 6% of your maximum Life", "Non-Channelling Skills have 3% increased Spell Critical Hit Chance per 100 maximum Life", "Non-Channelling Skills deal 6% increased Spell Damage per 100 maximum Life"
 - Creates: none | Pays off on: life
 - Penalties: none
-- PoB models it: yes
+- PoB models it: partly — a compile measures only part of what it adds
 
 ### Serpent's Lesson (Focus, level 22)
 - Id: serpents-lesson
@@ -1535,7 +1535,7 @@ not evidence that players build around it.
 ### Arakaali's Gift (Charm, level 24)
 - Id: arakaalis-gift
 - Rule: Using the Charm recovers Life from your Mana Flask's recovery and Mana from your Life Flask's.
-- Lines: "Recover Life equal to (15-20)% of Mana Flask's Recovery Amount when used", "Recover Mana equal to (15-20)% of Life Flask's Recovery Amount when used"
+- Lines: "Recover Life equal to (40-60)% of Mana Flask's Recovery Amount when used", "Recover Mana equal to (15-20)% of Life Flask's Recovery Amount when used"
 - Creates: recovery | Pays off on: flask
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
@@ -1609,7 +1609,7 @@ not evidence that players build around it.
 - Rule: During the Flask's effect, Mana recovery from Flasks can exceed your maximum Mana, but you lose Life without Runic Ward.
 - Lines: "Mana Recovery from Flasks can Overflow maximum Mana during Effect"
 - Creates: mana | Pays off on: flask, ward
-- Penalties: "70% reduced Recovery rate", "(50-60)% reduced Charges", "Lose 5% Life per second while you have no Runic Ward during Effect"
+- Penalties: "70% reduced Recovery rate", "(50-60)% reduced maximum Charges", "Lose 5% Life per second while you have no Runic Ward during Effect"
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
 ### Ironbound (Bow, level 11)
@@ -1620,7 +1620,7 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: partly — a compile measures only part of what it adds
 
-### Lioneye's Glare (Bow, level 65)
+### Lioneye's Glare (Bow, level 61)
 - Id: lioneyes-glare
 - Rule: Repeatable Attacks with the bow Repeat two more times when no enemies are in your Presence.
 - Lines: "Repeatable Attacks with this Bow Repeat +2 times if no enemies are in your Presence"
@@ -1660,28 +1660,28 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: yes
 
-### Rampart Raptor (Crossbow, level 1)
+### Rampart Raptor (Crossbow, level 5)
 - Id: rampart-raptor
 - Rule: Crossbow Attacks don't spend bolts while you have Reloaded recently.
 - Lines: "Bolts fired by Crossbow Attacks have 100% chance to not expend Ammunition if you've Reloaded Recently"
 - Creates: ammunition | Pays off on: none
-- Penalties: "30% reduced Reload Speed"
+- Penalties: "30% reduced Reload speed"
 - PoB models it: yes
 
 ### Redemption (Crossbow, level 65)
 - Id: redemption
 - Rule: The crossbow can't load or fire Ammunition, and Grenade skills build Explosive Rhythm toward Explosive Fervour.
-- Lines: "Cannot load or fire Ammunition", "Gain 1 Explosive Rhythm every (2-3) times you use a Grenade Skill", "Remove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds"
+- Lines: "Cannot load or fire Ammunition", "Gain 1 Explosive Rhythm every (1-2) time you use a Grenade Skill", "Remove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds"
 - Creates: none | Pays off on: none
 - Penalties: "Cannot load or fire Ammunition", "Hits with this Weapon have no Critical Damage Bonus", "(20-40)% reduced Cooldown Recovery Rate"
 - PoB models it: partly — a compile measures only part of what it adds
 
-### The Last Lament (Crossbow, level 77)
+### The Last Lament (Crossbow, level 75)
 - Id: the-last-lament
 - Rule: Kills can load a bolt into every Crossbow skill, and you can sacrifice Life to keep your last bolt.
 - Lines: "(10-20)% chance to load a bolt into all Crossbow skills on Kill", "Sacrifice 300 Life to not consume the last bolt when firing"
 - Creates: none | Pays off on: on-kill, life
-- Penalties: "(40-60)% reduced Reload Speed"
+- Penalties: "(40-60)% reduced Reload speed"
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
 ### Frostbreath (One Hand Mace, level 10)
@@ -1694,13 +1694,13 @@ not evidence that players build around it.
 
 ### Nebuloch (One Hand Mace, level 33)
 - Id: nebuloch
-- Rule: Attacks consume an Endurance Charge to Critically Hit, and each Endurance Charge deals you Chaos damage.
-- Lines: "Attacks consume an Endurance Charge to Critically Hit"
+- Rule: Damaging Attacks consume an Endurance Charge to Critically Hit, and each Endurance Charge deals you Chaos damage.
+- Lines: "Damaging Attacks which do not already consume Endurance Charges consume an Endurance Charges if able to Critically Hit"
 - Creates: crit | Pays off on: endurance-charge
 - Penalties: "Take 100 Chaos damage per second per Endurance Charge"
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
-### Olrovasara (One Hand Mace, level 65)
+### Olrovasara (One Hand Mace, level 61)
 - Id: olrovasara
 - Rule: Hitting an enemy raises the mace's maximum added Lightning damage by the enemy's Power for 20 seconds.
 - Lines: "On Hitting an enemy, gains maximum added Lightning damage equal to", "the enemy's Power for 20 seconds, up to a total of 500"
@@ -1742,11 +1742,11 @@ not evidence that players build around it.
 
 ### Marohi Erqi (Two Hand Mace, level 60)
 - Id: marohi-erqi
-- Rule: The maul Crushes enemies on Hit and Heavy Stuns enemies on Full Life.
-- Lines: "Crushes Enemies on Hit", "Heavy Stuns Enemies that are on Full Life"
+- Rule: The maul Crushes enemies on Hit and Heavy Stuns targets with Opening Blows.
+- Lines: "Crushes Enemies on Hit", "Heavy Stuns targets with Opening Blows"
 - Creates: stun | Pays off on: none
 - Penalties: "+150 Strength Requirement", "-(300-200) to Accuracy Rating", "35% reduced Attack Speed"
-- PoB models it: yes
+- PoB models it: partly — a compile measures only part of what it adds
 
 ### Quecholli (Two Hand Mace, level 38)
 - Id: quecholli
@@ -1844,7 +1844,7 @@ not evidence that players build around it.
 - Penalties: "No Physical Damage"
 - PoB models it: no — a compile measures what it gives up, not what it adds
 
-### Spire of Ire (Spear, level 65)
+### Spire of Ire (Spear, level 61)
 - Id: spire-of-ire
 - Rule: Life Leech recovers from your Chaos damage instead of your Physical damage.
 - Lines: "Life Leech recovers based on your Chaos damage instead of Physical damage"
@@ -1854,11 +1854,11 @@ not evidence that players build around it.
 
 ### Splinter of Lorrata (Spear, level 1)
 - Id: splinter-of-lorrata
-- Rule: The spear always Poisons on Hit, and any number of its Poisons can affect a target, but you deal no Elemental damage.
-- Lines: "Any number of Poisons from this Weapon can affect a target at the same time", "Always Poison on Hit with this weapon"
+- Rule: The spear always Poisons on Hit and its Poison is Necrotic, but you deal no Elemental damage.
+- Lines: "Always Poison on Hit with this weapon", "Poison inflicted with this weapon is Necrotic"
 - Creates: poison | Pays off on: none
 - Penalties: "Deal no Elemental Damage"
-- PoB models it: yes
+- PoB models it: partly — a compile measures only part of what it adds
 
 ### The Ordained (Spear, level 79)
 - Id: the-ordained
@@ -1884,7 +1884,7 @@ not evidence that players build around it.
 - Penalties: none
 - PoB models it: yes
 
-### Collapsing Horizon (Staff, level 65)
+### Collapsing Horizon (Staff, level 61)
 - Id: collapsing-horizon
 - Rule: Trigger skills refund half the Energy they spend.
 - Lines: "Trigger skills refund half of Energy spent"
@@ -1911,7 +1911,7 @@ not evidence that players build around it.
 ### The Burden of Shadows (Staff, level 56)
 - Id: the-burden-of-shadows
 - Rule: Skills cost Life instead of Mana, and gain Chaos damage from their Life cost.
-- Lines: "Skill Mana Costs Converted to Life Costs", "Skills gain 1% of Damage as Chaos Damage per 3 Life Cost"
+- Lines: "Skill Mana Costs Converted to Life Costs", "Skills Gain 1% of Damage as Chaos Damage per 3 Life Cost"
 - Creates: damage-conversion | Pays off on: life
 - Penalties: none
 - PoB models it: yes
@@ -1919,7 +1919,7 @@ not evidence that players build around it.
 ### The Searing Touch (Staff, level 16)
 - Id: the-searing-touch
 - Rule: Your Ignites spread to enemies that stay near the Ignited one.
-- Lines: "Ignites you inflict spread to other Enemies that stay within 1.5 metres for 1 second"
+- Lines: "Ignites you inflict spread to other Enemies that", "stay within 1.5 metres for 0.5 seconds"
 - Creates: ignite | Pays off on: none
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
@@ -1959,7 +1959,7 @@ not evidence that players build around it.
 ### Enezun's Charge (Wand, level 16)
 - Id: enezuns-charge
 - Rule: Consuming a Corpse may leave it in place.
-- Lines: "25% chance to not destroy Corpses when Consuming Corpses"
+- Lines: "25% chance to not destroy Corpses when Consuming them"
 - Creates: corpse | Pays off on: none
 - Penalties: none
 - PoB models it: no — a compile measures what it gives up, not what it adds
@@ -1982,8 +1982,8 @@ not evidence that players build around it.
 
 ### Runeseeker's Call (Wand, level 65)
 - Id: runeseekers-call
-- Rule: Only Runes can be socketed in the wand, and their effect is tripled.
-- Lines: "Only Runes can be Socketed in this item", "200% increased effect of Socketed Runes"
+- Rule: Only Runes can be socketed in the wand, and their effect is doubled.
+- Lines: "Only Runes can be Socketed in this item", "100% increased effect of Socketed Runes"
 - Creates: none | Pays off on: socket
 - Penalties: none
 - PoB models it: yes

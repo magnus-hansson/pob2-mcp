@@ -574,7 +574,8 @@ engineDescribe('M2: ranker amendments (WU-34, C-47)', () => {
             if node.ascendancyName == asc and node.isNotable and treeNode and treeNode.isMultipleChoiceVariant and not build.spec.allocNodes[id] then
               local options = {}
               for _, o in ipairs(treeNode.options or {}) do options[#options + 1] = { id = o.effectId, name = o.name } end
-              out[#out + 1] = { id = id, name = node.name, lines = #(node.sd or {}), options = options }
+              -- Its own lines are its stats: PoB 0.26 caches its options' names and lines in its sd, for display.
+              out[#out + 1] = { id = id, name = node.name, lines = #(treeNode.stats or {}), options = options }
             end
           end
           return out`);

@@ -98,7 +98,8 @@
 -- - `targets {ehp, maxHit}`: the toughness targets. The TotalEHP share of maxLoss and the maxHit guard no longer judge a
 --   move: a swap, a rebuild or a free refill is legal only when its TotalEHP and lowest maximum hit are at or above
 --   the targets. After a refill that misses one, the repair: free the allocated branch (a node and its dependants in the
---   refilled tree) outside the protected nodes, and outside what an earlier repair step added, with the least
+--   refilled tree) outside the protected nodes, outside what an earlier repair step added, and holding up no node of a
+--   protectFor loadout's tree (with what the move removed), with the least
 --   first-stat loss per point (each node's own measured value, as the swap's refill counts it), and add, PoB
 --   recomputing every path after each pick, the unallocated nodes whose paths fit with the most gain on the failing
 --   targets per first-stat loss: a node's gain on each failing target as a share of that target's gap (EHP and max hit
@@ -1701,6 +1702,23 @@ local function measure_call(params, ctx)
   local origCounts = start_counts(spec, orig)
   local scratch
 
+  -- A repair step's branch is held as the weakest list holds a swap's: one whose removal, with what the move already
+  -- removed from the loadout's tree, would cut off a node a protect_for loadout's tree holds is left in place (both
+  -- repairs; a step's freed points otherwise took a path a later rung builds on, as PoB 0.26's requirements first made
+  -- the attribute repair run on the fifteen-stage ladder's m).
+  local function cuts_later_rung(R, set)
+    if #trees < 2 then return false end
+    local removed = {}
+    for id in pairs(orig) do
+      if not R[id] then removed[id] = true end
+    end
+    for id in pairs(set) do removed[id] = true end
+    for _, t in ipairs(trees) do
+      if t.name and disconnected(t.spec, t.alloc, removed, t.before) then return true end
+    end
+    return false
+  end
+
   -- D-463: the stricter start rule try_swap checks a tree against, when a socketed jewel opens a start.
   ctx.origUnreached = trees[1].before
   ctx.jewelStarts = #jewel_starts(spec, allocSet, {}) > 0 or #BuildOps.variant_starts(spec, allocSet, {}) > 0
@@ -1778,6 +1796,7 @@ local function measure_call(params, ctx)
             end
           end
           if ok and disconnected(scratch, R, set, before) then ok = false end
+          if ok and cuts_later_rung(R, set) then ok = false end
           if ok then
             local value = 0
             for d in pairs(set) do
@@ -1988,6 +2007,7 @@ local function measure_call(params, ctx)
             if fixed(d) then ok = false; break end
           end
           if ok and disconnected(scratch, R, set, before) then ok = false end
+          if ok and cuts_later_rung(R, set) then ok = false end
           if ok then
             local value = 0
             for d in pairs(set) do

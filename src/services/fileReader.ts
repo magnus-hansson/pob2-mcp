@@ -50,6 +50,11 @@ export interface GemInfo {
   variantId: string;
   skillId: string;
   support: boolean;
+  /**
+   * What a plan names it by: its name, or its id (its `Data/Gems.lua` key) when that name resolves to several gems alike
+   * (PoB 0.26's four Parry gems, the buckler's and three weapons'), which the bridge's `resolve_gem` refuses.
+   */
+  planName: string;
 }
 
 export interface SkillInfo {
@@ -118,6 +123,14 @@ function readGems(src: string): Pick<ReaderGameData, 'gemsByGameId' | 'gemsBySki
   const gemsByGameId = new Map<string, GemInfo[]>();
   const gemsBySkillId = new Map<string, GemInfo>();
   const gemsByName = new Map<string, GemInfo>();
+  // The names each gem answers to, as the bridge's resolve_gem (pob-api/API/BuildOps.lua) scores them: its base-type names
+  // (its name, " Support" added on a support but SupportBarrage, and its baseTypeName) 4, its name 3.
+  const answers = new Map<string, Map<GemInfo, number>>();
+  const answer = (key: string, gem: GemInfo, score: number): void => {
+    const scores = answers.get(key) ?? new Map<GemInfo, number>();
+    scores.set(gem, Math.max(scores.get(gem) ?? 0, score));
+    answers.set(key, scores);
+  };
   for (const m of text.matchAll(/^\t\["((?:[^"\\]|\\.)*)"\] = \{\n([\s\S]*?)^\t\},?$/gm)) {
     const body = m[2];
     const gem: GemInfo = {
@@ -127,11 +140,27 @@ function readGems(src: string): Pick<ReaderGameData, 'gemsByGameId' | 'gemsBySki
       variantId: luaString(body, 'variantId', '\\t\\t') ?? '',
       skillId: luaString(body, 'grantedEffectId', '\\t\\t') ?? '',
       support: /^\t\t\tsupport = true,/m.test(body) || luaString(body, 'gemType', '\\t\\t') === 'Support',
+      planName: '',
     };
+    answer(gem.support && gem.skillId !== 'SupportBarrage' ? `${gem.name} Support` : gem.name, gem, 4);
+    const baseType = luaString(body, 'baseTypeName', '\\t\\t');
+    if (baseType !== undefined) answer(baseType, gem, 4);
+    answer(gem.name, gem, 3);
     if (!gemsByGameId.has(gem.gameId)) gemsByGameId.set(gem.gameId, []);
     gemsByGameId.get(gem.gameId)!.push(gem);
     if (gem.skillId !== '' && !gemsBySkillId.has(gem.skillId)) gemsBySkillId.set(gem.skillId, gem);
     if (!gemsByName.has(gem.name.toLowerCase())) gemsByName.set(gem.name.toLowerCase(), gem);
+  }
+  // resolve_gem takes the best-scored gems for a name, keeps those no unique grants ("Unique" not in the id) if any, and
+  // refuses the name when more than one is left: such a gem is named by its id.
+  for (const list of gemsByGameId.values()) {
+    for (const gem of list) {
+      const scores = [...(answers.get(gem.name) ?? new Map<GemInfo, number>())];
+      const top = Math.max(...scores.map(([, score]) => score));
+      let best = scores.filter(([, score]) => score === top).map(([g]) => g);
+      if (best.some((g) => !g.id.includes('Unique'))) best = best.filter((g) => !g.id.includes('Unique'));
+      gem.planName = best.length > 1 ? gem.id : gem.name;
+    }
   }
   return { gemsByGameId, gemsBySkillId, gemsByName };
 }
@@ -389,6 +418,8 @@ export function cleanLoadoutTitle(title: string): string {
 interface GemRead {
   file: PobGem;
   name: string;
+  /** The plan's name for it (`GemInfo.planName`): its id where its name is ambiguous. */
+  planName: string;
   skillId: string;
   support: boolean;
   known: boolean;
@@ -414,6 +445,7 @@ function readGem(g: PobGem, data: ReaderGameData): GemRead {
   return {
     file: g,
     name,
+    planName: gem?.planName ?? name,
     skillId: gem?.skillId ?? effect?.id ?? g.skillId,
     support: gem?.support ?? effect?.support ?? /^Support/.test(g.skillId),
     known: gem !== undefined || effect !== undefined,
@@ -766,7 +798,7 @@ export async function readBuildIntoPlan(input: ReadInput): Promise<ReadResult> {
         if (quality !== 0) notes.quality.push({ plan: planNumber, file: g.file, skill: gem.name, fileQuality: quality, reason: 'a granted skill has no quality of its own (PG-114, §8): written at 0' });
         quality = 0;
       }
-      const out: Record<string, unknown> = { name: gem.name, level: gem.level, quality, enabled: gem.enabled };
+      const out: Record<string, unknown> = { name: gem.planName, level: gem.level, quality, enabled: gem.enabled };
       if (gem.corruptLevel === 1) out.corrupt = 'plus_one_level';
       else if (gem.corruptLevel !== 0) {
         out.level = Math.max(1, gem.level + gem.corruptLevel);

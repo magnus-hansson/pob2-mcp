@@ -10,8 +10,8 @@
  *   to sum, the named source's figure at its hand-cast speed.
  * - `damage.map` (§5): the named source's figure, on its own weapon set, × its `CullMultiplier` only with `skills.cull`;
  *   `cull {map, boss}` its `CullPercent` under each, only with `skills.cull`.
- * - `trigger` (§5): when the named source's group holds an active skill of PoB's types `Meta` and `Triggers`; on a card
- *   skeleton too. `sourceTypes`: the named source's types, on every measured stage.
+ * - `trigger` (§5): when the named source's group holds an active skill of PoB's types `Meta` and `TriggersOtherSkill`
+ *   (PoB 0.26's 1.0 name for `Triggers`); on a card skeleton too. `sourceTypes`: the named source's types, on every measured stage.
  * - WU-120 (amendment 12 §9, D-454): `damage.resisting`, the named source's figure from the resisting measure by the map
  *   figure's rule (its own Count, damage over time by the measure's own stacking, ailments once, a minion's
  *   `MinionTotalDPS`), × that measure's `CullMultiplier` only with `skills.cull`; absent without the measure.
@@ -163,7 +163,7 @@ function record(set1: Fields, set2?: Fields): Pick<StageRecord, 'outputs' | 'ski
 }
 
 describe('WU-111 (D-437): the named source\'s figures, cull, trigger and types', () => {
-  const coc = meta({ types: ['Buff', 'Meta', 'Persistent', 'Triggers'] });
+  const coc = meta({ types: ['Buff', 'Meta', 'Persistent', 'TriggersOtherSkill'] });
   const spark = meta({ types: ['Projectile', 'Spell', 'Triggered'], triggered: true, triggeredBy: 'Cast on Critical' });
   const stage = (over: Partial<Stage['skills']> = {}, variant: Stage['variant'] | null = 'non-budget'): Pick<Stage, 'skills' | 'variant'> => {
     const gems = [{ name: 'X', level: 1, quality: 0, enabled: true }];

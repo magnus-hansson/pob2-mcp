@@ -911,7 +911,7 @@ describe('AC-W108 (D-483, D-484): the listing, the spec and corrupted uniques', 
     const howl = (sockets: string, amount: number) => {
       const dir = copy('run-a14');
       replan(dir, (p) => {
-        stage(p, 'n').items.slots.find((x: Json) => x.slot === 'Helmet').text = ['Rarity: Unique', "Alpha's Howl", 'Armoured Cap', `Sockets: ${sockets}`, '(80-100)% increased Evasion Rating', '+100 to Spirit', 'Corrupted'].join('\n');
+        stage(p, 'n').items.slots.find((x: Json) => x.slot === 'Helmet').text = ['Rarity: Unique', "Alpha's Howl", 'Plumed Cap', `Sockets: ${sockets}`, '(80-100)% increased Evasion Rating', '+60 to Spirit', '+(50-75)% to Cold Resistance', 'Presence Radius is doubled', 'Corrupted'].join('\n');
         Object.assign(p.prices.find((x: Json) => x.id === 'n-helmet'), { status: 'ok', amount, currency: 'divine', note: undefined });
       });
       return lines(check(dir).stderr, 'corruption');

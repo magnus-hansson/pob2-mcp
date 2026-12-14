@@ -170,10 +170,10 @@ return out`,
 
   it('an item of each slot type parses with the overlay entry loaded, PoB\'s own item of that type too, and takes the overlay\'s line', () => {
     const rows = facts.slots as Json[];
-    // Every key but PoB's own "martial weapon wand or staff" (a key no item type has) has an item type.
+    // Every key has an item type (PoB 0.26 dropped its own "martial weapon wand or staff" key, the one without).
     const withBase = rows.filter((r) => r.base);
-    expect(rows.filter((r) => !r.base).map((r) => r.key)).toEqual(['martial weapon wand or staff']);
-    expect(withBase.length).toBe(KEYS.length - 1);
+    expect(rows.filter((r) => !r.base).map((r) => r.key)).toEqual([]);
+    expect(withBase.length).toBe(KEYS.length);
     for (const r of withBase) {
       expect({ key: r.key, plain: r.plain, parsed: r.parsed }).toEqual({ key: r.key, plain: true, parsed: true });
       // The rebuilt rune line is the overlay's (+7, once per key the item's types match), never the text's +1.

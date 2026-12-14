@@ -6,7 +6,8 @@
  * PG-74 was PoB 0.23's: an item-granted skill's group took the supports of every group in the same slot. PoB 0.25 gives an
  * ordinary group no slot (`Classes/SkillsTab.lua:311-313`); its `set1`/`set2`/`set3` say which weapon sets use it. A group
  * that still has a slot (an older file) has its supports copied into that slot item's granted group
- * (`Modules/CalcSetup.lua` migrateLegacySlotSupports), which the test uses to show what a slot would do.
+ * (`Modules/CalcSetup.lua` migrateLegacySlotSupports), from PoB 0.26 also into a default attack its implicit names (the
+ * spear's Spear Throw), which the test uses to show what a slot would do.
  *
  * The fixture is `tests/fixtures/plans/weapon-set-slots/plan.json`, written from the pinned game data: a Warrior / Titan at
  * level 80 (the tree of `tests/fixtures/plans/weapon-sets`' stage 1), one group of Rapid Assault and Brutality I (a
@@ -90,6 +91,8 @@ engineDescribe('WU-102 fix round on PoB 0.25: a group on a weapon set has no slo
         for k, g in ipairs(build.skillsTab.socketGroupList[spear].gemList) do wasGems[k] = g end
         plan.slot = ${JSON.stringify(moveTo)}
         out.movedDps = spearDps()
+        out.movedGems = {}
+        for k, g in ipairs(build.skillsTab.socketGroupList[spear].gemList) do out.movedGems[k] = g.nameSpec end
         plan.slot = was
         local sg = build.skillsTab.socketGroupList[spear]
         for k = #sg.gemList, 1, -1 do sg.gemList[k] = wasGems[k] end`}
@@ -132,19 +135,23 @@ engineDescribe('WU-102 fix round on PoB 0.25: a group on a weapon set has no slo
   );
 
   it(
-    "the spear's Spear Throw keeps the figure it has in the same plan without weaponSet; even with a slot in the spear's hand the group's supports stay its own",
+    "the spear's Spear Throw keeps the figure it has in the same plan without weaponSet; given a slot in the spear's hand, as an older file's group has, PoB 0.26 copies the group's support into Spear Throw",
     async () => {
       const on = spearEntries('on');
       expect(Object.keys(on).length).toBeGreaterThan(0);
       expect(on).toEqual(spearEntries('off'));
-      // PoB's own Spear Throw as compiled equals the record's; even given the spear's slot, the group's support stays its
-      // own: Spear Throw is the spear's default attack, and PoB copies a slot group's supports only into an item's granted
-      // skill (migrateLegacySlotSupports runs for grantedSkill.sourceItem).
+      // PoB's own Spear Throw as compiled equals the record's: the compiled group has no slot (the test above), so it
+      // supports nothing of the spear's. Given the spear's slot, PoB 0.26 copies the group's support into Spear Throw: a
+      // default attack the item's implicit names ("Grants Skill: Spear Throw") carries the item as its legacy source
+      // (`Modules/CalcSetup.lua`'s Default Attack grants, `legacySource`/`legacySlot`), and migrateLegacySlotSupports runs
+      // for `grantedSkill.sourceItem and slotName or legacySource and legacySlot` ("Equipment defaults can inherit supports
+      // from a different slot"). PoB 0.25 ran it for `grantedSkill.sourceItem` alone, so a default attack took none.
       const pobOn = await pob(ON, 'Weapon 1');
       const key = Object.keys(on).find((k) => k.endsWith('p1'))!;
       expect(Math.abs(pobOn.spearDps - on[key].fields.TotalDPS)).toBeLessThanOrEqual(1e-9 * Math.max(1, pobOn.spearDps));
       expect(pobOn.spearDps).toBeGreaterThan(0);
-      expect(pobOn.movedDps).toBe(pobOn.spearDps);
+      expect(pobOn.movedGems).toEqual(['Spear Throw', 'Brutality I']);
+      expect(pobOn.movedDps).toBeGreaterThan(pobOn.spearDps);
     },
     ENGINE_TIMEOUT,
   );

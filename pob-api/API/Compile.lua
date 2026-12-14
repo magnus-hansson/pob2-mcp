@@ -2260,12 +2260,23 @@ local function main_dot_can_stack()
   return statSet ~= nil and type(statSet.skillFlags) == 'table' and statSet.skillFlags.DotCanStack == true
 end
 
--- PoB's skill type names by id (the global SkillType, Data/Global.lua), for a skill's live `skillTypes`.
+-- PoB's skill type names by id (the global SkillType, Data/Global.lua), for a skill's live `skillTypes`. PoB 0.26 gives
+-- five ids a second name, the game's 1.0 name "sharing the value of the old name" (Data/Global.lua:631-636: Hit,
+-- ShieldSkill, Strike, TriggersOtherSkill, TriggeredByTrap), so pairs() alone let either name win from one process to
+-- the next. The 1.0 name wins; any other shared id takes its alphabetically first name (as Lookup.lua's typeName).
+local RENAMED_1_0 = { Hit = true, ShieldSkill = true, Strike = true, TriggersOtherSkill = true, TriggeredByTrap = true }
 local skillTypeNames = nil
 local function skill_type_names()
   if skillTypeNames == nil then
     skillTypeNames = {}
-    for name, id in pairs(type(SkillType) == 'table' and SkillType or {}) do skillTypeNames[id] = tostring(name) end
+    local names = {}
+    for name in pairs(type(SkillType) == 'table' and SkillType or {}) do names[#names + 1] = tostring(name) end
+    table.sort(names)
+    for _, name in ipairs(names) do
+      local id = SkillType[name]
+      local held = skillTypeNames[id]
+      if held == nil or (RENAMED_1_0[name] and not RENAMED_1_0[held]) then skillTypeNames[id] = name end
+    end
   end
   return skillTypeNames
 end

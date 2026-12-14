@@ -219,7 +219,8 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
     await compile('states', states);
     const noParry = clone(states);
     noParry.stages[0].items.slots = noParry.stages[0].items.slots.filter((x: Json) => x.slot !== 'Weapon 2');
-    expect(noParry.stages[0].skills.groups[10].gems[0].name).toBe('Parry');
+    // PoB 0.26 names four gems Parry: the reader names the buckler's by its id.
+    expect(noParry.stages[0].skills.groups[10].gems[0].name).toBe('Metadata/Items/Gems/SkillGemParry');
     noParry.stages[0].skills.groups.pop();
     await compile('statesNoParry', noParry);
     await compile('unobtainableOwned', unobtainable(read, true, true));
@@ -374,8 +375,10 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
         if (!g.switch) expect(enabled[k]).toBe(g.enabled !== false);
       });
       const s = stage('switched');
-      expect(s.spirit!.buffs.map((b) => b.group)).toEqual([5, 6]);
-      expect(s.spirit!.reserved).toBe(130);
+      // PoB 0.26 reserves Spirit for the sceptre's Purity of Ice group (3): 0.25's reservationMultiplier -100 on the skill
+      // is gone, so its Clarity II's 20 (Data/Skills/sup_int.lua) counts. Herald of Ice's 30 and Trinity's 100 with it.
+      expect(s.spirit!.buffs.map((b) => b.group)).toEqual([3, 5, 6]);
+      expect(s.spirit!.reserved).toBe(150);
     });
 
     it("the record's switches holds each one measured on weapon set 2 with its off groups off", () => {
@@ -388,8 +391,8 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
         [10, [], 2, 200],
       ]);
       const unreserved = Object.fromEntries(s.switches!.map((x) => [x.group, x.spiritUnreserved]));
-      // Blasphemy's 76 over the 70 left; Wind Dancer's 30 with Herald of Ice's 30 off; Combat Frenzy's 30.
-      expect(unreserved).toEqual({ 2: 70, 7: -6, 9: 70, 10: 40 });
+      // Blasphemy's 76 over the 50 left; Wind Dancer's 30 with Herald of Ice's 30 off; Combat Frenzy's 30.
+      expect(unreserved).toEqual({ 2: 50, 7: -26, 9: 50, 10: 20 });
       for (const x of s.switches!) expect(x.keyFigures.SpiritUnreserved).toBe(x.spiritUnreserved);
     });
 
@@ -402,15 +405,16 @@ engineDescribe('AC-W151, AC-W152 (WU-161): compile_plan on a read plan (D-518, D
         [9, 2, 200],
         [10, 1, 100],
       ]);
-      // Wind Dancer on set 2, Herald of Ice off for it: 200 less Trinity's 100 and Wind Dancer's 30.
-      expect(s.switches!.find((x) => x.group === 9)!.spiritUnreserved).toBe(70);
+      // Wind Dancer on set 2, Herald of Ice off for it: 200 less Trinity's 100, the set-2 sceptre's Purity group's 20 and
+      // Wind Dancer's 30.
+      expect(s.switches!.find((x) => x.group === 9)!.spiritUnreserved).toBe(50);
       // Each pass puts the set back: the stage's own measure stays set 1's.
       expect(s.outputsSet2?.Spirit).toBe(200);
     });
 
     it('V1 reports switched-spirit for the switch that leaves Spirit below 0, and nothing for those that fit', () => {
       const found = (stage('switched').v1?.findings ?? []).filter((x) => x.code === 'switched-spirit');
-      expect(found.map((x) => x.data)).toEqual([{ group: 7, off: [], set: 2, spiritUnreserved: -6, path: 'skills.groups[6].switch' }]);
+      expect(found.map((x) => x.data)).toEqual([{ group: 7, off: [], set: 2, spiritUnreserved: -26, path: 'skills.groups[6].switch' }]);
     });
 
     it('a switched group is marked for the recount: ten ungranted groups give the skill-slot warning only when the tenth is switched', () => {

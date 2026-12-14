@@ -505,10 +505,11 @@ end
 
 -- A node's `sd` lines (each "\n" in one splits it, as ProcessStats does). A failed line is joined with one
 -- or more following lines until a join parses cleanly (PassiveTree.lua:448-466). `flag` (optional) receives
--- the lines' flags.
+-- the lines' flags. A multiple-choice node's lines are its own `stats`: PoB 0.26 caches its options' names and lines in
+-- its `sd` for display (PassiveTree:ProcessNode), none of which the node applies.
 function M.checkNode(id, node, reader, add, flag)
   local sd = {}
-  for _, stat in ipairs(node.sd or {}) do
+  for _, stat in ipairs(node.isMultipleChoiceVariant and (node.stats or {}) or node.sd or {}) do
     if type(stat) == 'string' then
       for _, part in ipairs(splitLines(stat)) do table.insert(sd, part) end
     end

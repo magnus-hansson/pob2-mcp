@@ -196,7 +196,7 @@ local PG109 = {
 }
 
 -- PG-114 (D-512, amendment 16 §8): a granted skill gets quality 0. PoB makes a granted skill's group with quality 0
--- and never gives it one (Modules/CalcSetup.lua:1525-1530); a group a file saved keeps its saved value. The game's rule
+-- and never gives it one (Modules/CalcSetup.lua:2028-2038); a group a file saved keeps its saved value. The game's rule
 -- (the user's, 2026-11-08): a granted skill gains base quality only on a wand, a staff or a sceptre, and it is the
 -- item's own quality (raised with Arcanist's Etchers). A quarterstaff passes none: PoB's staff bases with subType
 -- "Warstaff" (Data/Bases/staff.lua:162-164). A skill another item or a passive grants has no quality of its own; quality
@@ -211,7 +211,7 @@ function M.gives_quality(item)
 end
 
 -- The wrap: PoB's calculation setup calls ProcessSocketGroup on every granted group right after it makes or updates it,
--- `sourceItem` and the gem's `fromItem` set (CalcSetup.lua:1523-1542), so the wrap reaches every calculation, the first
+-- `sourceItem` and the gem's `fromItem` set (CalcSetup.lua:2026-2057), so the wrap reaches every calculation, the first
 -- included, by every path. For a group whose source item gives quality, it sets each item-granted gem's quality to the
 -- item's, then runs PoB's method: an import's 0 never hides the item's, and a value saved on the group doesn't stand.
 -- Every other group (no source item, another base, a passive's skill) keeps PoB's value.
@@ -225,7 +225,7 @@ local PG114 = {
     { file = 'Modules/CalcSetup.lua',
       from = '-- Process extra skills granted by items or tree nodes',
       to = 'build.skillsTab:ProcessSocketGroup(group)',
-      sha1 = '7fea0bb9b0fd3a3e9b3cfc9cc6244ce2efce85cc' },
+      sha1 = '19debb73543f42c3238c45088c9f8b520bbb2585' },
   },
   test = { file = 'tests/integration/pg114.test.ts',
     case = "with the wrap reverted, PoB's own quality of the quality 20 Shrine Sceptre's Purity of Ice is 0 (if this fails, PoB gives a granted skill its item's quality: remove PG-114's entry from pob-api/API/Patches.lua)" },

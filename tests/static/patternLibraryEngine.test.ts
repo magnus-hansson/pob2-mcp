@@ -488,40 +488,41 @@ describe('AC-W101 (WU-131, D-470): the library carries amendment 13', () => {
     const checks: Record<string, (text: string) => unknown> = {
       'Data/Uniques/ring.lua:87': (t) => [t.includes('Fire Damage also Contributes to Bleeding Magnitude'), uniqueAt('Data/Uniques/ring.lua', 87)],
       // 1.0 moved the line from Blood Barbs (which now grants Exsanguinate) to the Ritualist's Wildwood Persistence.
-      [`${PIN_TREE}:142296`]: (t) => [t.includes('Elemental Damage also Contributes to Bleeding Magnitude'), nameAbove(PIN_TREE, 142296)],
-      'Data/Uniques/gloves.lua:378': (t) => [t.includes('All Damage from Hits Contributes to Poison Magnitude'), uniqueAt('Data/Uniques/gloves.lua', 378)],
-      'Data/Uniques/helmet.lua:462': (t) => [t.includes('Physical damage from Hits Contributes to Chill Magnitude and Freeze Buildup'), uniqueAt('Data/Uniques/helmet.lua', 462)],
-      'Modules/ModParser.lua:3099-3108': (t) => [/fire damage from hits contributes to shock chance/.test(t), /cold damage from hits contributes to flammability/.test(t)],
-      'Data/Skills/sup_str.lua:6425': (t) => [/Aggravate Bleeding on Hitting Heavily Stunned Enemies/.test(t), nameAbove('Data/Skills/sup_str.lua', 6425)],
-      'Data/Skills/act_dex.lua:495-619': (t) => [t.split('\n')[0].includes('skills["BloodhoundsMarkPlayer"]'), /^skills\[/.test(pinLines('Data/Skills/act_dex.lua')[619])],
-      'Data/Skills/act_dex.lua:569': (t) => /\{ "hunters_mark_%_of_phys_damage_over_time_as_build_up", \d+ \}/.test(t),
+      [`${PIN_TREE}:142389`]: (t) => [t.includes('Elemental Damage also Contributes to Bleeding Magnitude'), nameAbove(PIN_TREE, 142389)],
+      'Data/Uniques/gloves.lua:377': (t) => [t.includes('All Damage from Hits Contributes to Poison Magnitude'), uniqueAt('Data/Uniques/gloves.lua', 377)],
+      'Data/Uniques/helmet.lua:463': (t) => [t.includes('Physical damage from Hits Contributes to Chill Magnitude and Freeze Buildup'), uniqueAt('Data/Uniques/helmet.lua', 463)],
+      'Modules/ModParser.lua:3119-3128': (t) => [/fire damage from hits contributes to shock chance/.test(t), /cold damage from hits contributes to flammability/.test(t)],
+      'Data/Skills/sup_str.lua:6769': (t) => [/Aggravate Bleeding on Hitting Heavily Stunned targets/.test(t), nameAbove('Data/Skills/sup_str.lua', 6769)],
+      'Data/Skills/act_dex.lua:492-616': (t) => [t.split('\n')[0].includes('skills["BloodhoundsMarkPlayer"]'), /^skills\[/.test(pinLines('Data/Skills/act_dex.lua')[616])],
+      'Data/Skills/act_dex.lua:566': (t) => /\{ "hunters_mark_%_of_phys_damage_over_time_as_build_up", \d+ \}/.test(t),
       'Data/StatDescriptions/Specific_Skill_Stat_Descriptions/bloodhounds_mark.lua:52': (t) => /Heavy Stun buildup equal to\\n\{0\}% of Blood Loss/.test(t),
-      'Modules/CalcOffence.lua:5576-5582': (t) => t.includes('ailment .. "CanStack"'),
-      'Modules/CalcOffence.lua:6400-6408': (t) => [t.includes('local dotCfg = {'), /Ailment/.test(t)],
-      'Modules/CalcOffence.lua:5553-5561': (t) => [/ModFlag\.Ailment/.test(t), /KeywordFlag\.Ailment/.test(t)],
+      'Modules/CalcOffence.lua:5594-5600': (t) => t.includes('ailment .. "CanStack"'),
+      'Modules/CalcOffence.lua:6424-6432': (t) => [t.includes('local dotCfg = {'), /Ailment/.test(t)],
+      'Modules/CalcOffence.lua:5571-5579': (t) => [/ModFlag\.Ailment/.test(t), /KeywordFlag\.Ailment/.test(t)],
     };
     expect(cites.sort()).toEqual(Object.keys(checks).sort());
     const got = Object.fromEntries(cites.map((c) => [c, checks[c](lines(c))]));
     expect(got).toEqual({
       'Data/Uniques/ring.lua:87': [true, 'Blistering Bond'],
-      [`${PIN_TREE}:142296`]: [true, 'Wildwood Persistence'],
-      'Data/Uniques/gloves.lua:378': [true, 'Plaguefinger'],
-      'Data/Uniques/helmet.lua:462': [true, 'Vestige of Darkness'],
-      'Modules/ModParser.lua:3099-3108': [true, true],
-      'Data/Skills/sup_str.lua:6425': [true, 'Rupture'],
-      'Data/Skills/act_dex.lua:495-619': [true, true],
-      'Data/Skills/act_dex.lua:569': true,
+      [`${PIN_TREE}:142389`]: [true, 'Wildwood Persistence'],
+      'Data/Uniques/gloves.lua:377': [true, 'Plaguefinger'],
+      'Data/Uniques/helmet.lua:463': [true, 'Vestige of Darkness'],
+      'Modules/ModParser.lua:3119-3128': [true, true],
+      // 1.0 renamed Rupture Compound Fracture; the entry names both.
+      'Data/Skills/sup_str.lua:6769': [true, 'Compound Fracture'],
+      'Data/Skills/act_dex.lua:492-616': [true, true],
+      'Data/Skills/act_dex.lua:566': true,
       'Data/StatDescriptions/Specific_Skill_Stat_Descriptions/bloodhounds_mark.lua:52': true,
-      'Modules/CalcOffence.lua:5576-5582': true,
+      'Modules/CalcOffence.lua:5594-5600': true,
       // The skill's own damage over time carries no ailment flag; an ailment's carries both.
-      'Modules/CalcOffence.lua:6400-6408': [true, false],
-      'Modules/CalcOffence.lua:5553-5561': [true, true],
+      'Modules/CalcOffence.lua:6424-6432': [true, false],
+      'Modules/CalcOffence.lua:5571-5579': [true, true],
     });
     // The entry names the node that held the line before 1.0 beside the one that holds it now.
     expect(body).toContain("the Ritualist's Wildwood Persistence (Blood Barbs before 1.0), elemental to bleeding");
-    expect(/ascendancyName="Ritualist"/.test(pinLines(PIN_TREE).slice(142270, 142296).join('\n'))).toBe(true);
+    expect(/ascendancyName="Ritualist"/.test(pinLines(PIN_TREE).slice(142363, 142389).join('\n'))).toBe(true);
     // The quoted build-up line is the stat description with the skill's base value.
-    const value = /"hunters_mark_%_of_phys_damage_over_time_as_build_up", (\d+)/.exec(pinLines('Data/Skills/act_dex.lua')[568])![1];
+    const value = /"hunters_mark_%_of_phys_damage_over_time_as_build_up", (\d+)/.exec(pinLines('Data/Skills/act_dex.lua')[565])![1];
     expect(body).toContain(`"Marked target receives Heavy Stun buildup equal to ${value}% of Blood Loss"`);
   });
 
@@ -734,18 +735,18 @@ describe("AC-W109 (WU-141, D-491): the movement-penalty reducers' entry cites pi
     const asc = (line: number) => /ascendancyName="([^"]+)"/.exec(nodeAt(line))?.[1];
     expect(search).toContain(`(\`${PIN_TREE}\`) Unhindered`);
     // 1.0 raised Running Assault from 30% to 40% less.
-    expect(search).toContain("the Pathfinder's Running Assault, 40% less (:140836)");
-    expect({ running: asc(140836), gem: asc(82298) }).toEqual({ running: 'Pathfinder', gem: 'Gemling Legionnaire' });
+    expect(search).toContain("the Pathfinder's Running Assault, 40% less (:140925)");
+    expect({ running: asc(140925), gem: asc(82353) }).toEqual({ running: 'Pathfinder', gem: 'Gemling Legionnaire' });
     // 1.0 writes Gem Studded's three colours as one stat; PoB parses its green line alone (`ModCache.lua` holds it).
-    expect(pin(PIN_TREE, 82298)).toBe('\t\t\t\t[1]="For each colour of Socketed Support Gem that is most numerous, gain:\\nRed: Hits against you have no Critical Damage Bonus\\nBlue: Skills have 30% less cost\\nGreen: 40% less Movement Speed Penalty from using Skills while Moving"');
+    expect(pin(PIN_TREE, 82353)).toBe('\t\t\t\t[1]="For each colour of Socketed Support Gem that is most numerous, gain:\\nRed: Hits against you have no Critical Damage Bonus\\nBlue: Skills have 30% less cost\\nGreen: 40% less Movement Speed Penalty from using Skills while Moving"');
     expect(pinLines('Data/ModCache.lua').some((l) => l.startsWith('c["Green: 40% less Movement Speed Penalty from using Skills while Moving"]={{[1]={[1]={type="Condition",var="MostNumerousGreenSocketedSupports"},flags=0,keywordFlags=0,name="MovementSpeedPenalty",type="MORE",value=-40}}'))).toBe(true);
   });
 
   it('cites the gems, the boots suffix, the skills\' 30% and the parser lines where the pin holds them', () => {
-    expect(search).toContain('Mobility, 25% less (`Data/Skills/sup_dex.lua:3097`)');
-    expect({ name: nameAbove('Data/Skills/sup_dex.lua', 3097), line: pin('Data/Skills/sup_dex.lua', 3097).trim() }).toEqual({ name: 'Mobility', line: '{ "support_mobility_movement_speed_penalty_+%_final_while_performing_action", -25 },' });
-    expect(search).toContain('Deliberation is 30% more penalty for 20% more damage (`sup_dex.lua:1898-1899`)');
-    expect({ name: nameAbove('Data/Skills/sup_dex.lua', 1898), penalty: pin('Data/Skills/sup_dex.lua', 1898).trim(), damage: pin('Data/Skills/sup_dex.lua', 1899).trim() }).toEqual({
+    expect(search).toContain('Mobility, 25% less (`Data/Skills/sup_dex.lua:3128`)');
+    expect({ name: nameAbove('Data/Skills/sup_dex.lua', 3128), line: pin('Data/Skills/sup_dex.lua', 3128).trim() }).toEqual({ name: 'Mobility', line: '{ "support_mobility_movement_speed_penalty_+%_final_while_performing_action", -25 },' });
+    expect(search).toContain('Deliberation is 30% more penalty for 20% more damage (`sup_dex.lua:1966-1967`)');
+    expect({ name: nameAbove('Data/Skills/sup_dex.lua', 1966), penalty: pin('Data/Skills/sup_dex.lua', 1966).trim(), damage: pin('Data/Skills/sup_dex.lua', 1967).trim() }).toEqual({
       name: 'Deliberation',
       penalty: '{ "support_deliberation_movement_speed_penalty_+%_final_while_performing_action", 30 },',
       damage: '{ "support_deliberation_damage_+%_final", 20 },',
@@ -756,18 +757,21 @@ describe("AC-W109 (WU-141, D-491): the movement-penalty reducers' entry cites pi
     expect(shape).toContain('most to 30% of your speed (Arc, `Data/Skills/act_int.lua:94`)');
     expect({ name: nameAbove('Data/Skills/act_int.lua', 94), line: pin('Data/Skills/act_int.lua', 94).trim() }).toEqual({ name: 'Arc', line: '{ "movement_speed_+%_final_while_performing_action", -70 },' });
     const pob = field(e!.body, 'PoB');
-    expect(pob).toContain('`Modules/CalcOffence.lua:3467-3474`');
-    expect(pin('Modules/CalcOffence.lua', 3467)).toMatch(/if activeSkill\.skillTypes\[SkillType\.UsableWhileMoving\] then/);
-    expect(pin('Modules/CalcOffence.lua', 3474)).toMatch(/output\.MovementSpeedWhileUsingSkillPercent = /);
-    expect(pob).toContain('`Modules/ModParser.lua:6208-6212`');
-    for (const line of [6208, 6211]) expect(pin('Modules/ModParser.lua', line)).toMatch(/movement speed penalty from using skills while moving"\] = function\(num\) return \{ mod\("MovementSpeedPenalty"/);
+    expect(pob).toContain('`Modules/CalcOffence.lua:3485-3492`');
+    expect(pin('Modules/CalcOffence.lua', 3485)).toMatch(/if activeSkill\.skillTypes\[SkillType\.UsableWhileMoving\] then/);
+    expect(pin('Modules/CalcOffence.lua', 3492)).toMatch(/output\.MovementSpeedWhileUsingSkillPercent = /);
+    expect(pob).toContain('`Modules/ModParser.lua:6245-6250`');
+    for (const line of [6245, 6250]) expect(pin('Modules/ModParser.lua', line)).toMatch(/movement speed penalty from using skills while moving"\] = function\(num\) return \{ mod\("MovementSpeedPenalty"/);
   });
 
-  it("says PoB misreads Pyromancer's and Flurry's lines, as the pin's cache holds them, and gives the regular movement figure in messages", () => {
+  it("says PoB reads Pyromancer's and Flurry's lines as reducers of fire and cold skills since 0.26, as the pin's parser and cache hold them, and gives the regular movement figure in messages", () => {
     const cautions = field(e!.body, 'Cautions');
-    expect(cautions).toContain("PoB doesn't read Pyromancer's and Flurry's fire- and cold-skill lines as reducers (`Data/ModCache.lua:4443-4444`)");
-    for (const [line, kind] of [[4443, 'Cold'], [4444, 'Fire']] as const) {
-      expect(pin('Data/ModCache.lua', line)).toMatch(new RegExp(`^c\\["5% reduced Movement Speed Penalty from using ${kind} Skills while moving"\\]=\\{\\{\\[1\\]=\\{.*name="MovementSpeed",`));
+    // PoB 0.25 read them as movement speed (the closed caution); 0.26 parses the skill type.
+    expect(cautions).toContain("Pyromancer's and Flurry's lines reduce it for fire and cold skills alone, as PoB reads them since 0.26 (`Modules/ModParser.lua:6246`, `Data/ModCache.lua:5074-5075`)");
+    expect(pin('Modules/ModParser.lua', 6246)).toContain('["(%d+)%% reduced movement speed penalty from using (%D+) skills while moving"] = function(_, num, spellType) return { mod("MovementSpeedPenalty", "INC", -num, { type = "SkillType", skillType = SkillType[firstToUpper(spellType)] }) } end,');
+    const skillType = (name: string) => Number(new RegExp(`^\\s*${name} = (\\d+),$`, 'm').exec(fs.readFileSync(path.join(PIN_SRC, 'Data', 'Global.lua'), 'utf8'))![1]);
+    for (const [line, kind] of [[5074, 'Cold'], [5075, 'Fire']] as const) {
+      expect(pin('Data/ModCache.lua', line)).toBe(`c["5% reduced Movement Speed Penalty from using ${kind} Skills while moving"]={{[1]={[1]={skillType=${skillType(kind)},type="SkillType"},flags=0,keywordFlags=0,name="MovementSpeedPenalty",type="INC",value=-5}},nil}`);
     }
     const tree = pinLines(PIN_TREE);
     for (const [name, kind] of [['Pyromancer', 'Fire'], ['Flurry', 'Cold']]) {

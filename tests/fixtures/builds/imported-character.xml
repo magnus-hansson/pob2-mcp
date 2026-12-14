@@ -273,7 +273,7 @@ Grants Skill: Spear Throw
 			<Skill mainActiveSkillCalcs="1" mainActiveSkill="1" includeInFullDPS="false" label="" enabled="true">
 				<Gem level="20" count="1" gemId="Metadata/Items/Gem/SkillGemTwister" variantId="Twister" skillId="TwisterPlayer" nameSpec="Twister" corrupted="true" corruptLevel="1" enabled="true" quality="20"/>
 				<Gem level="1" count="1" gemId="Metadata/Items/Gem/SupportGemSalvo" variantId="SalvoSupport" skillId="SupportSalvoPlayer" nameSpec="Salvo" corrupted="false" corruptLevel="0" enabled="true" quality="0"/>
-				<Gem level="1" count="1" gemId="Metadata/Items/Gems/SupportGemAccelerationThree" variantId="ProjectileAccelerationSupportThree" skillId="SupportProjectileAccelerationPlayerThree" nameSpec="Projectile Acceleration III" corrupted="false" corruptLevel="0" enabled="true" quality="0"/>
+				<Gem level="1" count="1" gemId="Metadata/Items/Gems/SupportGemAccelerationThree" variantId="ProjectileAccelerationSupportThree" skillId="SupportProjectileAccelerationPlayerThree" nameSpec="Ballistics" corrupted="false" corruptLevel="0" enabled="true" quality="0"/>
 			</Skill>
 			<Skill mainActiveSkillCalcs="1" mainActiveSkill="1" includeInFullDPS="false" label="" enabled="true">
 				<Gem level="18" count="1" gemId="Metadata/Items/Gems/SkillGemHeraldOfIce" variantId="HeraldOfIce" skillId="HeraldOfIcePlayer" nameSpec="Herald of Ice" corrupted="false" corruptLevel="0" enabled="true" quality="20"/>
@@ -293,7 +293,7 @@ Grants Skill: Spear Throw
 				<Gem level="1" count="1" gemId="Metadata/Items/Gems/SkillGemWhirlingSlash" variantId="WhirlingSlash" skillId="WhirlingSlashPlayer" nameSpec="Whirling Slash" corrupted="false" corruptLevel="0" enabled="true" quality="20"/>
 				<Gem level="1" count="1" gemId="Metadata/Items/Gems/SupportGemBloodlust" variantId="BloodlustSupport" skillId="SupportBloodlustPlayer" nameSpec="Bloodlust" corrupted="false" corruptLevel="0" enabled="true" quality="0"/>
 				<Gem level="1" count="1" gemId="Metadata/Items/Gems/SupportGemRageThree" variantId="RageSupportThree" skillId="SupportRagePlayerThree" nameSpec="Rage III" corrupted="false" corruptLevel="0" enabled="true" quality="0"/>
-				<Gem level="1" count="1" gemId="Metadata/Items/Gems/SupportGemMartialTempoThree" variantId="RapidAttacksSupportThree" skillId="SupportRapidAttacksPlayerThree" nameSpec="Rapid Attacks III" corrupted="false" corruptLevel="0" enabled="true" quality="0"/>
+				<Gem level="1" count="1" gemId="Metadata/Items/Gems/SupportGemMartialTempoThree" variantId="RapidAttacksSupportThree" skillId="SupportRapidAttacksPlayerThree" nameSpec="Frantic Rapid Attacks" corrupted="false" corruptLevel="0" enabled="true" quality="0"/>
 				<Gem level="1" count="1" gemId="Metadata/Items/Gems/SupportGemBlazingCritical" variantId="BlazingCriticalSupport" skillId="SupportBlazingCriticalPlayer" nameSpec="Blazing Critical" corrupted="false" corruptLevel="0" enabled="true" quality="0"/>
 				<Gem level="1" count="1" gemId="Metadata/Items/Gem/SupportGemRigwaldsFerocity" variantId="RigwaldsFerocitySupport" skillId="SupportRigwaldsFerocityPlayer" nameSpec="Rigwald&apos;s Ferocity" corrupted="false" corruptLevel="0" enabled="true" quality="0"/>
 				<Gem level="1" count="1" gemId="Metadata/Items/Gems/SupportGemMagnifiedEffectTwo" variantId="MagnifiedAreaSupportTwo" skillId="SupportMagnifiedAreaPlayerTwo" nameSpec="Magnified Area II" corrupted="false" corruptLevel="0" enabled="true" quality="0"/>

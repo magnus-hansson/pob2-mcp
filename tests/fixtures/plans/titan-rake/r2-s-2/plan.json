@@ -94,7 +94,7 @@
             {"name":"Bleed III","level":1,"quality":0,"enabled":true},
             {"name":"Concentrated Area","level":1,"quality":0,"enabled":true},
             {"name":"Deep Cuts II","level":1,"quality":0,"enabled":true},
-            {"name":"Brutality III","level":1,"quality":0,"enabled":true},
+            {"name":"Pure Brutality","level":1,"quality":0,"enabled":true},
             {"name":"Heavy Swing","level":1,"quality":0,"enabled":true}
           ],
             "count": 2,
@@ -126,7 +126,6 @@
           { "option": "conditionEnemyPoisoned", "value": true, "producer": {"kind":"gem","name":"Poison III"}, "uptime": "PoB's PoisonChancePerHit for Rake is 60% on m and b and 76% on n (Poison III, and on n Deterioration's ailment-chance passives), a flat chance rather than a buildup, so a boss meets the same chance; Rake's poison lasts about 1.9 s against about 1.1 s between uses, so a target Rake keeps hitting is poisoned at most of its hits (60 to 76% of them, an estimate), and packs stay poisoned through Herald of Blood's poisoning explosions and Herald of Plague's spread; it turns on Admixture's 20% more bleed on Rake against poisoned enemies" },
           { "option": "useEnduranceCharges", "value": true, "producer": {"kind":"gem","name":"Enduring Impact II"}, "uptime": "on this rung, with no anoint, the charges come from heavy stuns: Seismic Cry heavy-stunning a primed boss grants Enduring Impact II's 3 and Cranial Impact's 1, each doubled by Serpent's Egg, capped at 3; PoB gives an Endurance Charge no effect of its own on set 1, and on set 2 Nebuloch's drain runs per charge held" },
           { "option": "overrideEnduranceCharges", "value": 2, "producer": {"kind":"gem","name":"Enduring Impact II"}, "uptime": "two charges at the swap, one per wall, after a heavy stun; Nebuloch's 100 chaos damage a second per charge runs on set 2 until the walls spend them" },
-          { "option": "ChanceToIgnoreEnemyPhysicalDamageReductionMode", "value": "AVERAGE", "producer": {"kind":"gem","name":"Brutality III"}, "uptime": "Brutality III's 20% chance per hit to ignore physical damage reduction on the walls, averaged over hits as PoB does by default" },
           { "option": "multiplierRage", "value": 30, "producer": {"kind":"passive","name":"Bestial Rage"}, "uptime": "3 Rage per melee hit on each enemy struck (Bestial Rage and its two Rage on Hit small passives), so the 30 cap fills in a pack's first strikes and holds while you keep hitting; it starts draining 4 s after the last hit (BaseRageLossDelayMs 4000), so a long walk between packs restarts it" }
         ],
         "scenario": [
@@ -278,7 +277,7 @@
             {"name":"Bleed III","level":1,"quality":0,"enabled":true},
             {"name":"Concentrated Area","level":1,"quality":0,"enabled":true},
             {"name":"Deep Cuts II","level":1,"quality":0,"enabled":true},
-            {"name":"Brutality III","level":1,"quality":0,"enabled":true},
+            {"name":"Pure Brutality","level":1,"quality":0,"enabled":true},
             {"name":"Heavy Swing","level":1,"quality":0,"enabled":true}
           ],
             "count": 2,
@@ -310,7 +309,6 @@
           { "option": "conditionEnemyPoisoned", "value": true, "producer": {"kind":"gem","name":"Poison III"}, "uptime": "PoB's PoisonChancePerHit for Rake is 60% on m and b and 76% on n (Poison III, and on n Deterioration's ailment-chance passives), a flat chance rather than a buildup, so a boss meets the same chance; Rake's poison lasts about 1.9 s against about 1.1 s between uses, so a target Rake keeps hitting is poisoned at most of its hits (60 to 76% of them, an estimate), and packs stay poisoned through Herald of Blood's poisoning explosions and Herald of Plague's spread; it turns on Admixture's 20% more bleed on Rake against poisoned enemies" },
           { "option": "useEnduranceCharges", "value": true, "producer": {"kind":"item","name":"Serpent's Egg"}, "uptime": "the amulet's anoint, Thaumaturgic Generator, grants a random charge every 5 s in the fight, weighted by the socketed skill gems' attribute requirements, and Serpent's Egg adds a second with each; Seismic Cry's heavy stuns add Enduring Impact II's and Cranial Impact's. PoB gives an Endurance Charge no effect of its own on set 1, and on set 2 Nebuloch's drain runs per charge held" },
           { "option": "overrideEnduranceCharges", "value": 2, "producer": {"kind":"item","name":"Serpent's Egg"}, "uptime": "two charges at the swap, one per wall: one Dynamism gain doubled by Serpent's Egg; Nebuloch's 100 chaos damage a second per charge runs on set 2 until the walls spend them" },
-          { "option": "ChanceToIgnoreEnemyPhysicalDamageReductionMode", "value": "AVERAGE", "producer": {"kind":"gem","name":"Brutality III"}, "uptime": "Brutality III's 20% chance per hit to ignore physical damage reduction on the walls, averaged over hits as PoB does by default" },
           { "option": "multiplierRage", "value": 30, "producer": {"kind":"passive","name":"Bestial Rage"}, "uptime": "3 Rage per melee hit on each enemy struck (Bestial Rage and its two Rage on Hit small passives), so the 30 cap fills in a pack's first strikes and holds while you keep hitting; it starts draining 4 s after the last hit (BaseRageLossDelayMs 4000), so a long walk between packs restarts it" }
         ],
         "scenario": [
@@ -440,7 +438,7 @@
             {"name":"Bleed III","level":1,"quality":0,"enabled":true},
             {"name":"Concentrated Area","level":1,"quality":0,"enabled":true},
             {"name":"Deep Cuts II","level":1,"quality":0,"enabled":true},
-            {"name":"Brutality III","level":1,"quality":0,"enabled":true},
+            {"name":"Pure Brutality","level":1,"quality":0,"enabled":true},
             {"name":"Heavy Swing","level":1,"quality":0,"enabled":true}
           ],
             "count": 2,
@@ -480,7 +478,6 @@
           { "option": "conditionEnemyPoisoned", "value": true, "producer": {"kind":"gem","name":"Poison III"}, "uptime": "PoB's PoisonChancePerHit for Rake is 60% on m and b and 76% on n (Poison III, and on n Deterioration's ailment-chance passives), a flat chance rather than a buildup, so a boss meets the same chance; Rake's poison lasts about 1.9 s against about 1.1 s between uses, so a target Rake keeps hitting is poisoned at most of its hits (60 to 76% of them, an estimate), and packs stay poisoned through Herald of Blood's poisoning explosions and Herald of Plague's spread; it turns on Admixture's 20% more bleed on Rake against poisoned enemies" },
           { "option": "useEnduranceCharges", "value": true, "producer": {"kind":"item","name":"Serpent's Egg"}, "uptime": "the amulet's anoint, Thaumaturgic Generator, grants a random charge every 5 s in the fight, weighted by the socketed skill gems' attribute requirements, and Serpent's Egg adds a second with each; Seismic Cry's heavy stuns add Enduring Impact II's and Cranial Impact's. PoB gives an Endurance Charge no effect of its own on set 1, and on set 2 Nebuloch's drain runs per charge held" },
           { "option": "overrideEnduranceCharges", "value": 2, "producer": {"kind":"item","name":"Serpent's Egg"}, "uptime": "two charges at the swap, one per wall: one Dynamism gain doubled by Serpent's Egg; Nebuloch's 100 chaos damage a second per charge runs on set 2 until the walls spend them" },
-          { "option": "ChanceToIgnoreEnemyPhysicalDamageReductionMode", "value": "AVERAGE", "producer": {"kind":"gem","name":"Brutality III"}, "uptime": "Brutality III's 20% chance per hit to ignore physical damage reduction on the walls, averaged over hits as PoB does by default" },
           { "option": "multiplierRage", "value": 30, "producer": {"kind":"passive","name":"Bestial Rage"}, "uptime": "3 Rage per melee hit on each enemy struck (Bestial Rage and its two Rage on Hit small passives), so the 30 cap fills in a pack's first strikes and holds while you keep hitting; it starts draining 4 s after the last hit (BaseRageLossDelayMs 4000), so a long walk between packs restarts it" }
         ],
         "scenario": [

@@ -17,6 +17,10 @@
  *   0.25 and the 1.0 tree, each field they held taken from that compile: the fixtures' trees moved, and PoB 0.25's own
  *   figures moved with them (its leech outputs, two config placeholders 20 and 15 → 10, `doomBlastSource` and
  *   `ReqIntString` gone, Price of Freedom converting mana costs to life on the 1.0 tree), which no WU-119 code touches.
+ *   Re-frozen again at PoB 0.26 the same way: PoB 0.26's own data moved the figures (the skills' types, so
+ *   `measures.sourceTypes`, named by the 1.0 names PoB 0.26 gives the ids it shares, Hit and Strike, and the mine and
+ *   trap limits; Rolling Slam's attack time and weapon range; the Darkness outputs gone; the saved file's size), and no
+ *   V1 or V2 finding changed.
  * - **One tree per loadout** (§7): the ladder at schema 8 without the respec, a `tmpb1` copying `b` listed after it, and
  *   three custom lines on `n`; and the same trees at schema 7.
  * - **The curse cap** (§10): Elemental Weakness, Despair and Frost Bomb (`Data/Skills/act_int.lua`: the curse cap 72 at gem
@@ -26,8 +30,10 @@
  * - **Radius jewels** (B3): From Nothing (`Data/Uniques/Special/Generated.lua`, Radius: Small, "Passives in radius of
  *   Resolute Technique can be Allocated without being connected to your tree") and Controlled Metamorphosis
  *   (`Data/Uniques/jewel.lua`, Medium Ring) in the socket 58953 (off Brutal, 5710, through five attribute nodes and the
- *   Totem branch), and the node 46674 (Attack Area), which lies in
- *   both radii and isn't linked to the stage's tree.
+ *   Totem branch), and the node 54701 (Thorns), which lies in both radii and isn't linked to the stage's tree. PoB 0.26
+ *   shrank every jewel radius (`Data/Misc.lua`'s PassiveTreeJewelDistanceMultiplier, 1.2 to 0.84), which took 0.25's
+ *   node, 46674 (Attack Area), out of both; PoB's own nodesInRadius on the 1.0 tree has three nodes in both, all Thorns
+ *   nodes (1286, 21089, 54701).
  * - **Granted sockets** (B3, the fix round): Voices (`Data/Uniques/jewel.lua`, "Allocates 2 Sinister Jewel sockets") in
  *   58953 grants the Sinister Jewel sockets aliased voices_jewel_slot1 and 2 (`TreeData/1_0/tree.lua`: 62152 and 26178,
  *   no links), which PoB allocates itself (`Classes/PassiveSpec.lua`:1075-1225); the magic Ruby above sits in 62152.
@@ -59,9 +65,9 @@ const SOCKET_PATH = [38323, 22928, 27373, 16725, 54811, 4882, 38172, 60568, 4674
 /** SOCKET_PATH's attribute nodes, each given a choice. */
 const SOCKET_ATTRIBUTES = [38323, 22928, 27373, 16725, 54811];
 const SOCKET = 58953;
-/** Attack Area: in Resolute Technique's small radius and in 58953's Medium Ring, linked to neither tree. */
-const RADIUS_NODE = 46674;
-const RADIUS_NAME = 'Attack Area';
+/** Thorns: in Resolute Technique's small radius and in 58953's Medium Ring, linked to neither tree. */
+const RADIUS_NODE = 54701;
+const RADIUS_NAME = 'Thorns';
 const FROM_NOTHING =
   'Rarity: Unique\nFrom Nothing\nDiamond\nRadius: Small\nPassives in radius of Resolute Technique can be Allocated without being connected to your tree\nCorrupted';
 const METAMORPHOSIS =

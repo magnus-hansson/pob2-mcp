@@ -195,10 +195,31 @@ local function qualityLines(grantedEffect, key)
   return out
 end
 
+-- One name per SkillType value. PoB 0.26 gives five values a second name, the game's 1.0 name, "sharing the value of
+-- the old name" (Data/Global.lua:631-636: Hit = Damage's 7, ShieldSkill, Strike, TriggersOtherSkill, TriggeredByTrap),
+-- and builds SkillTypeName with pairs(), so either name could win from one process to the next. This takes the 1.0
+-- name for those, and for any other shared value the alphabetically first, so a reply names the same type every time.
+local RENAMED_1_0 = { Hit = true, ShieldSkill = true, Strike = true, TriggersOtherSkill = true, TriggeredByTrap = true }
+local typeNameOf
+local function typeName(t)
+  if not typeNameOf then
+    typeNameOf = {}
+    local names = {}
+    for name in pairs(SkillType or {}) do names[#names + 1] = name end
+    table.sort(names)
+    for _, name in ipairs(names) do
+      local v = SkillType[name]
+      local held = typeNameOf[v]
+      if held == nil or (RENAMED_1_0[name] and not RENAMED_1_0[held]) then typeNameOf[v] = name end
+    end
+  end
+  return typeNameOf[t] or (SkillTypeName and SkillTypeName[t]) or tostring(t)
+end
+
 local function skillTypeNames(list)
   local out = {}
   for _, t in ipairs(list or {}) do
-    table.insert(out, SkillTypeName and SkillTypeName[t] or tostring(t))
+    table.insert(out, typeName(t))
   end
   return out
 end
@@ -382,7 +403,7 @@ end
 local function skillTypeSet(grantedEffect)
   local out = {}
   for t, on in pairs(grantedEffect.skillTypes or {}) do
-    if on then table.insert(out, SkillTypeName and SkillTypeName[t] or tostring(t)) end
+    if on then table.insert(out, typeName(t)) end
   end
   table.sort(out)
   return out
@@ -1631,8 +1652,8 @@ local function conditionValues(key, v)
   local list = type(v) == 'table' and v or { v }
   local out = {}
   for _, item in ipairs(list) do
-    if key == 'ifSkillType' and type(item) == 'number' and SkillTypeName and SkillTypeName[item] then
-      table.insert(out, SkillTypeName[item])
+    if key == 'ifSkillType' and type(item) == 'number' and SkillType then
+      table.insert(out, typeName(item))
     else
       table.insert(out, tostring(item))
     end

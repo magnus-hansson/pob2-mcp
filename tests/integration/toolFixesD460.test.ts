@@ -14,7 +14,7 @@
  *   set 1; the bridge puts the group's sets back after each measure (Util.group_sets), so node power's misc calculator
  *   still measures the set-2 pool unarmed, at no damage. The `[]` entry is checked on the contract's own schema.
  * - B2: `lookup_game_data {mode: "mechanic"}` with no `kind` returns its hits, Data/Misc.lua's constant among them,
- *   for "Deflected" and "can_evade_spells".
+ *   for "Valour" ("Deflected" until PoB 0.26) and "can_evade_spells".
  * - B4: `lua_get_stats {category: "defense"}` prints Appendix A's fields wherever PoB sets them, each equal to PoB's
  *   own output, on the golden build and on a companion fixture (Starkonja's Head, whose line has 15% of hit damage
  *   taken from a damageable companion's life first, `Data/Uniques/helmet.lua`, and Wolf Pack, a damageable companion
@@ -227,12 +227,12 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
   // B2
 
   it(
-    'AC-K73 (B2): lookup_game_data {mode: "mechanic"} with no kind returns its hits, the Data/Misc.lua constant among them, for "Deflected" and "can_evade_spells"',
+    'AC-K73 (B2): lookup_game_data {mode: "mechanic"} with no kind returns its hits, the Data/Misc.lua constants among them, for "Valour" and "can_evade_spells"',
     async () => {
-      const constants = await lua<{ deflected: string; evade: string }>(`
+      const constants = await lua<{ valour: string; evade: string }>(`
         local d = (build and build.data) or data
         return {
-          deflected = string.format('%.14g', d.gameConstants.BasePercentDamageDeflected),
+          valour = string.format('%.14g', d.gameConstants.MoreArmourAndEvasionPerValour),
           evade = string.format('%.14g', d.characterConstants.can_evade_spells),
         }`);
 
@@ -240,14 +240,14 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
       expect(evade).toMatch(/^1 hit: 0 gem, 0 unique, 0 passive, 0 mod, 0 essence, 0 base, 1 constant\.$/m);
       expect(evade).toContain(`[constant] character: can_evade_spells = ${constants.evade}`);
 
-      // Its default cut lists the first 20 hits, constants ranked last, so its counts name the constant; with every
-      // hit listed, the constant's line is there.
-      const deflected = await ok('lookup_game_data', { mode: 'mechanic', query: 'Deflected' });
-      expect(deflected).toMatch(/^\d+ hits: .*, 1 constant\.$/m);
-      const total = Number(/^(\d+) hits: /m.exec(deflected)![1]);
+      // Its counts name the constants, ranked last; with every hit listed, the constant's line is there. ("Deflected"
+      // until PoB 0.26, whose 1.0 data gives it 33 hits, past the 30 a reply can list, so its constant is never shown.)
+      const valour = await ok('lookup_game_data', { mode: 'mechanic', query: 'Valour' });
+      expect(valour).toMatch(/^\d+ hits: .*, 3 constant\.$/m);
+      const total = Number(/^(\d+) hits: /m.exec(valour)![1]);
       expect(total).toBeLessThanOrEqual(30);
-      const all = await ok('lookup_game_data', { mode: 'mechanic', query: 'Deflected', max_results: 30 });
-      expect(all).toContain(`[constant] game: BasePercentDamageDeflected = ${constants.deflected}`);
+      const all = await ok('lookup_game_data', { mode: 'mechanic', query: 'Valour', max_results: 30 });
+      expect(all).toContain(`[constant] game: MoreArmourAndEvasionPerValour = ${constants.valour}`);
       expect(all).toContain(`Found ${total} hits`);
     },
     ENGINE_TIMEOUT,

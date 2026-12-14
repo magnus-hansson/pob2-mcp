@@ -2645,12 +2645,12 @@ function M.search_nodes(params)
       elseif node.ascendancyName then rNodeType = 'ascendancy'
       end
 
+      -- A multiple-choice node's own lines are its `stats`: PoB 0.26 caches its options' names and lines in its `sd`
+      -- for display (PassiveTree:ProcessNode), and the options are listed apart (`options`, below).
       local stats = {}
-      if node.sd then
-        for _, stat in ipairs(node.sd) do
-          if type(stat) == 'string' then
-            table.insert(stats, stat)
-          end
+      for _, stat in ipairs(nodeOptions and (treeNode.stats or {}) or node.sd or {}) do
+        if type(stat) == 'string' then
+          table.insert(stats, stat)
         end
       end
 

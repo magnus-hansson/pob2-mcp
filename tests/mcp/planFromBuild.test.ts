@@ -202,8 +202,8 @@ describe('AC-W148 (WU-160, D-517): plan_from_build refuses, writing nothing; the
     expect((await L.call({ run_folder: rel, build_name: 'imported-character' })).isError).toBeFalsy();
     await refused(rel, { switch_off: { 7: [4] } }, /switch_off names groups, but no group is switched: buffs_on or buffs_swap answers the Spirit question first/);
     const buffs = { buffs_on: [5, 6], buffs_swap: [9] };
-    // Groups 2, 7 and 10 are switched; 5 is kept on.
-    await refused(rel, { ...buffs, switch_off: { 5: [6] } }, /switch_off names group 5, which isn't switched: the switched Spirit buffs, neither kept on nor swapped, are 2, 7, 10/);
+    // Groups 2, 3 (the sceptre's Purity of Ice, which PoB 0.26 no longer makes free), 7 and 10 are switched; 5 is kept on.
+    await refused(rel, { ...buffs, switch_off: { 5: [6] } }, /switch_off names group 5, which isn't switched: the switched Spirit buffs, neither kept on nor swapped, are 2, 3, 7, 10/);
     await refused(rel, { ...buffs, switch_off: { 7: [7] } }, /switch_off's group 7 lists itself/);
     await refused(rel, { ...buffs, switch_off: { 7: [12] } }, /switch_off's group 7 names group 12, which the plan lacks: its groups are 1 to 11/);
     await refused(rel, { ...buffs, switch_off: { x: [4] } }, /switch_off's key "x" isn't a plan group number/);

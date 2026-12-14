@@ -283,7 +283,7 @@ async function coverageParams(): Promise<Json> {
   return {
     itemText: COVERAGE_AMULET,
     nodes: ['38570', 'Gem Studded'],
-    gems: ['Blood Hunt', 'Aftershock I', 'Mirage Archer', 'Cast on Critical', "Paquate's Pact", 'Concussive Runes'],
+    gems: ['Blood Hunt', 'Aftershock I', 'Projected Mirage', 'Cast on Critical', "Paquate's Pact", 'Concussive Runes'],
     sourceNames: [...scan.names],
     sourceTemplates: scan.templates,
     sourceCallNames: scan.skillCallNames,
@@ -596,6 +596,9 @@ engineDescribe('AC-E24: every Lua action reply matches its schema on the golden 
         // A desecrated mod that only some gloves can roll, and broad mods whose item types collapse.
         { mode: 'mechanic', query: 'Arcane Surge', kind: 'mod', maxResults: 30 },
         { mode: 'mechanic', query: 'maximum Life', kind: 'mod', maxResults: 30 },
+        // From PoB 0.26 the first 30 "maximum Life" mods are abyss, Prospero's Coin and unique ones, none a whole item
+        // type; IncreasedLife8 rolls on every body armour (lookupGameData.test.ts AC-K87).
+        { mode: 'mechanic', query: '+(120-139) to maximum Life', kind: 'mod', maxResults: 30 },
         // Essence hits, by name and by mod text, and the per-kind totals with `essence`.
         { mode: 'mechanic', query: 'Essence of Haste', kind: 'essence', maxResults: 30 },
         { mode: 'mechanic', query: 'increased Movement Speed', maxResults: 30 },

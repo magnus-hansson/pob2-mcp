@@ -10,7 +10,8 @@
  * The real server runs in process (`startSessionFixture`: real router, handlers, session, bridge and
  * luajit). Independent checks are Lua queries (`__test_eval`) against PoB's own state and data
  * (`grantedEffect.statSets`, `srcInstance.statSet`, `mainSocketGroup`, …) and the engine's own export.
- * G is the golden socket group whose active skill is Gas Grenade (Impact, Poison Cloud, Explosion),
+ * G is the golden socket group whose active skill is Gas Grenade (Primary Grenade, Gas Cloud, Explosion: PoB 0.26's
+ * labels; 0.25 had Impact, Poison Cloud, Explosion),
  * found by a Lua query; it isn't the main group (11, Explosive Grenade).
  */
 import fs from 'fs';
@@ -22,8 +23,8 @@ import { OFFENSE_STAT_FIELDS } from '../../src/handlers/luaHandlers';
 
 const ENGINE_TIMEOUT = 240_000;
 const GOLDEN_MAIN_GROUP = 11;
-/** The golden build's CombinedDPS on PoB 0.25 (v0.23.1 gave 104489.78; the recorded values are re-recorded per pin). */
-const GOLDEN_COMBINED_DPS = 109605.105;
+/** The golden build's CombinedDPS on PoB 0.26 (0.25 gave 109605.105, v0.23.1 104489.78; the recorded values are re-recorded per pin). */
+const GOLDEN_COMBINED_DPS = 105981.768;
 
 interface GasGrenade {
   group: number;
@@ -159,10 +160,10 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
     await f?.close();
   });
 
-  it('G is the Gas Grenade group, it is not the main group, and PoB lists its stat sets as Impact, Poison Cloud, Explosion', () => {
+  it('G is the Gas Grenade group, it is not the main group, and PoB lists its stat sets as Primary Grenade, Gas Cloud, Explosion', () => {
     expect(gas.group).toBeGreaterThan(0);
     expect(gas.group).not.toBe(GOLDEN_MAIN_GROUP);
-    expect(gas.labels).toEqual(['Impact', 'Poison Cloud', 'Explosion']);
+    expect(gas.labels).toEqual(['Primary Grenade', 'Gas Cloud', 'Explosion']);
   });
 
   describe('AC-K15 (C-44 stat set)', () => {
@@ -231,7 +232,7 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
     );
 
     it(
-      'AC-K16: set_main_skill {group_index:11} (the golden main group) adds no <StatSetIndex>, and CombinedDPS stays 109605.105',
+      'AC-K16: set_main_skill {group_index:11} (the golden main group) adds no <StatSetIndex>, and CombinedDPS stays 105981.768',
       async () => {
         await freshGolden();
         expect(await canonicalExport(f.session)).not.toContain('<StatSetIndex');
@@ -265,7 +266,7 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
 
   describe('AC-K17 (C-45 values)', () => {
     it(
-      'AC-K17: lua_get_stats {breakdown:true, group_index:G} shows the Impact, Poison Cloud and Explosion blocks in order; block i equals the non-zero offense lines after set_main_skill {group_index:G, skill_part:i} on a fresh load',
+      'AC-K17: lua_get_stats {breakdown:true, group_index:G} shows the Primary Grenade, Gas Cloud and Explosion blocks in order; block i equals the non-zero offense lines after set_main_skill {group_index:G, skill_part:i} on a fresh load',
       async () => {
         await freshGolden();
         const view = await ok('lua_get_stats', { breakdown: true, group_index: gas.group });
@@ -395,15 +396,17 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
     );
 
     it(
-      'C-45 heading: every block of the Mirage Archer group is headed "## <skill> / <stat set label> [skill_part <i>]" with a non-empty skill; its hidden effect (PoB name "") takes the gem\'s name',
+      'C-45 heading: every block of the Projected Mirage group is headed "## <skill> / <stat set label> [skill_part <i>]" with a non-empty skill; its hidden effect has its own name on PoB 0.26 and heads its blocks with it',
       async () => {
         await freshGolden();
-        // PoB's own view of the group: its display skills, with each granted effect's name and the gem's name.
+        // PoB's own view of the group: its display skills, with each granted effect's name and the gem's name. PoB 0.26
+        // renames Mirage Archer to Projected Mirage and names its hidden effect (MirageArcherSpawnPlayer) Projected Mirage
+        // too; on 0.25 that name was "", and the heading took the gem's name (that fallback is no longer met on this group).
         const mirage = await luaQuery<{ group: number; skills: Array<{ name: string; nameSpec: string; id: string }> }>(`
           for gi, g in ipairs(build.skillsTab.socketGroupList) do
             for _, gem in ipairs(g.gemList) do
               local ge = gem.gemData and gem.gemData.grantedEffect
-              if ge and ge.name == 'Mirage Archer' then
+              if ge and ge.name == 'Projected Mirage' then
                 local skills = {}
                 for i, s in ipairs(g.displaySkillList) do
                   skills[i] = { name = s.activeEffect.grantedEffect.name, nameSpec = s.activeEffect.srcInstance.nameSpec, id = s.activeEffect.grantedEffect.id }
@@ -412,14 +415,15 @@ engineDescribe('M1 (WU-33): the stat-set fix (C-44) and the per-skill breakdown 
               end
             end
           end`);
-        const hidden = mirage.skills.find((s) => s.name === '');
+        const hidden = mirage.skills.find((s) => s.id === 'MirageArcherSpawnPlayer');
         expect(hidden).toBeDefined();
+        expect(hidden!.name).toBe('Projected Mirage');
 
         const view = await ok('lua_get_stats', { breakdown: true, group_index: mirage.group });
         const headings = blocks(view).map((b) => b.heading);
         expect(headings.length).toBeGreaterThan(0);
         for (const heading of headings) expect(heading).toMatch(/^## \S.* \/ \S.* \[skill_part \d+\]$/);
-        expect(headings.some((h) => h.startsWith(`## ${hidden!.nameSpec} / `))).toBe(true);
+        expect(headings.some((h) => h.startsWith(`## ${hidden!.name} / `))).toBe(true);
       },
       ENGINE_TIMEOUT,
     );

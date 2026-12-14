@@ -89,7 +89,7 @@ interface KindRule extends ExchangeKind {
 }
 
 /**
- * The lineage support gems: every gem `Data/Gems.lua` tags `lineage = true` at the pin (75), by PoB's names, and the
+ * The lineage support gems: every gem `Data/Gems.lua` tags `lineage = true` at the pin (87 at PoB 0.26), by PoB's names, and the
  * two more poe.ninja lists as lineage gems, which the pin has untagged (`Bhatair's Vengeance`, `Zarokh's Revolt`).
  * Their names follow no pattern. poe.ninja lists them in its exchange (`LineageSupportGems`), with the exchange's volumes, so they are
  * exchange items too (the spike; the user's list had them on the trade site).
@@ -99,18 +99,20 @@ export const LINEAGE_SUPPORT_GEMS: readonly string[] = [
   "Ahn's Citadel", "Ailith's Chimes", "Amanamu's Tithe", "Arakaali's Lust", "Arbiter's Ignition", "Arbiter's Reach",
   "Arjun's Medal", "Atalui's Bloodletting", "Atziri's Allure", "Atziri's Communion", "Atziri's Impatience",
   "Breachlord's Amalgam", "Breachlord's Rift", "Brutus' Brain", "Catha's Brilliance", "Cirel's Cultivation",
-  "Daresso's Passion", "Dialla's Desire", "Doedre's Undoing", "Dominus' Grasp", "Einhar's Beastrite",
-  "Eonyr's Thunder", "Esh's Prowess", "Esh's Radiance", "Garukhan's Resolve", "Guatelitzi's Ablation",
-  "Hayoxi's Fulmination", "Helbrym's Hide", "Her Declaration", "Ixchel's Torment", "Kalisa's Crescendo",
-  "Kaom's Madness", "Khatal's Rejuvenation", "Kulemak's Dominion", "Kurgal's Leash", "Medved's Felling",
-  "Morgana's Tempest", "Morrigan's Insight", "Oisin's Oath", "Olroth's Conviction", "Olroth's Hubris",
-  "Paquate's Pact", "Prototype Seventeen", "Rakiata's Flow", "Ratha's Assault", "Rigwald's Ferocity",
-  "Romira's Requital", "Seraph's Heart", "Sione's Temper", "Styrn's Ferocity", "Styrn's Mountain", "Tacati's Ire",
-  "Tangmazu's Thurible", "Tasalio's Rhythm", "Tawhoa's Tending", "Tecrod's Revenge", "Trickster's Shard",
-  "Tul's Avalanche", "Tul's Stillness", "Uhtred's Augury", "Uhtred's Constellation", "Uhtred's Exodus",
-  "Uhtred's Omen", "Uhtred's Rite", "Uruk's Smelting", "Uul-Netol's Embrace", "Varashta's Blessing",
-  "Vilenta's Propulsion", "Vorana's Siege", "Vruun's Aftermath", "Vruun's Inevitability", "Xibaqua's Rending",
-  "Xoph's Pyre", "Zarokh's Refrain", "Zerphi's Infamy",
+  "Daresso's Passion", "Darktongue's Reproach", "Dialla's Desire", "Doedre's Undoing", "Dominus' Grasp",
+  "Einhar's Beastrite", "Eonyr's Thunder", "Esh's Prowess", "Esh's Radiance", "Garukhan's Resolve",
+  "Greatwolf's Bane", "Guatelitzi's Ablation", "Hayoxi's Fulmination", "Helbrym's Hide", "Her Declaration",
+  "Hyrri's Draw", "Innocence's Ambition", "Ixchel's Torment", "Kalisa's Crescendo", "Kaom's Madness",
+  "Khatal's Rejuvenation", "Kulemak's Dominion", "Kurgal's Leash", "Medved's Felling", "Meginord's Pride",
+  "Morgana's Tempest", "Morrigan's Insight", "Ngamahu's Fire", "Oisin's Oath", "Olroth's Conviction",
+  "Olroth's Hubris", "Paquate's Pact", "Prototype Seventeen", "Rakiata's Flow", "Ratha's Assault",
+  "Rigwald's Ferocity", "Romira's Requital", "Seraph's Heart", "Sevira's Devotion", "Sevira's Malice",
+  "Silas' Hunger", "Sin's Lament", "Sione's Temper", "Solerai's Spite", "Styrn's Ferocity", "Styrn's Mountain",
+  "Tacati's Ire", "Tangmazu's Thurible", "Tasalio's Rhythm", "Tawhoa's Tending", "Tecrod's Revenge",
+  "Trickster's Shard", "Tul's Avalanche", "Tul's Stillness", "Uhtred's Augury", "Uhtred's Constellation",
+  "Uhtred's Exodus", "Uhtred's Omen", "Uhtred's Rite", "Uruk's Smelting", "Uul-Netol's Embrace",
+  "Varashta's Blessing", "Vilenta's Propulsion", "Viridi's Lead", "Vorana's Siege", "Vruun's Aftermath",
+  "Vruun's Inevitability", "Xibaqua's Rending", "Xoph's Pyre", "Zarokh's Refrain", "Zerphi's Infamy",
 ];
 
 /**

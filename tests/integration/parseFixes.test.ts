@@ -2,7 +2,7 @@
  * AC-P95 (WU-139, amendment 14 §18, D-492, PG-103; engine, Lua-direct): the bridge's parse fix for Crystalline
  * Phylactery.
  *
- * PoB's trees at the pin give node 17788 (the Lich's jewel socket, and on 0_5 its Abyssal Lich copy) the line "100% increased
+ * PoB's trees at the pin give node 17788 (the Lich's jewel socket, and its Abyssal Lich copy) the line "100% increased
  * Effect of bonuses gained from Socketed Jewel", which PoB parses only partly (`Data/ModCache.lua`:1356), so a jewel
  * there counts once. `pob-api/API/ParseFixes.lua`, applied by `bootstrap.lua`, sets the line's parse-cache entry to
  * `SocketedJewelEffect INC 100` and re-processes the node and its switch copies.
@@ -115,10 +115,10 @@ engineDescribe("AC-P95 (WU-139): the bridge's parse fix for Crystalline Phylacte
   );
 
   it(
-    'the fix re-processes 17788 and each of its switch copies, on the newest tree (1_0: none) and on 0_5 (the fixtures\' tree: the Abyssal Lich\'s): each reads SocketedJewelEffect INC 100 and no remainder',
+    'the fix re-processes 17788 and each of its switch copies, on the newest tree (1_0) and on 0_5 (the fixtures\' tree), the Abyssal Lich\'s on both: each reads SocketedJewelEffect INC 100 and no remainder',
     async () => {
-      // PoE2 1.0's tree (1_0) no longer makes 17788 switchable: it has no `options`, and the Abyssal Lich takes the node
-      // itself. 0_5, which the fixtures above load, still gives the Abyssal Lich its own copy.
+      // Both trees give the Abyssal Lich its own copy of 17788 (`options`): 0_5, which the fixtures above load, and, from
+      // PoB 0.26, PoE2 1.0's tree (TreeData/1_0/tree.lua, `isSwitchable` and `options["Abyssal Lich"]`; PoB 0.25's 1_0 had none).
       const trees = await evalLua<Array<{ version: string; nodes: Array<{ copy: string; jewelEffect: number; extra: boolean; lineExtra: string | null }> }>>(`
         local function read(copy, n)
           local lineExtra = false
@@ -139,7 +139,7 @@ engineDescribe("AC-P95 (WU-139): the bridge's parse fix for Crystalline Phylacte
         end
         return out`);
       expect(trees.map((t) => ({ version: t.version, copies: t.nodes.map((n) => n.copy) }))).toEqual([
-        { version: '1_0', copies: ['base'] },
+        { version: '1_0', copies: ['base', 'Abyssal Lich'] },
         { version: '0_5', copies: ['base', 'Abyssal Lich'] },
       ]);
       for (const t of trees) {

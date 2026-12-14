@@ -197,7 +197,7 @@ engineDescribe('AC-E48 (WU-13, I-1d): export_build is a byte copy, or an engine-
     await expectUnchanged(f, before);
   }, T);
 
-  it('AC-E48: with notes "x", the output root is <PathOfBuilding2>, its notes are x, it loads as the same class, level and 120 PlayerStat values, and the engine state is unchanged', async () => {
+  it('AC-E48: with notes "x", the output root is <PathOfBuilding2>, its notes are x, it loads as the same class, level and 121 PlayerStat values, and the engine state is unchanged', async () => {
     const before = await engineState(f);
     const out = await f.call('export_build', { build_name: 'grenadator.xml', output_name: 'e2', notes: 'x' });
     expect(out.isError).toBe(false);
@@ -206,12 +206,12 @@ engineDescribe('AC-E48 (WU-13, I-1d): export_build is a byte copy, or an engine-
     expect(notesOf(xml)?.trim()).toBe('x');
     await expectUnchanged(f, before, { acrossReload: true });
 
-    // The copy's saved stats are the golden build's 120 pairs.
+    // The copy's saved stats are the golden build's 121 pairs.
     const golden = playerStatPairs(GOLDEN_XML);
-    expect(golden).toHaveLength(120);
+    expect(golden).toHaveLength(121);
     expect(playerStatPairs(xml)).toEqual(golden);
 
-    // Loading it yields the same class and level, and the engine computes the same 120 values.
+    // Loading it yields the same class and level, and the engine computes the same 121 values.
     fs.writeFileSync(path.join(f.builds, 'e2.xml'), xml, 'utf8');
     expect((await f.call('lua_load_build', { build_name: 'e2.xml' })).isError).toBe(false);
     const info = await f.call('lua_get_build_info');

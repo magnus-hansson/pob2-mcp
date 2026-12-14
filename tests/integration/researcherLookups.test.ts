@@ -323,7 +323,8 @@ engineDescribe('AC-P75 (WU-100, D-425): the researchers\' lookups with no build 
     const GEMS: Array<{ name: string; holds: Array<keyof Level> }> = [
       { name: 'Leap Slam', holds: ['cost'] },
       { name: 'Herald of Ash', holds: ['spirit'] },
-      { name: 'Flameblast', holds: ['cost', 'cooldown', 'storedUses'] },
+      // Flameblast until PoB 0.26, whose Flameblast (FlameblastPlayer, Data/Skills/act_int.lua) has no cooldown or stored uses.
+      { name: 'Frost Wall', holds: ['cost', 'cooldown', 'storedUses'] },
       { name: 'Precision I', holds: ['spirit'] },
       { name: 'Heightened Curse', holds: ['manaMultiplier', 'reservationMultiplier'] },
     ];

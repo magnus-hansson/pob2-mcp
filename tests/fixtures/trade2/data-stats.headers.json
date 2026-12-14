@@ -5,18 +5,18 @@
     "url": "https://www.pathofexile.com/api/trade2/data/stats"
   },
   "headers": {
-    "date": "Sat, 03 Oct 2026 18:58:13 GMT",
+    "date": "Mon, 14 Dec 2026 17:15:45 GMT",
     "content-type": "application/json",
     "server": "cloudflare",
-    "last-modified": "Sat, 03 Oct 2026 18:32:44 GMT",
+    "last-modified": "Mon, 14 Dec 2026 17:10:03 GMT",
     "cache-control": "public, max-age=14400",
     "x-resty-ttl": "300",
     "x-frame-options": "SAMEORIGIN",
     "strict-transport-security": "max-age=63115200; includeSubDomains; preload",
     "vary": "accept-encoding",
-    "age": "194",
-    "expires": "Sat, 03 Oct 2026 22:58:13 GMT",
+    "age": "97",
+    "expires": "Mon, 14 Dec 2026 21:15:45 GMT",
     "cf-cache-status": "HIT",
-    "cf-ray": "a44e2d54fdc8ae46-IAH"
+    "cf-ray": "a69eda37aa3823a0-ARN"
   }
 }

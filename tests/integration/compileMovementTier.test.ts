@@ -15,7 +15,8 @@
  *   re-frozen at the move to PoB 0.25 and the 1.0 tree, each field and set taken from that compile: the ladder's trees
  *   moved, and PoB 0.25's own output moved with them (its leech outputs, two config placeholders 20 and 15 → 10,
  *   `doomBlastSource` gone, `monsterPower`'s placeholder, and the config set's custom modifier block, which PoB 0.24+
- *   saves even when empty), none of which WU-111's code touches.
+ *   saves even when empty), none of which WU-111's code touches. The record was re-frozen again at PoB 0.26 the same way
+ *   (PoB 0.26's own data: the skills' types, Rolling Slam's attack time and weapon range, the Darkness outputs gone).
  * - **The boots.** A schema-7 plan of the same Warrior / Titan, its boots written from the pinned data (Rough Greaves with
  *   one movement-speed line, Data/ModItem.lua's tiers 20% to 35%; the unique Birth of Fury, Stone Greaves at 20%,
  *   Data/Uniques/boots.lua; Leap Slam, PoB's Travel type, Data/Skills/act_str.lua): campaign stages at

@@ -91,9 +91,10 @@ describe('AC-W159 (WU-166, D-523): data/league/rune-slots.json against the pinne
       const t = /^\t\t\t\ttype = "([^"]+)",$/.exec(raw);
       if (t && name !== null) types.get(name)!.add(t[1]);
     }
-    // PoB 0.25 (PoE2 1.0): 287 at v0.23.1, plus 18 new soul cores (13 Jiquani's, 4 Atziri's, Soul Core of Vizoma);
-    // "Legacy of Edyrns Tusks" is now "Legacy of Edyrn's Tusks", one name for one.
-    expect(types.size).toBe(305);
+    // PoB 0.26 (PoE2 1.0): 305 at v0.25.0, plus 3 Ancient Runes (Blades, Extraction, Mechanism), Rune of Liberation and
+    // 11 Legacies, less Rune of Acrobatics and Legacy of A Worthy Foe; "Legacy of Horns of Bynden" is now "Legacy of
+    // Horns of Brynden", one name for one.
+    expect(types.size).toBe(318);
     for (const [n, ts] of types) expect({ n, types: [...ts].length }).toEqual({ n, types: 1 });
     const names = [...types.keys()];
     const url = pathToFileURL(path.join(REPO, 'skills', 'game-knowledge', 'scripts', 'overlay.mjs')).href;

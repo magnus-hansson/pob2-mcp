@@ -11,9 +11,9 @@ It is the golden build for the engine invariants (spec AC IDs tagged I-1).
 | Source sha1 | `fa69cdc8674e60c0c94216c4a81983e544a01125`, the same file spike S-2 verified |
 | Committed | 2026-10-03 |
 | Change from source | `<Import lastCharacterHash>` blanked, because it is derived from the character name. It plays no part in calculations. |
-| Fixture sha1 | `f50fd2aaf839370e7a000713465cf58898e71157` (PoB 0.25's recorded values; `e0c16f36270d98cb8fc288c1b935e1e8787f99ab` until then) |
-| Recorded values | its 120 `<PlayerStat>` elements and its `<FullDPSSkill>` elements. Until PoB2 `v0.25.0` they were the user's app's save (109 pairs, `v0.23.1`). At `v0.25.0` (2026-12-11) they are re-recorded from a vanilla save (the pin's own `HeadlessWrapper.lua`, no bridge): load, `build:SaveDB`, its block copied in; nothing else in the file changed, and the build is still on tree `0_5`. 0.25 adds Ward and the leech totals (120 pairs) and moves the damage and defence figures (CombinedDPS 104489.78 to 109605.105, TotalEHP 11833.37 to 11798.30). |
-| Verified | On PoB2 `v0.23.1`, loading then saving reproduced all 109 `(stat, value)` pairs exactly, before (S-2) and after the blanking (re-checked 2026-10-03). On `v0.25.0`, a vanilla save and a save of that save give the same 120 pairs, and so does the bridge (`tests/integration/golden.test.ts`). |
+| Fixture sha1 | `b9e54d8a6dae7064679f4c7149d9d6ffb09a06ec` (PoB 0.26's recorded values; `f50fd2aaf839370e7a000713465cf58898e71157` with 0.25's, `e0c16f36270d98cb8fc288c1b935e1e8787f99ab` before that) |
+| Recorded values | its 121 `<PlayerStat>` elements and its `<FullDPSSkill>` elements. Until PoB2 `v0.25.0` they were the user's app's save (109 pairs, `v0.23.1`). At `v0.25.0` (2026-12-11) they are re-recorded from a vanilla save (the pin's own `HeadlessWrapper.lua`, no bridge): load, `build:SaveDB`, its block copied in; nothing else in the file changed, and the build is still on tree `0_5`. 0.25 adds Ward and the leech totals (120 pairs) and moves the damage and defence figures (CombinedDPS 104489.78 to 109605.105, TotalEHP 11833.37 to 11798.30). At `v0.26.0` (2026-12-14, the first PoB with PoE2 1.0's data) they are re-recorded the same way: 0.26 renames Darkness to Nightguard (`Nightguard`, `ReservedNightguard`) and adds `ESPercentCost` (121 pairs), and moves the damage figures (CombinedDPS 109605.105 to 105981.768); Life 2977, Str/Dex/Int 119/91/64 and TotalEHP 11798.30 stay. |
+| Verified | On PoB2 `v0.23.1`, loading then saving reproduced all 109 `(stat, value)` pairs exactly, before (S-2) and after the blanking (re-checked 2026-10-03). On `v0.25.0`, a vanilla save and a save of that save give the same 120 pairs, and so does the bridge (`tests/integration/golden.test.ts`). On `v0.26.0`, the same: a vanilla save and a save of that save give the same 121 pairs, and so does the bridge. |
 
 The source file is the user's live build and may change. Never re-copy it without re-running that check
 and updating this table. On a PoB pin bump, the recorded values are re-recorded from the new pin (see
@@ -28,8 +28,8 @@ requirement of …" fires (spec AC-A1, "Str case").
 |---|---|
 | Edit | Ring 1, the rare "Gale Eye" Prismatic Ring (`<Item id="8">`): its mod line `+17 to Strength` becomes `+7 to Strength`. Nothing else changes. |
 | Effect | Strength drops from 119 to 109. |
-| Requirement it breaks | The Herald of Ash gem's Strength requirement, 116 (the build's highest, `ReqStr`; the golden build meets it with 119; the same on PoB2 `v0.25.0`). On PoB2 `v0.23.1`, `get_warnings` returns `You do not meet the Strength requirement of Herald of Ash`. |
-| Fixture sha1 | `b998d741d38780d94aa14dbc9201f795f23e8e8e` (regenerated from the golden build at PoB `v0.25.0`; `37394f542982c7ee5b1b8e693ac54aee5d00a447` until then) |
+| Requirement it breaks | The Herald of Ash gem's Strength requirement, 116 (the build's highest, `ReqStr`; the golden build meets it with 119; the same on PoB2 `v0.25.0` and `v0.26.0`). On PoB2 `v0.23.1`, `get_warnings` returns `You do not meet the Strength requirement of Herald of Ash`. |
+| Fixture sha1 | `6a6969447c5f0d60c05a0bc4a80699584a662ff8` (regenerated from the golden build at PoB `v0.26.0`; `b998d741d38780d94aa14dbc9201f795f23e8e8e` at `v0.25.0`, `37394f542982c7ee5b1b8e693ac54aee5d00a447` before that) |
 
 Regenerate it from the golden build if that ever changes (the same one-line edit), and re-check the
 requirement on a PoB pin bump.

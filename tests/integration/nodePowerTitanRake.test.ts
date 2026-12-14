@@ -18,7 +18,10 @@
  * - AC-K76 (3): `free: [8510]` (Faster Ailments, a 3-point branch with Fast Acting Toxins; on the 1.0 tree Crushing
  *   Verdict is 3 points from `n`, past two Attack Damage nodes, and `n` no longer holds the 0.5 tree's Jagged Ground
  *   Duration [43778]) with `pace_exchange: 3` adds Crushing Verdict and reads legal; with `max_loss: {clearUses: 2}` and no
- *   `pace_exchange` it reads over the clear-uses guard.
+ *   `pace_exchange` it reads over the clear-uses guard. On PoB 0.26 that branch alone refills to Crushing Verdict at
+ *   +12.32% Main damage, under the +12.50% that its −4.17% uses per second asks at 3 (over-loss), so the call frees the
+ *   weak Strength branch [21280] (2 points; the tool's own best swap on `n`, +12.76%) with it: `free: [21280, 8510]`
+ *   refills 5 points to Crushing Verdict at +27.69%, the same −4.17%.
  * - AC-K76 (6): `pool_groups {"2": <Shield Wall's group>}` names the group and ranks the set-2 pool by its figure on the boss
  *   config; without it the line reads as before; the pool move's gain agrees with the change in that group's boss figure
  *   between measure-only compiles before and after the move (R-64).
@@ -193,9 +196,9 @@ engineDescribe('WU-127: node power on the Titan Rake r2-s-2 plan: targets with r
 
   describe('free, the pace exchange and a pool node (AC-K76 (3), (7))', () => {
     it(
-      'AC-K76 (3): free [8510] with pace_exchange 3 adds Crushing Verdict and reads legal; with max_loss {clearUses: 2} and no pace_exchange it reads over the clear-uses guard',
+      'AC-K76 (3): free [21280, 8510] with pace_exchange 3 adds Crushing Verdict and reads legal; with max_loss {clearUses: 2} and no pace_exchange it reads over the clear-uses guard',
       async () => {
-        const traded = await nodePower({ free: [8510], pace_exchange: 3, stats: ['MainDamage', 'TotalEHP'], limit: 0 });
+        const traded = await nodePower({ free: [21280, 8510], pace_exchange: 3, stats: ['MainDamage', 'TotalEHP'], limit: 0 });
         const s = traded.reply.swaps[0];
         expect({ verdict: s.verdict, reason: s.reason }).toEqual({ verdict: 'legal', reason: undefined });
         expect((s.added ?? []).map((n) => n.name)).toContain('Crushing Verdict');
@@ -206,7 +209,7 @@ engineDescribe('WU-127: node power on the Titan Rake r2-s-2 plan: targets with r
         expect(s.gainPercent![0] as number).toBeGreaterThanOrEqual(3 * loss);
         expect(lineOf(traded.text, /^Free: /)).toMatch(/^Free: \+[\d.]+% Main damage .*Crushing Verdict \[18505\]/);
 
-        const guarded = await nodePower({ free: [8510], max_loss: { clearUses: 2 }, stats: ['MainDamage', 'TotalEHP'], limit: 0 });
+        const guarded = await nodePower({ free: [21280, 8510], max_loss: { clearUses: 2 }, stats: ['MainDamage', 'TotalEHP'], limit: 0 });
         const g = guarded.reply.swaps[0];
         expect(g.verdict).toBe('over-loss');
         const fell = /^the clear skill's uses per second would fall ([\d.]+)%, more than 2%$/.exec(g.reason ?? '');

@@ -810,8 +810,8 @@ read-only survey of the server the same day.
   converts in two steps, the skill's own conversion and then every other once (:2319–2376); a creator's in-game test
   agrees (a gained cold slice unchanged by added chaos increases).
 - **The ailment-conversion lens (the user, 2026-10-23),** a library entry after "Type conversion so another mechanic
-  applies" (WU-103), checked against the pin (`Modules/Data.lua:440`, `data.defaultAilmentDamageTypes`;
-  `Data/Misc.lua:86-96`), in this wording, `[spud]` a new source key for the 2026-10-23 comparison study:
+  applies" (WU-103), checked against the pin (`Modules/Data.lua:456`, `data.defaultAilmentDamageTypes`;
+  `Data/Misc.lua:90-101`; lines at PoB v0.26.0), in this wording, `[spud]` a new source key for the 2026-10-23 comparison study:
   > ### Convert into the ailment's type
   >
   > - **Shape:** an ailment reads one type of the hit (ignite fire; bleeding physical; poison physical and chaos).
@@ -821,8 +821,8 @@ read-only survey of the server the same day.
   > - **Search:** from a conversion line (Avatar of Fire, "Converted to"), the ailment's magnitude, chance and
   >   duration (`mechanic "Ignite Magnitude"`, "Magnitude of Bleeding", "Flammability"), lines that let another type
   >   count ("also Contributes to": Blistering Bond), and the base shares (kind `constant`).
-  > - **PoB:** modelled: ignite, bleeding and poison read the hit after conversion (pin: `Modules/Data.lua:440`,
-  >   `Data/Misc.lua:86-96`).
+  > - **PoB:** modelled: ignite, bleeding and poison read the hit after conversion (pin: `Modules/Data.lua:456`,
+  >   `Data/Misc.lua:90-101`).
   > - **Examples:** Spud's warcry Warbringer: Avatar of Fire makes every hit fire, so the whole hit ignites, and
   >   Blistering Bond lets the same fire set bleeding's magnitude [spud].
   > - **Cautions:** the keystone forbids every other type, so an ailment that reads another type needs a line like

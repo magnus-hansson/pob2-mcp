@@ -24,7 +24,10 @@
  * defects (a mock plan that never compiled). The Lich record was re-frozen at the move to PoB 0.25 and the 1.0 tree,
  * each field it held taken from that compile: the plan's tree moved (its sha1), the engine and the version notes name
  * 0.25, and PoB 0.25's own outputs moved (its leech outputs, `ReqIntString` and `WardRechargeDelay` gone, two config
- * placeholders 20 and 15 → 10, `doomBlastSource` gone); the stage's measured figures are as before.
+ * placeholders 20 and 15 → 10, `doomBlastSource` gone); the stage's measured figures are as before. Re-frozen again at
+ * PoB 0.26 the same way: the engine and the version notes name 0.26, and PoB 0.26's own data moved the rest (Arc's
+ * level-20 base damage 20-386 → 31-585 in `Data/Skills/act_int.lua`, so the stage's damage figures rise by half; Arc's
+ * skill types lose Mineable and Trappable, so the mine and trap limits read 0; the Darkness outputs gone).
  */
 import fs from 'fs';
 import path from 'path';

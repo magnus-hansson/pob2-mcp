@@ -1,6 +1,6 @@
 # Nodes: every ascendancy notable and keystone
 
-The rule-changer index's node file (amendment 8, D-401), written from the pinned Path of Building 2 (v0.25.0) game
+The rule-changer index's node file (amendment 8, D-401), written from the pinned Path of Building 2 (v0.26.0) game
 text: one line per ascendancy notable (26 ascendancies, 260 notables) and keystone (38). A tree focus reads its
 ascendancy's section and the keystones whole; the node's own lines come from a lookup, not from this file.
 

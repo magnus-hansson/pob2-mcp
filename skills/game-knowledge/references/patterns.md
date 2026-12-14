@@ -186,7 +186,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Rare tame's modifier:** Haste Aura first (20% attack and cast speed, 10% movement speed to allies within 5
   metres), then a shock trail or a defensive aura (A tamed rare beast) [mob-beastmaster] §5, §8.
 - **Spirit:** a tame reserves 13.8–56.1% of maximum Spirit (32.7% at the median), not a flat amount (the user,
-  [amendment-8] §4; pin: `Modules/CalcDefence.lua:204`); two tames take 78–90%, and reservation efficiency cuts
+  [amendment-8] §4; pin: `Modules/CalcDefence.lua:205`); two tames take 78–90%, and reservation efficiency cuts
   the percentage (Idol of Ralakesh, Idolatry); Sylvan's Effigy allows several types (pin) [mob-beastmaster] §3, §7.
 - **Levers:** companion damage and attack speed, minion levels, and a high-physical main hand for The Catha's
   Balance (companions gain 60% of its damage, pin) [mob-beastmaster] §4.
@@ -803,8 +803,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   duration (`mechanic "Ignite Magnitude"`, "Magnitude of Bleeding", "Flammability"), lines that let another type
   count ("also Contributes to": Blistering Bond), and the base shares (kind `constant`). For a second ailment type
   beside this one, see A second ailment type.
-- **PoB:** modelled: ignite, bleeding and poison read the hit after conversion (pin: `Modules/Data.lua:440`,
-  `Data/Misc.lua:86-96`).
+- **PoB:** modelled: ignite, bleeding and poison read the hit after conversion (pin: `Modules/Data.lua:456`,
+  `Data/Misc.lua:90-101`).
 - **Examples:** Spud's warcry Warbringer: Avatar of Fire makes every hit fire, so the whole hit ignites, and
   Blistering Bond lets the same fire set bleeding's magnitude [spud].
 - **Cautions:** the keystone forbids every other type, so an ailment that reads another type needs a line like
@@ -818,7 +818,7 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Search:** `mechanic "of Damage as Extra"` (gem, unique, passive, mod), filtered by the types the build scales
   and the enemy's resistances.
 - **PoB:** modelled: a gain takes the source type after conversion, before any increase
-  (`Modules/CalcOffence.lua:90-107`); a gain keyed to a type that gear converts away reads nothing (PG-87).
+  (`Modules/CalcOffence.lua:162-179`); a gain keyed to a type that gear converts away reads nothing (PG-87).
 - **Examples:** under Avatar of Fire, which drops a cold or lightning slice (the damage-order rule), Spud's final
   wand gains extra fire only [spud] §2. Wolf: Lunar Blessing's 59% as extra cold, scaled by cold lines [mob-wolfman].
 - **Cautions:** on a build that inverts resistance: an elemental slice is inverted too, so a slice of an element
@@ -933,19 +933,19 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   `Data/Skills/act_int.lua:94`); the penalty's reducers keep the pace of a build that walks as it casts or fires. A
   card says whether its clear skill is used standing or walking (D-491).
 - **Search:** `mechanic "reduced Movement Speed Penalty from using Skills while moving" (passive)`: notables
-  (`TreeData/1_0/tree.lua`) Unhindered 6% (:85040), Afterimage (:34874), Ether Flow (:55635), Freedom of Movement
-  (:121228), Run and Gun (:125066) and Spray and Pray (:69100), 5% each; the Pathfinder's Running Assault, 40% less
-  (:140836); the Gemling Legionnaire's Gem Studded, 40% less while green supports are the most numerous (:82298);
-  Mobility, 25% less (`Data/Skills/sup_dex.lua:3097`); the boots' Abyss suffix "of Ulaman", 6–10%
-  (`Data/ModVeiled.lua:169`). Deliberation is 30% more penalty for 20% more damage (`sup_dex.lua:1898-1899`).
+  (`TreeData/1_0/tree.lua`) Unhindered 6% (:85095), Afterimage (:34887), Ether Flow (:55664), Freedom of Movement
+  (:121300), Run and Gun (:125142) and Spray and Pray (:69141), 5% each; the Pathfinder's Running Assault, 40% less
+  (:140925); the Gemling Legionnaire's Gem Studded, 40% less while green supports are the most numerous (:82353);
+  Mobility, 25% less (`Data/Skills/sup_dex.lua:3128`); the boots' Abyss suffix "of Ulaman", 6–10%
+  (`Data/ModVeiled.lua:169`). Deliberation is 30% more penalty for 20% more damage (`sup_dex.lua:1966-1967`).
 - **PoB:** modelled: `MovementSpeedWhileUsingSkillPercent` for a skill usable while moving
-  (`Modules/CalcOffence.lua:3467-3474`; the lines at `Modules/ModParser.lua:6208-6212`). Messages give the regular
+  (`Modules/CalcOffence.lua:3485-3492`; the lines at `Modules/ModParser.lua:6245-6250`). Messages give the regular
   movement figure, never this one (D-491).
 - **Examples:** Shockchain Arrow Gemling took Gem Studded over quality "because I can actually move", and it later
   paid for Deliberation's slow [shockchain]; the run-and-gun Witchhunter's crossbow skills fire while moving, with
   Mobility in its HYPER endgame [mob-witchhunter].
-- **Cautions:** a reducer helps only skills usable while moving; PoB doesn't read Pyromancer's and Flurry's fire- and
-  cold-skill lines as reducers (`Data/ModCache.lua:4443-4444`).
+- **Cautions:** a reducer helps only skills usable while moving; Pyromancer's and Flurry's lines reduce it for fire
+  and cold skills alone, as PoB reads them since 0.26 (`Modules/ModParser.lua:6246`, `Data/ModCache.lua:5074-5075`).
 
 ### Duration to the floor
 
@@ -979,20 +979,20 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Search:** the skill's other damage types; `tree "ailments"`; and lines that change how ailments work, in skills as
   well as modifiers, in the game's words ("Blood Loss"): another type feeds an ailment ("Contributes to … Magnitude":
   Blistering Bond, fire to bleeding, `Data/Uniques/ring.lua:87`; the Ritualist's Wildwood Persistence (Blood Barbs
-  before 1.0), elemental to bleeding, `TreeData/1_0/tree.lua:142296`; Plaguefinger, every hit to poison,
-  `Data/Uniques/gloves.lua:378`; for the non-damaging ailments, Vestige of Darkness, physical to chill and freeze,
-  `Data/Uniques/helmet.lua:462`); a type feeds a different ailment (fire to shock and the like,
-  `Modules/ModParser.lua:3099-3108`); an ailment ties into stun (Rupture aggravates bleeding on heavily stunned
-  enemies, `Data/Skills/sup_str.lua:6425`; Bloodhound's Mark, a skill: "Marked target receives Heavy Stun buildup
-  equal to 300% of Blood Loss", `Data/Skills/act_dex.lua:495-619`, the build-up stat at `:569`,
+  before 1.0), elemental to bleeding, `TreeData/1_0/tree.lua:142389`; Plaguefinger, every hit to poison,
+  `Data/Uniques/gloves.lua:377`; for the non-damaging ailments, Vestige of Darkness, physical to chill and freeze,
+  `Data/Uniques/helmet.lua:463`); a type feeds a different ailment (fire to shock and the like,
+  `Modules/ModParser.lua:3119-3128`); an ailment ties into stun (Compound Fracture (Rupture before 1.0) aggravates
+  bleeding on heavily stunned targets, `Data/Skills/sup_str.lua:6769`; Bloodhound's Mark, a skill: "Marked target receives Heavy Stun buildup
+  equal to 300% of Blood Loss", `Data/Skills/act_dex.lua:492-616`, the build-up stat at `:566`,
   `Data/StatDescriptions/Specific_Skill_Stat_Descriptions/bloodhounds_mark.lua:52`).
 - **PoB:** modelled for the types, one instance each unless `<Ailment>CanStack`
-  (`Modules/CalcOffence.lua:5576-5582`); Bloodhound's Mark's stun build-up is not modelled (PG-101).
+  (`Modules/CalcOffence.lua:5594-5600`); Bloodhound's Mark's stun build-up is not modelled (PG-101).
 - **Examples:** Spud's Warbringer: Shield Wall's ignite and bleeding nearly match its hit, the bleeding fed by fire
   through Blistering Bond (22% of Shield Wall) [spud] §4.1, §9.
 - **Cautions:** Contagion, Essence Drain and Decaying Hex's debuff aren't ailments: in PoB they take damage over time
-  and chaos damage over time lines but not the ailment lines (`Modules/CalcOffence.lua:6400-6408` against
-  `:5553-5561`), unconfirmed (PoB's model only; if it fails: the damage over time lines, which they take either
+  and chaos damage over time lines but not the ailment lines (`Modules/CalcOffence.lua:6424-6432` against
+  `:5571-5579`), unconfirmed (PoB's model only; if it fails: the damage over time lines, which they take either
   way). Each type needs its own chance and damage type; duration raises damage only where stacks or uptime are
   short. A second ailment pays only with its chance sources: Lexd's Poison III and Supercritical, moved alone into
   the Titan Rake run's Shield Wall, with no poison chance beyond the gem, cut it 20% [amendment-13] §2.
@@ -1101,10 +1101,10 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 
 - **Shape:** a pivot: once every hit crits, crit chance buys nothing and the crit damage bonus is the open pool, so a
   line that trades chance for bonus pays in full.
-- **Search:** `mechanic "to Critically Hit" (unique)` (Nebuloch: "Attacks consume an Endurance Charge to Critically
-  Hit"), `mechanic "always Critical"`; then the crit clusters (`tree "Critical Damage Bonus"`) and Supercritical
+- **Search:** `mechanic "to Critically Hit" (unique)` (Nebuloch: "Damaging Attacks which do not already consume
+  Endurance Charges consume an Endurance Charges if able to Critically Hit"), `mechanic "always Critical"`; then the crit clusters (`tree "Critical Damage Bonus"`) and Supercritical
   (more damage with crits, 20% less crit chance, pin).
-- **PoB:** not modelled for Nebuloch's guarantee, which PoB doesn't parse (`Data/ModCache.lua:6624`); the crit damage
+- **PoB:** not modelled for Nebuloch's guarantee, which PoB doesn't parse (`Data/ModCache.lua:7190`); the crit damage
   bonus and Supercritical are modelled.
 - **Examples:** Lexd's Shield Wall + Rake Bleed Titan, on Nebuloch: Supercritical is worth 20% of its Shield Wall's
   damage, and four crit damage passives on weapon set 2 26% [amendment-13] §2.
@@ -1205,8 +1205,8 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
   only the tree (the user, and poe2wiki's "Weapon set" as the user pasted it, 2026-10-19 [worklog]).
 - **Search:** where the card's skills want different notables or weapons, give each a set: the plan's
   `skills.groups[].weaponSet` and `tree.weaponSetNodes`; the card names its weapon-set use (D-426).
-- **PoB:** modelled: set passives apply on their set only, a group follows its set's slot
-  (`Modules/CalcSetup.lua:854`, `:1729`), and the compile measures set 2 on a stage that uses it; supports count
+- **PoB:** modelled: set passives apply on their set only, the set PoB takes from the main skill's group
+  (`Modules/CalcSetup.lua:1082`, `:1173`), and the compile measures set 2 on a stage that uses it; supports count
   across both sets (PG-71).
 - **Examples:** Spud's Warbringer: Hammer of the Gods on set 1's Hoghunt with crit notables, the warcries on set 2's
   wand and shield with warcry notables [spud] §9. Witchhunter: one crossbow in both sets [mob-witchhunter].
@@ -1524,16 +1524,16 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Search:** curses and exposure (`mechanic "Exposure" (gem)`, Elemental Weakness, presence lines such as Xoph's
   Blood's), then penetration (`mechanic "Penetrat"`); read the record's resisting figure (40% fire, cold and
   lightning) beside the map figure, which meets 0%.
-- **PoB:** modelled: reductions and exposure reach −200% (`Modules/Data.lua:242`), penetration only 0
-  (`Modules/CalcOffence.lua:4193-4195`); a Pinnacle boss halves curses and exposure
-  (`Modules/ConfigOptions.lua:2043-2044`); penetration reads nothing on the map figure (PG-90); a curse's
+- **PoB:** modelled: reductions and exposure reach −200% (`Modules/Data.lua:256`), penetration only 0
+  (`Modules/CalcOffence.lua:471-473`); a Pinnacle boss halves curses and exposure
+  (`Modules/ConfigOptions.lua:2107-2108`); penetration reads nothing on the map figure (PG-90); a curse's
   monster-level cap is unread (PG-86).
 - **Examples:** Spud's Warcryer stacks Xoph's Blood (−25% fire resistance in presence), Exposing Cry, Potent Exposure
   and Elemental Weakness where ours ran Fire Penetration II [spud] §4.1. On 13 builds that follow resistance, 40% on
   the main element cost a median 18%, 8% with penetration [sizing].
 - **Cautions:** below gem level 18 a curse can't reach monsters in areas 79 and 82 (PG-86). On a build that inverts
   resistance: curses and exposure cost damage (−15% and −18% [sizing]), since an inverted resistance below zero is a
-  positive one (`Modules/CalcOffence.lua:4200-4201`), and a resisting enemy raises damage (7–63%); Rakiata's Flow costs
+  positive one (`Modules/CalcOffence.lua:4559-4560`), and a resisting enemy raises damage (7–63%); Rakiata's Flow costs
   about 185 divines, so budget rungs don't invert (the user, [sizing]).
 
 ### The damage-taken pool
@@ -1543,8 +1543,10 @@ differ, the line gives both. Kits are common wisdom and go stale after a patch: 
 - **Search:** `mechanic "increased Damage taken"` (gem, unique, passive), then shock and Wither sources (`mechanic
   "Shock" (gem)`, "Withered"), each with its uptime.
 - **PoB:** modelled: the enemy's increased damage taken sums apart and multiplies the hit
-  (`Modules/CalcOffence.lua:4099-4100`, `:4190`); shock is 20% at base (`Data/Misc.lua:75`), Wither up to 10 stacks
-  (`Modules/CalcPerform.lua:707-710`), each a config stand-in for earned state.
+  (`Modules/CalcOffence.lua:4464-4465`, `:4550`); shock is 20% at base (`Data/Misc.lua:77`), Wither up to 10 stacks
+  of damage over time taken, and of chaos hits taken only with a line that says so ("Withered you inflict also
+  increase chaos hit damage taken", `Modules/CalcPerform.lua:919-927`, `Modules/ModParser.lua:4487`), each a config
+  stand-in for earned state.
 - **Examples:** The Eraser: Wither from Withering Presence [eraser]. On finished builds a reliable shock was one of two
   enemy-side levers still worth buying [sizing].
 - **Cautions:** each source counts at its uptime only. On a build that inverts resistance: this pool still pays where

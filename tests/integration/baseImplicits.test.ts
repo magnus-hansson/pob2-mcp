@@ -12,11 +12,16 @@
  * - `unique`: Cracklecreep, a unique Ruby Ring (`Data/Uniques/ring.lua`), written without an `Implicits:` line;
  * - `variant`: beside `zero`'s items, a bare Portent Amulet, whose implicit has variants (`Data/Bases/amulet.lua`'s
  *   `variantList`).
- * At PoB 0.25 (PoE2 1.0) the spear's "Grants Skill: Spear Throw" is display-only (`Modules/ModParser.lua:3651`): every
- * spear gets Spear Throw as a default attack (`Data/CharacterMeleeSkills.lua`, source "Default Attack"), implicit or
- * not. So the test adds a Splintered Tower Shield (`Data/Bases/shield.lua`, implicit "Grants Skill: Raise Shield") in
- * Weapon 2 to `bare` (a bare base) and to `zero` (with `Implicits: 0`), in the copy of the plan it compiles: the
- * shield's Raise Shield is the base implicit's granted skill. The fixture file itself is shared with
+ * The spear's "Grants Skill: Spear Throw" is display-only (`Modules/ModParser.lua:3679`): every spear gets Spear Throw as
+ * a default attack (`Data/CharacterMeleeSkills.lua`, source "Default Attack"), implicit or not. At PoB 0.26 a shield's
+ * "Grants Skill: Raise Shield" is one too: `Data/CharacterSkillDisplayMods.lua` (new in 0.26) lists it, `Classes/Item.lua`
+ * doesn't parse it (`BuildModList`, the `displaySkills` check), and Raise Shield is the default attack of a tower shield
+ * (`Data/CharacterMeleeSkills.lua` `Any.TowerShield`), granted even when the item has no implicit
+ * (`Modules/ItemTools.lua` `getDisplaySkill`, "Imports and saved items may omit the built-in skill"). So the test adds,
+ * in the copy of the plan it compiles, a Splintered Tower Shield (`Data/Bases/shield.lua`) in Weapon 2 and a Withered Wand
+ * (`Data/Bases/wand.lua`, implicit "Grants Skill: Level (1-20) Chaos Bolt", which PoB parses into a granted skill) in
+ * Weapon 1 Swap, to `bare` (bare bases) and to `zero` (with `Implicits: 0`): the wand's Chaos Bolt is the base implicit's
+ * granted skill, the shield's Raise Shield the default attack it now is. The fixture file itself is shared with
  * `tests/unit/v1ImplicitVariant.test.ts`.
  * Every expected value comes from PoB itself: the item its own crafting window makes from the base (ItemsTab:CraftItem,
  * driven through its popup's controls), its parse of the plan's text, its default roll (main.defaultItemAffixQuality),
@@ -30,15 +35,21 @@ import { startSessionFixture, type SessionFixture } from '../helpers/engineSessi
 import type { CompileRecord } from '../../src/plan/record';
 
 const FIXTURE = path.resolve(__dirname, '..', 'fixtures', 'plans', 'base-implicits', 'plan.json');
-/** The shield the test adds in Weapon 2: a bare base in `bare`, written with `Implicits: 0` in `zero`. */
-const SHIELD: Record<string, string> = {
-  bare: 'Rarity: Normal\nSplintered Tower Shield',
-  zero: 'Rarity: Normal\nSplintered Tower Shield\nImplicits: 0',
+/** The items the test adds, the shield in Weapon 2 and the wand in Weapon 1 Swap: bare bases in `bare`, written with `Implicits: 0` in `zero`. */
+const ADDED: Record<string, Array<{ slot: string; text: string }>> = {
+  bare: [
+    { slot: 'Weapon 2', text: 'Rarity: Normal\nSplintered Tower Shield' },
+    { slot: 'Weapon 1 Swap', text: 'Rarity: Normal\nWithered Wand' },
+  ],
+  zero: [
+    { slot: 'Weapon 2', text: 'Rarity: Normal\nSplintered Tower Shield\nImplicits: 0' },
+    { slot: 'Weapon 1 Swap', text: 'Rarity: Normal\nWithered Wand\nImplicits: 0' },
+  ],
 };
-/** The fixture's plan with the shield added. */
+/** The fixture's plan with the shield and the wand added. */
 function testPlan(): Record<string, any> { // eslint-disable-line @typescript-eslint/no-explicit-any
   const plan = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
-  for (const st of plan.stages) if (SHIELD[st.id]) st.items.slots.push({ slot: 'Weapon 2', text: SHIELD[st.id] });
+  for (const st of plan.stages) if (ADDED[st.id]) st.items.slots.push(...ADDED[st.id]);
   return plan;
 }
 const ENGINE_TIMEOUT = 600_000;
@@ -126,7 +137,8 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
     const plan = testPlan() as Json;
     return plan.stages.find((s: Json) => s.id === stage).items.slots.find((s: Json) => s.slot === slot).text;
   };
-  const raiseShield = (id: string) => Object.values(record.stages[id].skillOutputs).filter((e) => e.skill === 'Raise Shield');
+  const skillGroups = (id: string, skill: string) => Object.values(record.stages[id].skillOutputs).filter((e) => e.skill === skill);
+  const raiseShield = (id: string) => skillGroups(id, 'Raise Shield');
 
   beforeAll(async () => {
     f = await startSessionFixture({ testActions: true });
@@ -143,7 +155,7 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
   afterAll(async () => f?.close(), 60_000);
 
   it(
-    "a bare Hardwood Spear compiles with its base's implicit line, as PoB's own spear crafted from the base; a bare Splintered Tower Shield with its base's Raise Shield, the same implicit and granted skill as PoB's own shield, and the record holds Raise Shield's group",
+    "a bare Hardwood Spear and a bare Splintered Tower Shield compile with their base's implicit line, as PoB's own items crafted from the bases, both lines display-only; a bare Withered Wand with its base's Chaos Bolt, the same implicit and granted skill as PoB's own wand",
     async () => {
       const ownSpear = await crafted('Hardwood Spear');
       expect(ownSpear.implicits.map((l: Json) => l.line)).toEqual(['Grants Skill: Spear Throw']);
@@ -153,16 +165,25 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
       // Display-only at PoB 0.25: the line grants nothing, on PoB's own spear either (Spear Throw is a default attack).
       expect(spear.granted).toEqual(ownSpear.granted);
 
-      const own = await crafted('Splintered Tower Shield');
-      expect(own.implicits.map((l: Json) => l.line)).toEqual(['Grants Skill: Raise Shield']);
+      const ownShield = await crafted('Splintered Tower Shield');
+      expect(ownShield.implicits.map((l: Json) => l.line)).toEqual(['Grants Skill: Raise Shield']);
       const shield = await equipped('bare', 'Weapon 2');
       expect(shield.base).toBe('Splintered Tower Shield');
-      expect(shield.implicits).toEqual(own.implicits);
-      expect(shield.granted).toEqual(own.granted);
-      expect(shield.granted.length).toBe(1);
-      // PoB's own group for the granted skill was measured.
-      expect(raiseShield('bare').length).toBeGreaterThan(0);
+      expect(shield.implicits).toEqual(ownShield.implicits);
+      // Display-only from PoB 0.26, on PoB's own shield too: Raise Shield is the tower shield's default attack.
+      expect(shield.granted).toEqual(ownShield.granted);
+      expect(shield.granted).toEqual([]);
       expect(raiseShield('bare').some((e) => (e.fields.TotalDPS ?? 0) > 0)).toBe(true);
+
+      const own = await crafted('Withered Wand');
+      expect(own.implicits.map((l: Json) => l.line)).toEqual(['Grants Skill: Level (1-20) Chaos Bolt']);
+      const wand = await equipped('bare', 'Weapon 1 Swap');
+      expect(wand.base).toBe('Withered Wand');
+      expect(wand.implicits).toEqual(own.implicits);
+      expect(wand.granted).toEqual(own.granted);
+      expect(wand.granted.length).toBe(1);
+      // PoB's own group for the granted skill was measured.
+      expect(skillGroups('bare', 'Chaos Bolt').some((e) => (e.fields.TotalDPS ?? 0) > 0)).toBe(true);
     },
     ENGINE_TIMEOUT,
   );
@@ -185,16 +206,18 @@ engineDescribe("WU-108: a bare base gets its base's implicits, as PoB's own craf
   );
 
   it(
-    'items written with Implicits: 0 compile as written: no implicit, no Raise Shield, the same item as PoB parses the text',
+    'items written with Implicits: 0 compile as written: no implicit, no Chaos Bolt, the same item as PoB parses the text; the shield still has its default Raise Shield',
     async () => {
-      for (const slot of ['Weapon 1', 'Weapon 2', 'Ring 1']) {
+      for (const slot of ['Weapon 1', 'Weapon 2', 'Weapon 1 Swap', 'Ring 1']) {
         const item = await equipped('zero', slot);
         expect({ slot, implicits: item.implicits, granted: item.granted }).toEqual({ slot, implicits: [], granted: [] });
         const own = await parsed(planItem('zero', slot));
         expect(item.explicits).toEqual(own.explicits);
         expect(item.mods).toEqual(own.mods);
       }
-      expect(raiseShield('zero')).toEqual([]);
+      expect(skillGroups('zero', 'Chaos Bolt')).toEqual([]);
+      // PoB 0.26 gives the shield its default attack without the implicit line (Modules/ItemTools.lua getDisplaySkill).
+      expect(raiseShield('zero').some((e) => (e.fields.TotalDPS ?? 0) > 0)).toBe(true);
     },
     ENGINE_TIMEOUT,
   );

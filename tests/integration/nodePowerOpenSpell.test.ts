@@ -11,7 +11,9 @@
  * every rebuild of it in the live test came back illegal on attributes. Re-pathed onto the 1.0 tree `n` kept its core
  * needs but fell short of Intelligence; five of its attribute nodes (3463, 42379, 16705 from Strength, 54521, 47168 from
  * Dexterity) take Intelligence instead, the fewest that meet it: Dexterity 92 against 91, Intelligence 150 against 147
- * (an attribute node gives 5: one fewer and it falls short). It is
+ * (an attribute node gives 5: one fewer and it falls short). PoB 0.26 renamed Alpha's Howl's base, Armoured Cap, to Plumed
+ * Cap (the same base id, `Data/Bases/helmet.lua`), its Dexterity requirement 91 → 86, so the plan names Plumed Cap and
+ * one more Dexterity node (59362) takes Strength: Dexterity 87 against 86, Intelligence 150 against 147, as tight. It is
  * compiled measure-only (its rung `n`) in a run folder `guide_run {new_run}` made, and `n` loaded. Every expected value
  * comes from PoB itself (the compile record of the plan with a move applied, compiled again; PoB's own import of a tree
  * for the paths), never from the tool's own figures; each tool call's reply is the bridge's own (a spy on
@@ -32,7 +34,7 @@
  * - AC-K81 (4) the tolerance: a figure 0.4 under its target meets it (no repair runs); 0.6 under doesn't (the repair runs).
  * - AC-K81 (5) every figure in the replies' reasons has at most 2 decimals.
  * - AC-K82: the two open-spell plans' sha1s are the pinned fixtures' (the run folder's at the copy, 2026-11-02, moved onto
- *   the 1.0 tree as above); no machine path is
+ *   the 1.0 tree and PoB 0.26 as above); no machine path is
  *   in either; `tool-calls.json` holds a `get_node_power` sample with `exclude`, and a refused one naming an allocated node.
  *
  * The spike's figures (the rebuild's time, its attributes and the repair's steps) are printed (`[WU-136 …]`) for the
@@ -64,7 +66,7 @@ const LONG_ACTION_SECONDS = 120;
  */
 const RUN_FOLDER_SHA1 = {
   'r1-s-2': '8e821697ffef0b5b6cadaeac4d0011eebf5f4e04',
-  'r1-s-4': '1a0335dc245a2184a4b28ab84dd94584ce6a6654',
+  'r1-s-4': '7fd63e2365b7c8e4d99d94e7bc6d41ae2414d7a6',
 };
 
 /** r1-s-4's `n`: Mind Over Matter, which the build leaves out for mana (§16's example), and the core needs. */
@@ -532,10 +534,12 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
     it(
       'a limit with many decimals reads at most 2 in its reason; every figure in the suite\'s reasons has at most 2 decimals',
       async () => {
-        const out = await nodePower({ free: [DEX_NODE], stats: ['MainDamage', 'TotalEHP'], limit: 0, max_loss: 2.123456 });
+        // On PoB 0.26 the free loses 1.37% TotalEHP (PoB's figure), under 2.12, and the clear skill's uses per second 5.26%,
+        // over their 0% default: TotalEHP's limit is 1.123456, and the uses' 10, so TotalEHP's is the limit read.
+        const out = await nodePower({ free: [DEX_NODE], stats: ['MainDamage', 'TotalEHP'], limit: 0, max_loss: { TotalEHP: 1.123456, clearUses: 10 } });
         const s = out.reply.swaps[0];
         expect(s.verdict).toBe('over-loss');
-        expect(s.reason).toMatch(/^TotalEHP would fall \d+\.\d{2}%, more than 2\.12%$/);
+        expect(s.reason).toMatch(/^TotalEHP would fall \d+\.\d{2}%, more than 1\.12%$/);
         // A no-gain reason, whose figure had every decimal before D-490. On the 0.5 tree the rebuild gave one; on the 1.0
         // tree none of the suite's calls does, so: Intelligence [4203], a leaf of n, freed under the targets, whose repair
         // costs Main damage (PoB's figure, -14967.85 at the pin).

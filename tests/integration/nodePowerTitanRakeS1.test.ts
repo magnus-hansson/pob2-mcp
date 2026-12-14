@@ -14,7 +14,9 @@
  *   figures to the same effect.
  * - AC-K77: the two Titan Rake plans' sha1s are the committed fixtures' (recorded at the copy, 2026-10-30, as the run
  *   folder's; since moved onto PoB 0.25's 1.0 tree by `scripts/retree-fixtures.mjs`, r2-s-2 given its anoint back by
- *   PG-118, while r2-s-1's Blood Tearing, a notable the 1.0 tree lacks, stays out); `tool-calls.json` holds a
+ *   PG-118, while r2-s-1's Blood Tearing, a notable the 1.0 tree lacks, stays out; at PoB 0.26, Brutality III is Pure
+ *   Brutality, which no longer ignores physical damage reduction, so the plans name it so and drop the earned
+ *   ChanceToIgnoreEnemyPhysicalDamageReductionMode it produced); `tool-calls.json` holds a
  *   `get_node_power` sample with `targets`, `pace_exchange` and `pool_groups`.
  * - AC-K81 (WU-136, amendment 14 §16, D-490): with the attribute repair and the attribute choice always on, the same call
  *   without `exclude` still meets AC-K76's floor on r2-s-1.
@@ -47,8 +49,8 @@ const REBUILD_GAIN_FLOOR = 34;
  * onto the 1.0 tree (see the header): a change to either file is a deliberate one, pinned here.
  */
 const RUN_FOLDER_SHA1 = {
-  'r2-s-1': '266ecb3c3ece91cf8b16b87a65b03d6c3fcc5b9a',
-  'r2-s-2': '93397a966887faecfeb0fc4dc39c6631f41b01e8',
+  'r2-s-1': '09e473efe82af3ccf6f5839c94a3a45a0a92a27c',
+  'r2-s-2': '74e078c62a30b165ffc92a0d8738693c897d9c36',
 };
 
 type Json = Record<string, any>;
