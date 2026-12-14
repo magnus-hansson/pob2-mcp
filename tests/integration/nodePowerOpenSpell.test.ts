@@ -23,8 +23,8 @@
  *   the rebuild's own result's cut node (a small node on the only path to another node it added, found by PoB's import)
  *   excluded, the rebuild takes another path to that node, or none; `exclude` naming an allocated node refuses the call,
  *   naming it.
- * - AC-K81 (2) the attribute repair: the rebuild D1-tree runs on `n` (reach 12, the needs kept, `targets` its
- *   `tree.start`, `pace_exchange: 3`) returns a result with Str ≥ ReqStr, Dex ≥ ReqDex and Int ≥ ReqInt (the reply's and,
+ * - AC-K81 (2) the attribute repair: the rebuild D1-tree runs on `n` (reach 12, the needs kept, `targets` the lower of
+ *   its `tree.start` and its own compile (D-490), `pace_exchange: 3`) returns a result with Str ≥ ReqStr, Dex ≥ ReqDex and Int ≥ ReqInt (the reply's and,
  *   compiled, PoB's own with no V1 `attributes` finding), timed within the 120 s long action; with only the build's two
  *   core needs kept, the repair's steps run and the line names them in Appendix A's form, and PoB agrees on compile. A
  *   shortfall the repair can't close (`free: [4328]`, a Dexterity node, with every node that gives Dexterity excluded) reads
@@ -265,8 +265,13 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
     rec = await compile('os-s4', readPlan(), ['n']);
     holdsFixture = true;
     n = stageOf(readPlan(), 'n');
-    // D1-tree's targets: the rung's tree.start (its ehp and lowestMaxHit.value).
-    targets = { ehp: n.tree.start.ehp, maxHit: n.tree.start.lowestMaxHit.value };
+    // D1-tree's targets (D-490): per figure the lower of the rung's tree.start (its ehp and lowestMaxHit.value) and the
+    // rung's own compile. The plan's tree.start was measured on an older PoB; PoB 0.26 measures n's tree well under it
+    // (EHP about 14,000 against 19,772), which leaves the rebuild no room for its attribute repair under the old figures.
+    const nRec = rec.stages.n;
+    const compiledEhp = Number(nRec.measures?.ehp ?? nRec.outputs.TotalEHP);
+    const compiledMaxHit = Number(nRec.measures?.toughness?.lowestMaxHit?.value ?? Infinity);
+    targets = { ehp: Math.min(n.tree.start.ehp, compiledEhp), maxHit: Math.min(n.tree.start.lowestMaxHit.value, compiledMaxHit) };
   }, ENGINE_TIMEOUT);
 
   afterAll(async () => f?.close(), 60_000);
@@ -541,9 +546,9 @@ engineDescribe('WU-136: node power on the open-spell r1-s-4 plan: exclude, the a
         expect(s.verdict).toBe('over-loss');
         expect(s.reason).toMatch(/^TotalEHP would fall \d+\.\d{2}%, more than 1\.12%$/);
         // A no-gain reason, whose figure had every decimal before D-490. On the 0.5 tree the rebuild gave one; on the 1.0
-        // tree none of the suite's calls does, so: Intelligence [4203], a leaf of n, freed under the targets, whose repair
-        // costs Main damage (PoB's figure, -14967.85 at the pin).
-        await nodePower({ free: [4203], targets, stats: ['MainDamage', 'TotalEHP'], limit: 0 });
+        // tree none of the suite's calls does, so: the core need [50485] freed, the loss limits opened so the judge reaches
+        // the gain, whose refill can't make its Main damage back (PoB 0.26's figure, -1645.7).
+        await nodePower({ free: [CORE_NEEDS[1]], stats: ['MainDamage', 'TotalEHP'], limit: 0, max_loss: { clearUses: 100, TotalEHP: 100 } });
         expect(reasons.some((r) => /^it changes MainDamage by -?\d+(\.\d{1,2})?$/.test(r))).toBe(true);
         expect(reasons.length).toBeGreaterThan(5);
         for (const r of reasons) expect({ reason: r, long: longFigures(r) }).toEqual({ reason: r, long: [] });

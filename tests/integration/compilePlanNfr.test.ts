@@ -102,11 +102,12 @@ engineDescribe('AC-P37 (NFR-20, NFR-21): a fifteen-stage final compile', () => {
     for (const stage of plan.stages) {
       const title = record.sets.find((s) => s.kind === 'skill' && s.stages.includes(stage.id))!.title;
       const saved = sets.get(title)!;
-      // D-435 (WU-108): the bare tower shields in Weapon 2 and Weapon 2 Swap now get their base's implicit, "Grants Skill:
-      // Raise Shield" (`Data/Bases/shield.lua`), so PoB saves its own group for each (a `source`), after the plan's
-      // groups; neither is in Full DPS.
+      // D-435 (WU-108): PoB saves its own groups (a `source`) after the plan's groups, none in Full DPS. On PoB 0.26 they
+      // are the weapon sets' default attacks (`source="Default Attack"`): the mace's Mace Strike in Weapon 1 and Weapon 1
+      // Swap, and the bare tower shields' Raise Shield in Weapon 2 and Weapon 2 Swap (a tower shield's default attack).
       const own = saved.filter((g) => /\bsource="/.test(g.attrs));
-      expect({ stage: stage.id, own: own.map((g) => /Raise ?Shield/i.test(g.body)) }).toEqual({ stage: stage.id, own: [true, true] });
+      expect({ stage: stage.id, own: own.map((g) => /\bsource="Default Attack"/.test(g.attrs)) }).toEqual({ stage: stage.id, own: own.map(() => true) });
+      expect({ stage: stage.id, shields: own.filter((g) => /Raise ?Shield/i.test(g.body)).length }).toEqual({ stage: stage.id, shields: 2 });
       for (const g of own) expect({ stage: stage.id, full: /\bincludeInFullDPS="true"/.test(g.attrs) }).toEqual({ stage: stage.id, full: false });
       expect(saved.slice(-own.length)).toEqual(own);
       const groups = saved.filter((g) => !own.includes(g)).map((g) => g.attrs);
