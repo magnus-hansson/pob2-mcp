@@ -55,6 +55,7 @@
 local M = {}
 
 local BuildOps = require('API.BuildOps')
+local Util = require('API.Util')
 -- D-523: the league overlay's entries, which every lookup that shows one marks "not in PoB's release" (`notInRelease`).
 local Overlay = require('API.Overlay')
 
@@ -162,7 +163,7 @@ end
 function M.describeStatSet(grantedEffect, statSet, level, quality)
   local d = gameData()
   local stats = calcLib.buildSkillInstanceStats({ level = level, quality = quality or 0 }, grantedEffect, statSet)
-  local lines, lineMap = d.describeStats(stats, statSet.statDescriptionScope)
+  local lines, lineMap = Util.describe_stats(d, stats, statSet.statDescriptionScope)
   local out, map = {}, {}
   for _, line in ipairs(lines or {}) do
     local flat = oneLine(line)
@@ -184,7 +185,7 @@ local function qualityLines(grantedEffect, key)
       local setIndexes = type(q[3]) == 'table' and q[3] or {}
       local statSet = grantedEffect.statSets[(setIndexes[1] or 0) + 1] or grantedEffect.statSets[1]
       if statSet then
-        local lines = d.describeStats({ [q[1]] = q[2] * 20 }, statSet.statDescriptionScope, true)
+        local lines = Util.describe_stats(d, { [q[1]] = q[2] * 20 }, statSet.statDescriptionScope, true)
         for _, line in ipairs(lines or {}) do
           if line then table.insert(out, oneLine(line)) end
         end

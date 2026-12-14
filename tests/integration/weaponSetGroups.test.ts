@@ -222,9 +222,10 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
       }
       expect(s.skillOutputs.g1s1p1.fields.TotalDPS).toBeGreaterThan(0);
       expect(set2.g2s1p1.fields.TotalDPS).toBeGreaterThan(0);
-      // Set 2's Wooden Club is slower than set 1's Slim Mace, so Leap Slam (on both sets) differs between them; Rolling
-      // Slam, on set 2 alone, is calculated with set 2's club whichever set is active.
-      expect(set2.g3s1p1.fields.Speed).toBeLessThan(s.skillOutputs.g3s1p1.fields.Speed);
+      // Set 2's Wooden Club hits for less than set 1's Slim Mace (PoE2 1.0 gives both 1.45 attacks per second), so Leap
+      // Slam (on both sets) differs between them; Rolling Slam, on set 2 alone, is calculated with set 2's club whichever set
+      // is active.
+      expect(set2.g3s1p1.fields.TotalDPS).toBeLessThan(s.skillOutputs.g3s1p1.fields.TotalDPS);
       expect(set2.g2s1p1.fields.Speed).toBe(s.skillOutputs.g2s1p1.fields.Speed);
       expect(set2.g2s1p1.fields.Speed).toBeLessThan(s.skillOutputs.g1s1p1.fields.Speed);
       // outputsSet2 rides on the same measure: the main output with set 2 active.
@@ -283,11 +284,11 @@ engineDescribe('WU-102: a skill on a weapon set, skillOutputsSet2, the travel sk
   );
 
   it(
-    "AC-W81: list_gems with skill_type Travel returns the pin's 14 Travel gems, each by any of its granted effects (Blink, Black Powder Blitz), ignoring case; an unknown type fails and lists PoB's types",
+    "AC-W81: list_gems with skill_type Travel returns the pin's 22 Travel gems, each by any of its granted effects (Blink, Black Powder Blitz), ignoring case; an unknown type fails and lists PoB's types",
     async () => {
       const expected = travelGems();
-      // D-427: the 14 Travel skills, Blink and Black Powder Blitz by their second effect.
-      expect(expected.length).toBe(14);
+      // D-427: the 22 Travel skills (PoB 0.26), Blink and Black Powder Blitz by their second effect.
+      expect(expected.length).toBe(22);
       expect(expected).toEqual(expect.arrayContaining(['Black Powder Blitz', 'Blink', 'Leap Slam', 'Vaulting Impact']));
       const out = await f.call('list_gems', { skill_type: 'Travel', max_results: 200 });
       expect(out.isError).toBe(false);

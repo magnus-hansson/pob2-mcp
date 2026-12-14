@@ -81,9 +81,10 @@ const WAND_MOVED = [
 const RING_ROLLED = ['+13% to Chaos Resistance', '+70 to maximum Mana', '+24 to Intelligence', '35% increased Damage with Hits against targets in your Presence'];
 
 /** The rolled lines of a list that have the shape of one of `lines` (the same text but for its numbers), in order. */
+// Sorted: PoB 0.26 lists an item's explicit lines in its own order; which roll each line carries is what is compared.
 const shaped = (rolls: Roll[], lines: string[]) => {
   const shape = (l: string) => l.replace(/\d+/g, '#');
-  return rolls.map((r) => r.line).filter((l) => lines.some((x) => shape(x) === shape(l)));
+  return rolls.map((r) => r.line).filter((l) => lines.some((x) => shape(x) === shape(l))).sort();
 };
 
 /** The `<Item>` blocks of a PoB file, in order. */
@@ -141,8 +142,8 @@ engineDescribe("AC-W135 (WU-153): PG-109, a saved item's rolls stay on their lin
         '+1 to Level of all Spell Skills',
         'Bonded: Archon recovery period expires 30% faster',
       ]);
-      expect(shaped(rolls.wand, WAND_AS_WRITTEN)).toEqual(WAND_AS_WRITTEN);
-      expect(shaped(rolls.ring, RING_ROLLED)).toEqual(RING_ROLLED);
+      expect(shaped(rolls.wand, WAND_AS_WRITTEN)).toEqual([...WAND_AS_WRITTEN].sort());
+      expect(shaped(rolls.ring, RING_ROLLED)).toEqual([...RING_ROLLED].sort());
       written = rolls;
     },
     ENGINE_TIMEOUT,
@@ -192,7 +193,7 @@ engineDescribe("AC-W135 (WU-153): PG-109, a saved item's rolls stay on their lin
       const rolls = await evalLua<Rolls>(ROLLS);
       expect(rolls.wand).toEqual(written!.wand);
       // The ring's rolls are its <ModRange> values (1, 0.25, 0.9, 0.75), not a bare range's 0.5 (+10%, +80, +20, 30%).
-      expect(shaped(rolls.ring, RING_ROLLED)).toEqual(RING_ROLLED);
+      expect(shaped(rolls.ring, RING_ROLLED)).toEqual([...RING_ROLLED].sort());
       expect(rolls.ring).toEqual(written!.ring);
     },
     ENGINE_TIMEOUT,
@@ -227,7 +228,7 @@ engineDescribe("AC-W135 (WU-153): PG-109, a saved item's rolls stay on their lin
         // alone. The text writes 9% Cast Speed and 29% per curse; PoB's own copies put the Coiling Bolts roll (0.95) on
         // Cast Speed and 0.5 on the per-curse lines.
         if (pobOwn === undefined || written === undefined) return;
-        expect(shaped(pobOwn, WAND_MOVED)).toEqual(WAND_MOVED);
+        expect(shaped(pobOwn, WAND_MOVED)).toEqual([...WAND_MOVED].sort());
       },
     );
   });
@@ -257,7 +258,7 @@ engineDescribe('AC-W135 (WU-153): the tools write and read PG-109\'s files by th
     async () => {
       expect((await f.call('lua_load_build', { build_name: 'pg109-rune-wand.xml' })).isError).toBe(false);
       const before = await rolls();
-      expect(shaped(before.wand, WAND_AS_WRITTEN)).toEqual(WAND_AS_WRITTEN);
+      expect(shaped(before.wand, WAND_AS_WRITTEN)).toEqual([...WAND_AS_WRITTEN].sort());
       const saved = await f.call('lua_save_build', { build_name: 'pg109-saved' });
       expect(saved.isError).toBe(false);
       const file = fs.readFileSync(path.join(f.builds, 'pg109-saved.xml'), 'utf8');
@@ -285,8 +286,8 @@ engineDescribe('AC-W135 (WU-153): the tools write and read PG-109\'s files by th
       expect(file).toBe(expected);
       // The import loaded the rolls the file now holds: the wand's from its text, the ring's from its <ModRange>.
       const loaded = await rolls();
-      expect(shaped(loaded.wand, WAND_AS_WRITTEN)).toEqual(WAND_AS_WRITTEN);
-      expect(shaped(loaded.ring, RING_ROLLED)).toEqual(RING_ROLLED);
+      expect(shaped(loaded.wand, WAND_AS_WRITTEN)).toEqual([...WAND_AS_WRITTEN].sort());
+      expect(shaped(loaded.ring, RING_ROLLED)).toEqual([...RING_ROLLED].sort());
     },
     ENGINE_TIMEOUT,
   );

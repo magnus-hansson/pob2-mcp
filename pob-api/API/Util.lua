@@ -31,6 +31,21 @@ function M.construct(className, ...)
   return new(className, ...)
 end
 
+-- data.describeStats with a stat set's scope. PoB 0.26's Skewer names its scope "Skewer" while the file is
+-- Specific_Skill_Stat_Descriptions/skewer.lua: Windows finds it, a case-sensitive file system does not, and PoB's describer
+-- then raises "cannot open Data/StatDescriptions/Skewer.lua". The lowercased scope is tried next, then
+-- skill_stat_descriptions (the parent every specific skill scope has).
+function M.describe_stats(d, stats, scope, quality)
+  local ok, lines, lineMap = pcall(d.describeStats, stats, scope, quality)
+  if ok then return lines, lineMap end
+  if type(lines) ~= 'string' or not lines:find('cannot open Data/StatDescriptions/', 1, true) then error(lines, 0) end
+  if type(scope) == 'string' and scope:lower() ~= scope then
+    local okLower, lowerLines, lowerMap = pcall(d.describeStats, stats, scope:lower(), quality)
+    if okLower then return lowerLines, lowerMap end
+  end
+  return d.describeStats(stats, 'skill_stat_descriptions', quality)
+end
+
 -- PoB's calcs tab's output rebuild, with the build's output revision moved on first, as PoB's frame loop does before it
 -- rebuilds (Modules/Build.lua OnFrame). PoB 0.25 keys caches to the revision: the skills tab's weapon-set validity
 -- (Classes/SkillsTab.lua CacheSocketGroupWeaponSetValidity) is cleared only when it changes, so without it a group would

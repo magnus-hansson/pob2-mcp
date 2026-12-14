@@ -1,7 +1,6 @@
 /**
- * PoB 0.25's trade mod data (Data/QueryMods.lua) has no rows for PoE2 1.0's swords and axes, so PoB's query generator
- * found no mod to test on them ("PoB found no mods to search for in Weapon 1"). The bridge ranks such a weapon with the
- * martial weapon of the same hands' mods (Trade.lua MOD_CATEGORY_FALLBACK); the search keeps the item's own category.
+ * PoE2 1.0's swords and axes rank with their own affixes: PoB 0.26's trade mod data (Data/QueryMods.lua) holds rows for
+ * 1HSword, 1HAxe, 2HSword and 2HAxe (PoB 0.25 held none, and the bridge then borrowed the maces' rows).
  */
 import { afterAll, beforeAll, expect, it } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
@@ -9,7 +8,7 @@ import { startSessionFixture, type SessionFixture } from '../helpers/engineSessi
 
 const ENGINE_TIMEOUT = 240_000;
 
-engineDescribe("find_upgrades on 1.0's new weapon types (PoB 0.25 has no affix data for them)", () => {
+engineDescribe("find_upgrades on 1.0's swords and axes", () => {
   let f: SessionFixture;
   beforeAll(async () => {
     f = await startSessionFixture();
@@ -19,28 +18,22 @@ engineDescribe("find_upgrades on 1.0's new weapon types (PoB 0.25 has no affix d
   afterAll(async () => f?.close(), 60_000);
 
   it.each([
-    ['Shortsword', '1HSword', '1HMace', 'weapon.onesword'],
-    ['Dull Hatchet', '1HAxe', '1HMace', 'weapon.oneaxe'],
+    ['Shortsword', 'Weapon 1', 'weapon.onesword'],
+    ['Dull Hatchet', 'Weapon 1', 'weapon.oneaxe'],
+    ['Regalia Longsword', 'Weapon 1', 'weapon.twosword'],
   ])(
-    'a %s in Weapon 1 is ranked with %s → %s affixes, and the link searches %s',
-    async (base, own, used, category) => {
-      expect((await f.call('add_item', { item_text: `Rarity: Normal\n${base}`, slot_name: 'Weapon 1' })).isError).toBe(false);
-      const out = await f.call('find_upgrades', { slot: 'Weapon 1', link_only: true, league: 'Standard' });
+    'a %s in %s is ranked with its own affixes, and the link searches %s',
+    async (base, slot, category) => {
+      expect((await f.call('add_item', { item_text: `Rarity: Normal\n${base}`, slot_name: slot })).isError).toBe(false);
+      const out = await f.call('find_upgrades', { slot, link_only: true, league: 'Standard' });
       expect(out.isError).toBe(false);
-      expect(out.text).toMatch(/^Ranking \(.*Adds # to # Physical Damage \d/m);
+      expect(out.text).toMatch(/^Ranking \(.*Physical Damage \d/m);
       expect(out.text).not.toContain('none: PoB found no affix that gains');
-      expect(out.text).toContain(`PoB has no affix data for ${own} yet, so the slot's affixes were ranked with ${used}'s`);
+      expect(out.text).not.toContain('PoB has no affix data');
       const q = /[?&]q=([^\s&]+)/.exec(out.text)?.[1];
       expect(q).toBeDefined();
       expect(decodeURIComponent(q!)).toContain(`"${category}"`);
     },
     ENGINE_TIMEOUT,
   );
-
-  it('a mace, which has affix data of its own, gets no note', async () => {
-    expect((await f.call('add_item', { item_text: 'Rarity: Normal\nWooden Club', slot_name: 'Weapon 1' })).isError).toBe(false);
-    const out = await f.call('find_upgrades', { slot: 'Weapon 1', link_only: true, league: 'Standard' });
-    expect(out.isError).toBe(false);
-    expect(out.text).not.toContain('PoB has no affix data');
-  }, ENGINE_TIMEOUT);
 });

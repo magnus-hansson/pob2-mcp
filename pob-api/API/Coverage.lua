@@ -664,14 +664,14 @@ local function unmappedStats(d, effect, statSet, level, quality)
   end
   if #candidates == 0 then return candidates end
   table.sort(candidates)
-  local full = d.describeStats(stats, statSet.statDescriptionScope) or {}
+  local full = Util.describe_stats(d, stats, statSet.statDescriptionScope) or {}
   local out = {}
   for _, stat in ipairs(candidates) do
     local without = {}
     for k, v in pairs(stats) do
       if k ~= stat then without[k] = v end
     end
-    if sameLines(full, d.describeStats(without, statSet.statDescriptionScope) or {}) then table.insert(out, stat) end
+    if sameLines(full, Util.describe_stats(d, without, statSet.statDescriptionScope) or {}) then table.insert(out, stat) end
   end
   return out
 end
