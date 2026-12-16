@@ -38,7 +38,7 @@ import {
 import { FIND_UPGRADES_BUDGET_MS, routeToolCall, type ToolRouterDependencies } from '../../src/server/toolRouter';
 import { getTradeToolSchemas } from '../../src/server/toolSchemas';
 import { estimateComplexity, prefitQuery, weightedFilterCount, type TradeQueryBody } from '../../src/trade/prefit';
-import { exactItemUrl, tradeQueryUrl, tradeSearchUrl } from '../../src/trade/links';
+import { exactItemQuery, exactItemUrl, tradeQueryUrl, tradeSearchUrl } from '../../src/trade/links';
 import { createEngineSession, type EngineCallContext, type SessionClient } from '../../src/engine/session';
 import { fixtureFetch, type FixtureRoute, type RecordedCall } from '../helpers/fixtureFetch';
 import {
@@ -722,23 +722,24 @@ describe('D-39 and D-90 links (C-21 searchUrl, fallback and exact-item links)', 
     expect(JSON.parse(decodeURIComponent(link.split('?q=')[1]))).toEqual(GENERATED_BODY_ARMOUR_QUERY);
   });
 
-  it("the exact-item link (D-90) pins the listing by status, name, base type, seller and exact price, with no stats", () => {
+  it("the exact-item link (D-90) pins a unique by status, name, base type, seller and exact price, with no stats", () => {
     const link = exactItemUrl(LEAGUE, {
       status: 'securable',
-      name: 'Morbid Wrap',
-      baseType: 'Dastard Armour',
-      account: 'seller-1#0001',
+      name: 'Soul Tether',
+      rarity: 'Unique',
+      baseType: 'Long Belt',
+      account: 'seller-17#0017',
       price: { amount: 3.5, currency: 'exalted' },
     });
     expect(link.startsWith('https://www.pathofexile.com/trade2/search/poe2/Forbidden%20Rites?q=')).toBe(true);
     expect(JSON.parse(decodeURIComponent(link.split('?q=')[1]))).toEqual({
       query: {
         status: { option: 'securable' },
-        name: 'Morbid Wrap',
-        type: 'Dastard Armour',
+        name: 'Soul Tether',
+        type: 'Long Belt',
         filters: {
           trade_filters: {
-            filters: { account: { input: 'seller-1#0001' }, price: { min: 3.5, max: 3.5, option: 'exalted' } },
+            filters: { account: { input: 'seller-17#0017' }, price: { min: 3.5, max: 3.5, option: 'exalted' } },
           },
         },
       },
@@ -746,8 +747,36 @@ describe('D-39 and D-90 links (C-21 searchUrl, fallback and exact-item links)', 
     expect(link.length).toBeLessThan(1_000);
   });
 
+  it("the exact-item link leaves a rare's name out: the trade API answers 'Unknown item name' for any non-unique name", () => {
+    for (const rarity of ['Rare', 'rare', 'Magic', '']) {
+      const query = exactItemQuery({
+        status: 'securable',
+        name: 'Morbid Wrap',
+        rarity,
+        baseType: 'Dastard Armour',
+        account: 'seller-1#0001',
+        price: { amount: 3.5, currency: 'exalted' },
+      }) as { query: Record<string, unknown> };
+      expect(query.query).not.toHaveProperty('name');
+      expect(query).toEqual({
+        query: {
+          status: { option: 'securable' },
+          type: 'Dastard Armour',
+          filters: {
+            trade_filters: {
+              filters: { account: { input: 'seller-1#0001' }, price: { min: 3.5, max: 3.5, option: 'exalted' } },
+            },
+          },
+        },
+      });
+    }
+    // the same name on a unique is sent (rarity in any case)
+    const unique = exactItemQuery({ status: 'any', name: 'Morbid Wrap', rarity: 'UNIQUE', baseType: 'Dastard Armour', account: 'a#1', price: null });
+    expect((unique as { query: Record<string, unknown> }).query.name).toBe('Morbid Wrap');
+  });
+
   it('the exact-item link omits the name when the item has none, and the price filter when the listing has no price', () => {
-    const link = exactItemUrl(LEAGUE, { status: 'any', name: '', baseType: 'Dastard Armour', account: 'a#1', price: null });
+    const link = exactItemUrl(LEAGUE, { status: 'any', name: '', rarity: 'Unique', baseType: 'Dastard Armour', account: 'a#1', price: null });
     expect(JSON.parse(decodeURIComponent(link.split('?q=')[1]))).toEqual({
       query: { status: { option: 'any' }, type: 'Dastard Armour', filters: { trade_filters: { filters: { account: { input: 'a#1' } } } } },
     });

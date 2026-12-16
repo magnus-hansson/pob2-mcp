@@ -520,9 +520,10 @@ increasing `progress` (no `total`). Messages, in order:
 - **League encoding:** `encodeURIComponent(league)`, so a space is `%20`.
 - **Fallback link:** `https://www.pathofexile.com/trade2/search/poe2/<league>?q=<encodeURIComponent(JSON.stringify(query))>`.
 - **Exact-item link (D-90, which replaces PoB's weighted recipe):** the same URL form over a minimal
-  pinning query: `{query: {status: {option: <the search's status>}, name: <item name, omitted when empty>,
+  pinning query: `{query: {status: {option: <the search's status>}, name: <item name, uniques only (D-527)>,
   type: <base type>, filters: {trade_filters: {filters: {account: {input: <seller account>}, price: {min:
-  <amount>, max: <amount>, option: <listing currency>}}}}}}`. It has no `stats` array.
+  <amount>, max: <amount>, option: <listing currency>}}}}}}`. It has no `stats` array. `name` is sent only
+  when the fetched item's `rarity` is `Unique`: the API rejects any other name with code 2.
 
 **Fallback result** (FR-T7, D-49: a result, `isError: false`; since build-guide D-494, the first line starts with its
 cause, `[trade:no_session] `, `[trade:session_rejected] ` or `[trade:too_complex] `):

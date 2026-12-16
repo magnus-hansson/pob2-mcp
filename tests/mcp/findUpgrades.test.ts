@@ -189,7 +189,9 @@ function linkQuery(link: string): unknown {
 
 /** The D-90 pinning query for a fetched listing under the search's `status`. */
 function pinningQuery(entry: FetchListing, status: string): unknown {
-  const name = typeof entry.item.name === 'string' ? entry.item.name.trim() : '';
+  // the trade API takes `name` only for uniques (a rare's name answers "Unknown item name")
+  const unique = typeof entry.item.rarity === 'string' && entry.item.rarity.toLowerCase() === 'unique';
+  const name = unique && typeof entry.item.name === 'string' ? entry.item.name.trim() : '';
   const price = entry.listing.price as { amount: number; currency: string };
   return {
     query: {

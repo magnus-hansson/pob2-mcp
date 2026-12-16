@@ -171,6 +171,12 @@ function itemName(row: ListingRow): string {
   return typeof item?.name === 'string' ? item.name.trim() : '';
 }
 
+/** The fetched item's `rarity` (`Unique`, `Rare`, ...), or empty when the entry has none. */
+function itemRarity(row: ListingRow): string {
+  const item = (row.entry as unknown as { item?: { rarity?: unknown } } | null)?.item;
+  return typeof item?.rarity === 'string' ? item.rarity.trim() : '';
+}
+
 /** `Buy: <whisper>`, else the D-90 exact-item link, else (no seller to pin it to) the search itself. */
 function buyLine(row: ListingRow, report: UpgradeReport): string {
   if (row.whisper) return `Buy: ${row.whisper}`;
@@ -178,6 +184,7 @@ function buyLine(row: ListingRow, report: UpgradeReport): string {
     const link = exactItemUrl(report.league, {
       status: report.status,
       name: itemName(row),
+      rarity: itemRarity(row),
       baseType: row.baseType,
       account: row.account,
       price: row.price,
