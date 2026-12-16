@@ -618,6 +618,81 @@ local function statDelta(baseOutput, newOutput, st)
   return { base = b, new = n, delta = n - b, pct = pct }
 end
 
+-- D-528: what wearing a candidate would leave unmet, read off PoB's own calculation of the swap (the output
+-- `calcFunc` returns with the candidate in the slot), never recomputed here:
+-- - the candidate's own Str/Dex/Int: PoB's `<attr>RequirementsOn<slot>` (its requirement with the build's
+--   requirement multipliers) above the attribute the build would have, counted only when PoB counts it
+--   (`Req<attr>` reaches it: IgnoreAttributeRequirements zeroes `Req<attr>`);
+-- - its level requirement above the character's level;
+-- - PoB's own "You do not meet the <attribute> requirement of <source>" warning (Modules/BuildDisplayStats.lua) for an
+--   attribute the build meets now and the swap would leave unmet, naming another item or a gem: e.g. a ring that
+--   no longer gives Str leaves Herald of Ash short. An attribute already short without the swap is not the swap's.
+local REQ_ATTRIBUTES = { 'Str', 'Dex', 'Int' }
+
+local function attributeUnmet(output, attr)
+  local req, have = tonumber(output['Req' .. attr]) or 0, tonumber(output[attr]) or 0
+  return req > have
+end
+
+-- PoB's warning line for an unmet attribute, through the display stat's own warnFunc; NULL when it gives none.
+local function pobRequirementWarning(output, attr)
+  for _, st in ipairs(build.displayStats or {}) do
+    if st.stat == 'Req' .. attr and type(st.warnFunc) == 'function' then
+      local ok, text = pcall(st.warnFunc, output['Req' .. attr], output)
+      if ok and type(text) == 'string' then return text end
+    end
+  end
+  return NULL
+end
+
+-- The source PoB names for an attribute's requirement (CalcPerform's Req<attr>Item): its kind, name and, for an item, slot
+-- (nil when there is none, so the reply leaves it out).
+local function requirementSource(src, attr)
+  if type(src) ~= 'table' then return 'unknown', nil, nil end
+  if src.source == 'Item' and src.sourceItem then
+    return 'item', tostring(src.sourceItem.name), src.sourceSlot
+  elseif src.source == 'Gem' and src.sourceGem then
+    return 'gem', tostring(src.sourceGem.nameSpec or (src.sourceGem.gemData and src.sourceGem.gemData.name)), nil
+  elseif src.source == 'Support Gems' then
+    return 'support gems', attr .. ' support gems', nil
+  end
+  return 'unknown', nil, nil
+end
+
+local function unmetRequirements(baseOutput, output, slotName, item)
+  local unmet = {}
+  for _, attr in ipairs(REQ_ATTRIBUTES) do
+    local have = tonumber(output[attr]) or 0
+    local maxReq = tonumber(output['Req' .. attr]) or 0
+    local own = tonumber(output[attr .. 'RequirementsOn' .. slotName])
+    local ownUnmet = own ~= nil and own > have and own <= maxReq
+    if ownUnmet then
+      unmet[#unmet + 1] = { attribute = attr, required = own, have = have, candidate = true, source = 'item',
+        name = tostring(item.name or ''), slot = slotName }
+    end
+    if maxReq > have and not attributeUnmet(baseOutput, attr) then
+      local src = output['Req' .. attr .. 'Item']
+      local isCandidate = type(src) == 'table' and src.source == 'Item' and src.sourceSlot == slotName
+      if not isCandidate then
+        local kind, name, slot = requirementSource(src, attr)
+        unmet[#unmet + 1] = { attribute = attr, required = maxReq, have = have, candidate = false, source = kind,
+          name = name, slot = slot, warning = pobRequirementWarning(output, attr) }
+      elseif not ownUnmet then
+        -- PoB names the candidate though its per-slot figure was missing: report PoB's figures.
+        unmet[#unmet + 1] = { attribute = attr, required = maxReq, have = have, candidate = true, source = 'item',
+          name = tostring(item.name or ''), slot = slotName, warning = pobRequirementWarning(output, attr) }
+      end
+    end
+  end
+  local level = tonumber(build.characterLevel)
+  local levelReq = item.requirements and tonumber(item.requirements.level)
+  if level and levelReq and levelReq > level then
+    unmet[#unmet + 1] = { attribute = 'level', required = levelReq, have = level, candidate = true, source = 'item',
+      name = tostring(item.name or ''), slot = slotName }
+  end
+  return unmet
+end
+
 function M.evaluate_items(params)
   ensureBuild()
   local slotName = params.slot
@@ -672,13 +747,21 @@ function M.evaluate_items(params)
     end
 
     -- TradeQuery:GetResultEvaluation's steps (:829-833), keeping the full output for the report stats.
-    local output = calcFunc({ repSlotName = slotName, repItem = construct('Item', e.item_string) })
+    local repItem = construct('Item', e.item_string)
+    local output = calcFunc({ repSlotName = slotName, repItem = repItem })
     local score = tq.tradeQueryGenerator.WeightedRatioOutputs(baseOutput, tq:ReduceOutput(output), weights)
     local stats = {}
     for _, st in ipairs(reportStats) do stats[st.stat] = statDelta(baseOutput, output, st) end
     local id = entry.id
     if type(id) ~= 'string' then id = e.id end
-    return { id = type(id) == 'string' and id or NULL, score = score, stats = stats, itemText = e.item_string }
+    return {
+      id = type(id) == 'string' and id or NULL,
+      score = score,
+      stats = stats,
+      itemText = e.item_string,
+      -- D-528: what the swap would leave unmet (an empty array when nothing).
+      unmetRequirements = unmetRequirements(baseOutput, output, slotName, repItem),
+    }
   end
 
   local scored, rejected = {}, {}

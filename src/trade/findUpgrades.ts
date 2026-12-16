@@ -116,6 +116,11 @@ export const FIND_UPGRADES_CURRENCIES = [
 ] as const;
 export const FIND_UPGRADES_STATUSES = ['securable', 'available', 'onlineleague', 'online', 'any'] as const;
 export const FIND_UPGRADES_RANK_BY = ['stat_value', 'stat_value_per_price', 'price', 'trade_weight'] as const;
+/**
+ * D-528: what to do with a listing that would leave a requirement unmet once worn (its own Str/Dex/Int or level, or
+ * another item's or gem's attribute the swap takes away): rank it after the rest (default), only flag it, or leave it out.
+ */
+export const FIND_UPGRADES_UNMET_REQUIREMENTS = ['rank_last', 'flag', 'exclude'] as const;
 const BEHAVIOURS = ['copy', 'keep', 'remove'] as const;
 
 /** `find_upgrades` input (C-14): the zod schema the handler validates with (D-27). */
@@ -154,6 +159,7 @@ export const findUpgradesInputSchema = z.object({
   report_stats: z.array(z.string().min(1)).max(10).optional(),
   limit: z.number().int().min(1).max(20).default(10),
   include_non_upgrades: z.boolean().default(false),
+  unmet_requirements: z.enum(FIND_UPGRADES_UNMET_REQUIREMENTS).default('rank_last'),
   link_only: z.boolean().default(false),
 });
 

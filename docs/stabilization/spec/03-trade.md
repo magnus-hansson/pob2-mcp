@@ -352,8 +352,15 @@ Result:
   rejected: [{id, reason}],
   items: [{ id, score: number,
             stats: { <stat>: {base: number, new: number, delta: number, pct: number|null} },  -- sort stats ∪ reportStats
-            itemText: string }] }   -- the evaluated item's PoB text (after rune/anoint handling)
+            itemText: string,       -- the evaluated item's PoB text (after rune/anoint handling)
+            unmetRequirements: [{attribute: "Str"|"Dex"|"Int"|"level", required, have, candidate: boolean,
+                                 source: "item"|"gem"|"support gems"|"unknown", name?, slot?, warning?}] }] }
 ```
+
+`unmetRequirements` (D-528) is read off step 4's output, PoB's figures with the candidate worn: the candidate's own
+attribute (`<attr>RequirementsOn<slot>` above the attribute, counted when `Req<attr>` reaches it) and level requirement
+(above the character's level), and, for an attribute met without the swap, the source PoB's `Req<attr>Item` names with
+its warning line ("You do not meet the Strength requirement of Herald of Ash").
 
 **`trade_query_options`.** Params: `{slot}`. Result:
 ```
@@ -414,6 +421,7 @@ agree on property names, types, enums, ranges and `required`.
 | `report_stats` | `[string]`, ≤ 10 | none |
 | `limit` | integer 1–20 | 10 |
 | `include_non_upgrades` | boolean | `false` |
+| `unmet_requirements` | `"rank_last"\|"flag"\|"exclude"` (D-528) | `"rank_last"` |
 
 **Engine kind** `read` (C-8). The **whole call** runs inside one `session.run`, holding the engine lock
 through the HTTP phase (D-8a).
@@ -482,6 +490,9 @@ the flow checks the caller's `signal`; an abort stops it, and the lock is releas
       when rates are unavailable or the conversion is partial.
     - Ties break by listing id.
     - `is_upgrade` = `round(score, 4) > round(baselineScore, 4)`.
+    - **Unmet requirements (D-528):** with `unmet_requirements` `"rank_last"` (the default) the listings whose
+      `unmetRequirements` is not empty follow the rest, each part in the order above; `"flag"` keeps the order;
+      `"exclude"` removes them after step 11's post-filter, so they are not counted as upgrades. A notice counts them.
 13. **Select and render.** By default only `is_upgrade` listings, up to `limit`. With
     `include_non_upgrades`, the top `limit` regardless, with non-upgrades flagged. Render per the output
     format, under the D-53 budget.
@@ -536,7 +547,7 @@ Open this search in a browser where you are logged in to pathofexile.com:
 
 **Output (success).** Plain text. **Budget: ≤ 30,000 characters** (D-53). Listings render in rank order
 in full while the next full listing fits. The rest render as compact lines: `<n>. <name>, <base>: <price>
-· score <s> · <UPGRADE|not an upgrade> · seller <account>`, followed by a note saying they were
+· score <s> · <UPGRADE|not an upgrade>[ · UNMET REQUIREMENTS: …] · seller <account>`, followed by a note saying they were
 compacted to fit. Each compact line ends with ` · Buy: <whisper or exact-item link>` (D-90). The tool is **not** on the 5000-character truncation list.
 ```
 === find_upgrades: <slot> ===
@@ -546,7 +557,7 @@ League: <league> · <status label> · Budget: <max_price> <display currency> or 
 Current item: <name or "empty"> · Baseline score <b>
 Searches <s> · Matches <total> · Fetched <f> · Unavailable <null+unpriced> · Evaluated <e> · Rejected <r> · Over budget <d> · Upgrades <u>
 
-1. <name>, <base type>: <amount> <currency> (≈ <normalized> <display currency>) · UPGRADE | not an upgrade
+1. <name>, <base type>: <amount> <currency> (≈ <normalized> <display currency>) · UPGRADE | not an upgrade[ · UNMET REQUIREMENTS: <each>; …]   ← D-528
    Score <score> vs <baseline> (<+/-pct>%)
    <Stat label> <+/-delta> (<+/-pct>%) · … (sort stats, then report_stats)
    Buy: <whisper>                      ← when the listing has a whisper

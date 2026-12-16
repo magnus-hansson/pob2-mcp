@@ -23,9 +23,14 @@
  *
  * D-494 (amendment 14): each selected listing names its required affixes' tiers (`listingTiers`), read from the trade
  * site's `mods[].tier` of each affix line (`src/trade/modLines.ts`), so the caller reads which tiers the budget buys.
+ *
+ * D-528: each evaluated row carries what wearing it would leave unmet (`unmet`, PoB's figures from
+ * `trade_evaluate_items`). `unmet_requirements` ranks those rows after the rest (`rank_last`, the default), ranks them
+ * by score (`flag`) or leaves them out after the budget post-filter (`exclude`, not counted as upgrades); a notice
+ * counts them either way.
  */
 import type { EngineCallContext } from '../engine/session.js';
-import type { TradeEvaluateItemsResult } from '../engine/schemas.js';
+import type { TradeEvaluateItemsResult, UnmetRequirement } from '../engine/schemas.js';
 import { convert, type Rates } from './currency.js';
 import {
   FINISH_RESERVE_MS,
@@ -94,6 +99,13 @@ export interface ListingRow {
   priceNotConverted: boolean;
   /** D-494: each required affix with its tier, `<affix> T<n>` (`T1+T2` for a line merging two mods); set on the selected rows. */
   tiers?: string[];
+  /** D-528: what wearing the listing would leave unmet, PoB's figures (empty or absent: nothing). */
+  unmet?: UnmetRequirement[];
+}
+
+/** D-528: whether wearing the listing would leave a requirement unmet. */
+export function hasUnmet(row: Pick<ListingRow, 'unmet'>): boolean {
+  return (row.unmet?.length ?? 0) > 0;
 }
 
 /** A trade tier label (`P2`, `S1`) as `T<n>`, its number; `T?` when it has none. */
@@ -255,6 +267,7 @@ export async function evaluateEntries(
         score: item.score,
         stats: (item.stats ?? {}) as Record<string, StatDelta>,
         itemText: item.itemText,
+        unmet: (item.unmetRequirements ?? []).filter((u): u is UnmetRequirement => u !== null && typeof u === 'object'),
         isUpgrade: isUpgrade(item.score, opts.baselineScore),
         normalized: null,
         divine: null,
@@ -366,6 +379,32 @@ export function rankRows(rows: ListingRow[], rankBy: RankBy, pricing: Pick<Prici
       break;
   }
   return { ordered, rankedBy: mode, ...(note ? { note } : {}) };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// D-528: listings that would leave a requirement unmet
+
+export type UnmetPolicy = FindUpgradesInput['unmet_requirements'];
+
+/** `rank_last`: the ranked rows with every unmet one after the rest, each part in its rank order; otherwise unchanged. */
+export function orderByRequirements(ordered: ListingRow[], policy: UnmetPolicy): ListingRow[] {
+  if (policy !== 'rank_last') return ordered;
+  return [...ordered.filter((r) => !hasUnmet(r)), ...ordered.filter(hasUnmet)];
+}
+
+/** The notice for the rows with unmet requirements (`exclude`: the ones left out), or null when there are none. */
+export function unmetNotice(count: number, upgrades: number, policy: UnmetPolicy): string | null {
+  if (count === 0) return null;
+  const listings = `${count} listing${count === 1 ? '' : 's'}`;
+  const ofUpgrades = upgrades > 0 ? ` (${upgrades} of them ${upgrades === 1 ? 'an upgrade' : 'upgrades'} by score)` : '';
+  switch (policy) {
+    case 'exclude':
+      return `${listings}${ofUpgrades} left out: wearing ${count === 1 ? 'it' : 'them'} would leave a requirement unmet (unmet_requirements "exclude").`;
+    case 'flag':
+      return `${listings}${ofUpgrades} would leave a requirement unmet once worn, flagged UNMET REQUIREMENTS and ranked by score (unmet_requirements "flag").`;
+    default:
+      return `${listings}${ofUpgrades} would leave a requirement unmet once worn, flagged UNMET REQUIREMENTS and ranked after the rest (unmet_requirements "rank_last").`;
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -516,9 +555,14 @@ export async function completeUpgradeSearch(searched: Searched, input: FindUpgra
 
   // 11–13.
   const pricing = priceRows(evaluation.rows, { display, maxPrice: input.max_price, rates });
-  const ranking = rankRows(pricing.kept, input.rank_by, pricing);
-  const listings = selectRows(ranking.ordered, input.limit, input.include_non_upgrades);
-  const upgrades = pricing.kept.filter((r) => r.isUpgrade).length;
+  // D-528: listings that would leave a requirement unmet are ranked last (default), only flagged, or left out.
+  const policy = input.unmet_requirements;
+  const unmetRows = pricing.kept.filter(hasUnmet);
+  const candidates = policy === 'exclude' ? pricing.kept.filter((r) => !hasUnmet(r)) : pricing.kept;
+  const ranking = rankRows(candidates, input.rank_by, pricing);
+  const listings = selectRows(orderByRequirements(ranking.ordered, policy), input.limit, input.include_non_upgrades);
+  const upgrades = candidates.filter((r) => r.isUpgrade).length;
+  const unmetLine = unmetNotice(unmetRows.length, unmetRows.filter((r) => r.isUpgrade).length, policy);
   // D-494: each listing's required affixes' tiers.
   const requiredIds = (input.required_mods ?? []).map((m) => m.trade_id);
   for (const row of listings) row.tiers = listingTiers(row.entry, requiredIds);
@@ -526,6 +570,7 @@ export async function completeUpgradeSearch(searched: Searched, input: FindUpgra
   if (stop) notes.push(stoppedEarlyNote(stop));
   if (evaluation.rows.length > 0) notes.push(...pricing.notes);
   if (ranking.note) notes.push(ranking.note);
+  if (unmetLine) notes.push(unmetLine);
 
   const fetched = searched.entries.length + searched.dropped.nullEntries + searched.dropped.unpriced;
   const evaluated = evaluation.rows.length;

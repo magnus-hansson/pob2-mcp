@@ -4,8 +4,27 @@
  * through the MCP tool in `tests/mcp/findUpgrades.test.ts`.
  */
 import { describe, expect, it } from '@jest/globals';
-import { closingStatement, isUpgrade, priceRows, rankRows, selectRows, NO_RATES_NOTE, type ListingRow } from '../../src/trade/rankUpgrades';
-import { OUTPUT_BUDGET, renderFallback, renderUpgradeReport, type UpgradeReport } from '../../src/trade/renderUpgrades';
+import {
+  closingStatement,
+  hasUnmet,
+  isUpgrade,
+  orderByRequirements,
+  priceRows,
+  rankRows,
+  selectRows,
+  unmetNotice,
+  NO_RATES_NOTE,
+  type ListingRow,
+} from '../../src/trade/rankUpgrades';
+import {
+  OUTPUT_BUDGET,
+  compactListing,
+  fullListing,
+  renderFallback,
+  renderUpgradeReport,
+  unmetText,
+  type UpgradeReport,
+} from '../../src/trade/renderUpgrades';
 import type { Rates } from '../../src/trade/currency';
 import type { FetchEntry } from '../../src/trade/tradeClient';
 
@@ -90,6 +109,80 @@ describe('C-14 steps 11–13', () => {
     const rows = [row('a', 0, 3, null), row('b', 1, 0.5, null), row('c', 2, 2, null)];
     expect(selectRows(rows, 10, false).map((r) => r.id)).toEqual(['a', 'c']);
     expect(selectRows(rows, 2, true).map((r) => r.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('D-528: listings that would leave a requirement unmet', () => {
+  const INT = { attribute: 'Int', required: 80, have: 63, candidate: true, source: 'item', name: 'Vortex Grasp', slot: 'Gloves' };
+  const HERALD = {
+    attribute: 'Str',
+    required: 116,
+    have: 102,
+    candidate: false,
+    source: 'gem',
+    name: 'Herald of Ash',
+    warning: 'You do not meet the Strength requirement of Herald of Ash',
+  };
+
+  it("names each unmet requirement: the candidate's own attribute and level, another item (with its slot), a gem, support gems", () => {
+    expect(unmetText(INT)).toBe("Requires 80 Int, you'd have 63");
+    expect(unmetText({ ...INT, attribute: 'level', required: 65, have: 60 })).toBe("Requires level 65, you're 60");
+    expect(unmetText(HERALD)).toBe("Herald of Ash requires 116 Str, you'd have 102");
+    expect(unmetText({ ...HERALD, source: 'item', name: 'Dread Knot', slot: 'Helmet' })).toBe("Dread Knot (Helmet) requires 116 Str, you'd have 102");
+    expect(unmetText({ ...HERALD, attribute: 'Dex', source: 'support gems', name: 'Dex support gems' })).toBe(
+      "Your Dex support gems require 116 Dex, you'd have 102",
+    );
+  });
+
+  it('rank_last puts every unmet listing after the rest, each part in rank order; flag keeps the rank order', () => {
+    const rows = [row('a', 0, 3, null, { unmet: [INT] }), row('b', 1, 2.5, null), row('c', 2, 2, null, { unmet: [HERALD] }), row('d', 3, 1.5, null, { unmet: [] })];
+    const ordered = rankRows(rows, 'stat_value', { ratesAvailable: false, partial: false }).ordered;
+    expect(orderByRequirements(ordered, 'rank_last').map((r) => r.id)).toEqual(['b', 'd', 'a', 'c']);
+    expect(orderByRequirements(ordered, 'flag').map((r) => r.id)).toEqual(['a', 'b', 'c', 'd']);
+    // the limit then cuts the unmet ones first
+    expect(selectRows(orderByRequirements(ordered, 'rank_last'), 2, false).map((r) => r.id)).toEqual(['b', 'd']);
+    expect(hasUnmet(rows[0])).toBe(true);
+    expect(hasUnmet(rows[3])).toBe(false);
+  });
+
+  it('the notice counts them and says what the policy did', () => {
+    expect(unmetNotice(0, 0, 'rank_last')).toBeNull();
+    expect(unmetNotice(2, 1, 'rank_last')).toBe(
+      '2 listings (1 of them an upgrade by score) would leave a requirement unmet once worn, flagged UNMET REQUIREMENTS and ranked after the rest (unmet_requirements "rank_last").',
+    );
+    expect(unmetNotice(1, 0, 'flag')).toBe(
+      '1 listing would leave a requirement unmet once worn, flagged UNMET REQUIREMENTS and ranked by score (unmet_requirements "flag").',
+    );
+    expect(unmetNotice(3, 3, 'exclude')).toBe(
+      '3 listings (3 of them upgrades by score) left out: wearing them would leave a requirement unmet (unmet_requirements "exclude").',
+    );
+  });
+
+  it("the flag is on the listing line, full and compact, right after UPGRADE; a listing that meets every requirement shows none", () => {
+    const report: UpgradeReport = {
+      slot: 'Gloves',
+      build: { displayName: 'b', path: 'b.xml' },
+      league: 'Forbidden Rites',
+      checkedAt: Date.parse('2026-12-16T12:00:00Z'),
+      status: 'securable',
+      budget: null,
+      sort: [{ stat: 'FullDPS', label: 'Full DPS', weight: 1 }],
+      reportStats: [],
+      notices: [],
+      currentItem: 'empty',
+      baselineScore: 1,
+      counts: { searches: 1, total: 2, fetched: 2, unavailable: 0, evaluated: 2, rejected: 0, overBudget: 0, upgrades: 2 },
+      listings: [row('fail', 0, 2, { amount: 5, currency: 'exalted' }, { unmet: [INT, HERALD] }), row('pass', 1, 2, { amount: 5, currency: 'exalted' }, { unmet: [] })],
+      display: 'exalted',
+      query: {},
+      closing: null,
+      searchUrl: 'https://www.pathofexile.com/trade2/search/poe2/Forbidden%20Rites/abc',
+    };
+    const flagged = "UPGRADE · UNMET REQUIREMENTS: Requires 80 Int, you'd have 63; Herald of Ash requires 116 Str, you'd have 102";
+    expect(fullListing(report.listings[0], 1, report).split('\n')[0]).toBe(`1. Item fail, Dastard Armour: 5 exalted · ${flagged}`);
+    expect(fullListing(report.listings[1], 2, report).split('\n')[0]).toBe('2. Item pass, Dastard Armour: 5 exalted · UPGRADE');
+    expect(compactListing(report.listings[0], 1, report)).toMatch(new RegExp(`^1\\. Item fail, Dastard Armour: 5 exalted · score 2\\.0000 · ${flagged.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} · seller seller-fail · Buy: `));
+    expect(compactListing(report.listings[1], 2, report)).not.toContain('UNMET');
   });
 });
 

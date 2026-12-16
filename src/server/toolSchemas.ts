@@ -1691,6 +1691,7 @@ export function getTradeToolSchemas(): any[] {
           report_stats: { type: "array", maxItems: 10, items: { type: "string", minLength: 1 }, description: "Extra PoB stats to show deltas for" },
           limit: { type: "integer", minimum: 1, maximum: 20, description: "Listings to return (default 10)" },
           include_non_upgrades: { type: "boolean", description: "Also list the best non-upgrades, flagged (default false)" },
+          unmet_requirements: { type: "string", enum: ["rank_last", "flag", "exclude"], description: "Listings that would leave a requirement unmet once worn (their own Str/Dex/Int or level, or another item's or gem's attribute the swap takes away; PoB's figures), flagged 'UNMET REQUIREMENTS: Requires 80 Int, you'd have 63': rank_last (default) ranks them after the rest, flag ranks them by score, exclude leaves them out" },
           link_only: { type: "boolean", description: "true: send no trade request; reply with PoB's ranking of the slot's affixes ('Ranking (PoB's order: gain at the middle roll, weight per point): <affix> <gain> <w>; …', the top 12) and the generated search's link, last (the league from league or POE_LEAGUE)" },
         },
         required: ["slot"],

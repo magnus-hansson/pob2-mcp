@@ -514,4 +514,70 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
     },
     ENGINE_TIMEOUT,
   );
+
+  it(
+    "D-528: unmetRequirements: a high-Int robe fails its own Int, the equipped armour passes, a ring without Str leaves PoB's Str source short with PoB's warning line, a level requirement above the character's is named",
+    async () => {
+      // PoB's own figures, read independently: each candidate worn through the misc calculator, as the trader pane scores it.
+      const pob = await luaEval<{
+        base: Record<string, { have: number; req: number }>;
+        level: number;
+        robe: { own: number; have: number; name: string };
+        ring: { have: number; req: number; source: string; name: string };
+      }>(
+        engine,
+        `local construct = require('API.Util').construct
+         build.calcsTab:BuildOutput()
+         local calcFunc, base = build.calcsTab:GetMiscCalculator()
+         local out = { base = {}, level = build.characterLevel }
+         for _, a in ipairs({ 'Str', 'Dex', 'Int' }) do out.base[a] = { have = base[a], req = base['Req' .. a] } end
+         local robe = construct('Item', "Rarity: Normal\\nAdherent's Raiment")
+         local o = calcFunc({ repSlotName = 'Body Armour', repItem = robe })
+         out.robe = { own = o['IntRequirementsOnBody Armour'], have = o.Int, name = robe.name }
+         local r = calcFunc({ repSlotName = 'Ring 1', repItem = construct('Item', 'Rarity: Normal\\nAmethyst Ring') })
+         out.ring = { have = r.Str, req = r.ReqStr, source = r.ReqStrItem.source, name = r.ReqStrItem.sourceGem and r.ReqStrItem.sourceGem.nameSpec or '' }
+         return out`,
+      );
+      // The golden build meets every attribute as it stands.
+      for (const a of ['Str', 'Dex', 'Int']) expect(pob.base[a].have).toBeGreaterThanOrEqual(pob.base[a].req);
+      expect(pob.robe.own).toBeGreaterThan(pob.robe.have);
+      expect(pob.ring.req).toBeGreaterThan(pob.ring.have);
+      expect(pob.ring.source).toBe('Gem');
+
+      const equippedText = await luaEval<string>(engine, EQUIPPED_BODY_TEXT);
+      const body = await engine.tradeEvaluateItems({
+        slot: 'Body Armour',
+        items: [
+          { id: 'robe', itemText: "Rarity: Normal\nAdherent's Raiment" },
+          { id: 'equipped', itemText: equippedText },
+          { id: 'high-level', itemText: `Rarity: Normal\nDastard Armour\nLevelReq: ${pob.level + 5}` },
+        ],
+      });
+      expect(body.rejected).toEqual([]);
+      const byId = new Map(body.items.map((i) => [i.id, i.unmetRequirements]));
+      expect(byId.get('robe')).toEqual([
+        { attribute: 'Int', required: pob.robe.own, have: pob.robe.have, candidate: true, source: 'item', name: pob.robe.name, slot: 'Body Armour' },
+      ]);
+      expect(byId.get('equipped')).toEqual([]);
+      expect(byId.get('high-level')).toEqual([
+        { attribute: 'level', required: pob.level + 5, have: pob.level, candidate: true, source: 'item', name: 'Dastard Armour', slot: 'Body Armour' },
+      ]);
+
+      const ring = await engine.tradeEvaluateItems({ slot: 'Ring 1', items: [{ id: 'ring', itemText: 'Rarity: Normal\nAmethyst Ring' }] });
+      expect(ring.rejected).toEqual([]);
+      expect(ring.items[0].unmetRequirements).toEqual([
+        {
+          attribute: 'Str',
+          required: pob.ring.req,
+          have: pob.ring.have,
+          candidate: false,
+          source: 'gem',
+          name: pob.ring.name,
+          // PoB's own line (Modules/BuildDisplayStats.lua, the ReqStr display stat's warnFunc).
+          warning: `You do not meet the Strength requirement of ${pob.ring.name}`,
+        },
+      ]);
+    },
+    ENGINE_TIMEOUT,
+  );
 });

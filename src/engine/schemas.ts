@@ -741,6 +741,25 @@ const statDeltaSchema = z
   .object({ base: luaNumber, new: luaNumber, delta: luaNumber, pct: luaNumber.optional() })
   .passthrough();
 
+/**
+ * D-528: one requirement a candidate would leave unmet once it replaces the slot's item. `attribute` is `Str`, `Dex`,
+ * `Int` or `level`; `candidate` says the requirement is the candidate's own (else another item or a gem the swap
+ * leaves short, with PoB's `warning` line); `required` and `have` are PoB's figures with the candidate worn.
+ */
+export const unmetRequirementSchema = z
+  .object({
+    attribute: z.string(),
+    required: luaNumber,
+    have: luaNumber,
+    candidate: z.boolean(),
+    source: z.string(),
+    name: z.string().nullable().optional(),
+    slot: z.string().nullable().optional(),
+    warning: z.string().nullable().optional(),
+  })
+  .passthrough();
+export type UnmetRequirement = z.infer<typeof unmetRequirementSchema>;
+
 export const tradeEvaluateItemsReply = baseReply.extend({
   result: z
     .object({
@@ -753,6 +772,8 @@ export const tradeEvaluateItemsReply = baseReply.extend({
             score: luaNumber,
             stats: luaMap(statDeltaSchema),
             itemText: z.string(),
+            /** D-528: what wearing the item would leave unmet (PoB's figures after the swap); absent from older engines. */
+            unmetRequirements: luaArray(unmetRequirementSchema).optional(),
           })
           .passthrough(),
       ),

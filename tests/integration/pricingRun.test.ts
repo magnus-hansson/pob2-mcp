@@ -279,7 +279,8 @@ engineDescribe('AC-W155 (WU-163, D-520): the fixture pricing runs, online throug
         const rows = out.split('\n');
         const listings: Json[] = [];
         rows.forEach((row, i) => {
-          const head = /^\d+\. .+: ([\d.]+) (\w+)(?: \(.*\))? · UPGRADE$/.exec(row);
+          // D-528: a listing the character couldn't wear carries ` · UNMET REQUIREMENTS: …` after its flag.
+          const head = /^\d+\. .+?: ([\d.]+) (\w+)(?: \([^)]*\))? · UPGRADE(?: · UNMET REQUIREMENTS: .*)?$/.exec(row);
           if (!head) return;
           const stats = (rows[i + 2] ?? '').trim().split(' · ');
           const delta = (re: RegExp, pct: boolean) => {

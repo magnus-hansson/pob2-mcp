@@ -10,6 +10,9 @@
  * - **Listing tiers** (D-494): with `required_mods`, each listing names its required affixes' tiers, `tiers: <affix> T<n>,
  *   …`, read from each affix line's `mods[].tier` (a line merging several mods names each, `T1+T2`): a line of its own
  *   after a full listing's score and stats, and before a compact line's `Buy:`, which stays last.
+ * - **Unmet requirements** (D-528): a listing that would leave a requirement unmet once worn carries
+ *   ` · UNMET REQUIREMENTS: Requires 80 Int, you'd have 63; Herald of Ash requires 116 Str, you'd have 102` right after its
+ *   UPGRADE flag, on the full listing's first line and on the compact line.
  * - **Success:** a header (with C-49's `League:` and `Checked:` lines, D-372), this call's notices, the
  *   current item and baseline, the counts line, then the selected listings in rank order. Listings render in full (score, stat deltas, a `Buy:` line,
  *   the PoB item text) while the whole output stays ≤ 30,000 characters; the rest render as one
@@ -22,6 +25,7 @@ import { formatCurrencyValue } from './currency.js';
 import type { FallbackCause, RankedAffix } from './findUpgrades.js';
 import { exactItemUrl } from './links.js';
 import type { ListingRow } from './rankUpgrades.js';
+import type { UnmetRequirement } from '../engine/schemas.js';
 
 /** D-53: the output budget. */
 export const OUTPUT_BUDGET = 30_000;
@@ -162,6 +166,31 @@ function priceText(row: ListingRow, display: string): string {
 
 const flag = (row: ListingRow) => (row.isUpgrade ? 'UPGRADE' : 'not an upgrade');
 
+/** A PoB figure as a whole number (requirements and attributes are integers in PoB). */
+const whole = (n: number | null): string => (typeof n === 'number' && Number.isFinite(n) ? String(Math.round(n)) : '?');
+
+/**
+ * D-528: one unmet requirement as the listing line says it: the candidate's own `Requires 80 Int, you'd have 63` or
+ * `Requires level 65, you're 60`; another source `Herald of Ash requires 116 Str, you'd have 102` (an item in another
+ * slot names its slot).
+ */
+export function unmetText(u: UnmetRequirement): string {
+  if (u.attribute === 'level') return `Requires level ${whole(u.required)}, you're ${whole(u.have)}`;
+  if (u.candidate) return `Requires ${whole(u.required)} ${u.attribute}, you'd have ${whole(u.have)}`;
+  const name = typeof u.name === 'string' && u.name.trim() !== '' ? u.name.trim() : 'something else';
+  const who =
+    u.source === 'support gems'
+      ? `Your ${u.attribute} support gems require`
+      : `${name}${u.source === 'item' && typeof u.slot === 'string' && u.slot !== '' ? ` (${u.slot})` : ''} requires`;
+  return `${who} ${whole(u.required)} ${u.attribute}, you'd have ${whole(u.have)}`;
+}
+
+/** D-528: ` · UNMET REQUIREMENTS: <each>; …` for a listing that would leave a requirement unmet, else empty. */
+export function unmetSegment(row: ListingRow): string {
+  const unmet = row.unmet ?? [];
+  return unmet.length > 0 ? ` · UNMET REQUIREMENTS: ${unmet.map(unmetText).join('; ')}` : '';
+}
+
 /** D-494: `tiers: <affix> T<n>, …` for a listing with required affixes, else null. */
 const tiersText = (row: ListingRow): string | null => (row.tiers && row.tiers.length > 0 ? `tiers: ${row.tiers.join(', ')}` : null);
 
@@ -208,7 +237,7 @@ export function fullListing(row: ListingRow, n: number, report: UpgradeReport): 
       return `${labels.get(stat) ?? stat} ${delta}${pctText(d.pct)}`;
     });
   const lines = [
-    `${n}. ${title(row)}: ${priceText(row, report.display)} · ${flag(row)}`,
+    `${n}. ${title(row)}: ${priceText(row, report.display)} · ${flag(row)}${unmetSegment(row)}`,
     `   Score ${row.score.toFixed(4)} vs ${b.toFixed(4)}${scorePct}`,
   ];
   if (stats.length > 0) lines.push(`   ${stats.join(' · ')}`);
@@ -226,7 +255,7 @@ export function fullListing(row: ListingRow, n: number, report: UpgradeReport): 
 export function compactListing(row: ListingRow, n: number, report: UpgradeReport, withBuy = true): string {
   const tiers = tiersText(row);
   const line =
-    `${n}. ${title(row)}: ${priceText(row, report.display)} · score ${row.score.toFixed(4)} · ${flag(row)} · seller ${row.account ?? 'unknown'}` +
+    `${n}. ${title(row)}: ${priceText(row, report.display)} · score ${row.score.toFixed(4)} · ${flag(row)}${unmetSegment(row)} · seller ${row.account ?? 'unknown'}` +
     (tiers !== null ? ` · ${tiers}` : '');
   return withBuy ? `${line} · ${buyLine(row, report)}` : line;
 }

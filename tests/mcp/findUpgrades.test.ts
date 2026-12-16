@@ -114,6 +114,8 @@ interface Shown {
   buy: string | null;
   /** The full listing's block (full listings only). */
   block?: string;
+  /** D-528: the `UNMET REQUIREMENTS:` text, or null when the listing shows none. */
+  unmet: string | null;
 }
 
 const PRICE_RE = /^(-?[\d.]+) (\S+)(?: \(≈ ([\d.]+) (\S+)\))?( \(price not converted\))?$/;
@@ -129,7 +131,7 @@ function listings(text: string): Shown[] {
   const out: Shown[] = [];
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
-    const compact = /^(\d+)\. (.+?): (.+?) · score (-?[\d.]+) · (UPGRADE|not an upgrade) · seller (.+?)(?: · Buy: (.+))?$/.exec(lines[i]);
+    const compact = /^(\d+)\. (.+?): (.+?) · score (-?[\d.]+) · (UPGRADE|not an upgrade)(?: · UNMET REQUIREMENTS: (.+?))? · seller (.+?)(?: · Buy: (.+))?$/.exec(lines[i]);
     if (compact) {
       out.push({
         n: Number(compact[1]),
@@ -139,11 +141,12 @@ function listings(text: string): Shown[] {
         score: Number(compact[4]),
         upgrade: compact[5] === 'UPGRADE',
         compact: true,
-        buy: compact[7] ?? null,
+        buy: compact[8] ?? null,
+        unmet: compact[6] ?? null,
       });
       continue;
     }
-    const full = /^(\d+)\. (.+?): (.+?) · (UPGRADE|not an upgrade)$/.exec(lines[i]);
+    const full = /^(\d+)\. (.+?): (.+?) · (UPGRADE|not an upgrade)(?: · UNMET REQUIREMENTS: (.+))?$/.exec(lines[i]);
     if (full) {
       const score = /^ {3}Score (-?[\d.]+) vs (-?[\d.]+)/.exec(lines[i + 1] ?? '');
       if (!score) throw new Error(`full listing without a Score line: ${lines[i]}`);
@@ -160,6 +163,7 @@ function listings(text: string): Shown[] {
         compact: false,
         buy: /^ {3}Buy: (.*)$/m.exec(block)?.[1] ?? null,
         block,
+        unmet: full[5] ?? null,
       });
     }
   }
@@ -427,7 +431,19 @@ engineDescribe('find_upgrades through the MCP tool (WU-23, C-14 steps 10–13)',
      * upgrades, so (i)–(vii) run on data that mixes upgrades and non-upgrades.
      */
     const MIXED_WEIGHTS = [{ stat: 'Life', weight: 1 }];
-    const BASE = { slot: 'Body Armour', max_price: 200, fetch_pages: 3, limit: 20, include_non_upgrades: true, sort_stats: MIXED_WEIGHTS };
+    /**
+     * `unmet_requirements: 'flag'` keeps each rank mode's own order: the fixture's Sacrificial Regalia and Falconer's Jacket
+     * armours need more Int than the golden build has, which the default would rank last (D-528).
+     */
+    const BASE = {
+      slot: 'Body Armour',
+      max_price: 200,
+      fetch_pages: 3,
+      limit: 20,
+      include_non_upgrades: true,
+      sort_stats: MIXED_WEIGHTS,
+      unmet_requirements: 'flag',
+    };
 
     const outputs: Record<string, string> = {};
 
@@ -733,7 +749,8 @@ engineDescribe('find_upgrades through the MCP tool (WU-23, C-14 steps 10–13)',
       const priced = () =>
         fetchRoute({ entryFor: (id) => deriveListing(id, IDS.indexOf(id), { price: { amount: 5 + IDS.indexOf(id), currency: 'divine' } }) });
       serve([searchSequence([{ status: 200, body: searchBody('t39', 2207, IDS) }]), priced()]);
-      const byPrice = await call({ slot: 'Body Armour', max_price: 200, rank_by: 'price', include_non_upgrades: true, limit: 20 });
+      // unmet_requirements 'flag' keeps the rank modes' own order (some fixture armours need more Int, D-528).
+      const byPrice = await call({ slot: 'Body Armour', max_price: 200, rank_by: 'price', include_non_upgrades: true, limit: 20, unmet_requirements: 'flag' });
       expect(byPrice.isError).toBe(false);
       expect(http.calls.some((c) => /poe\.ninja/.test(c.url))).toBe(true);
       expect(byPrice.text).toContain('Currency rates unavailable: showing native prices; the budget was enforced by the trade site only.');
@@ -746,7 +763,7 @@ engineDescribe('find_upgrades through the MCP tool (WU-23, C-14 steps 10–13)',
       for (let i = 1; i < shown.length; i++) expect(shown[i].score).toBeLessThanOrEqual(shown[i - 1].score);
 
       serve([searchSequence([{ status: 200, body: searchBody('t39', 2207, IDS) }]), priced()]);
-      const byTrade = await call({ slot: 'Body Armour', max_price: 200, rank_by: 'trade_weight', include_non_upgrades: true, limit: 20 });
+      const byTrade = await call({ slot: 'Body Armour', max_price: 200, rank_by: 'trade_weight', include_non_upgrades: true, limit: 20, unmet_requirements: 'flag' });
       expect(byTrade.isError).toBe(false);
       expect(byTrade.text).not.toMatch(/fell back/);
       const order = listings(byTrade.text).map((s) => s.amount - 5);
@@ -1035,6 +1052,61 @@ engineDescribe('find_upgrades through the MCP tool (WU-23, C-14 steps 10–13)',
       }
       // A merged line (two mods) names each mod's tier.
       if (shown.some((x) => x.title.startsWith('Hypnotic Curtain,'))) expect(out.text).toContain('   tiers: +253 to maximum Life T2+T1');
+    }, TIMEOUT);
+  });
+
+  describe('D-528: listings that would leave a requirement unmet, through the tool', () => {
+    /** The first fetched listing re-based on Adherent's Raiment, a robe needing more Int than the golden build has. */
+    function robeRoute() {
+      return fetchRoute({
+        entryFor: (id, i) => {
+          if (id !== SESSION_IDS[0]) return undefined;
+          const entry = deriveListing(id, i);
+          entry.item.baseType = "Adherent's Raiment";
+          entry.item.typeLine = "Adherent's Raiment";
+          entry.item.requirements = [
+            { name: 'Level', values: [['59', 0]], displayMode: 0, type: 62 },
+            { name: '[Intelligence|Int]', values: [['94', 0]], displayMode: 1, type: 65 },
+          ];
+          return entry;
+        },
+      });
+    }
+    const isRobe = (s: Shown) => s.title.endsWith(", Adherent's Raiment");
+
+    it("the robe is flagged 'UNMET REQUIREMENTS: Requires <n> Int, you'd have <m>' and ranked after every listing that meets its requirements; those show no flag", async () => {
+      serve([searchSequence([SESSION_SEARCH]), robeRoute()]);
+      const out = await call({ slot: 'Body Armour', include_non_upgrades: true, limit: 20 });
+      expect(out.isError).toBe(false);
+      const shown = listings(out.text);
+      const robe = shown.find(isRobe)!;
+      expect(robe).toBeDefined();
+      const m = /^Requires (\d+) Int, you'd have (\d+)$/.exec(robe.unmet ?? '');
+      expect(m).not.toBeNull();
+      expect(Number(m![1])).toBeGreaterThan(Number(m![2]));
+      const met = shown.filter((s) => s.unmet === null);
+      expect(met.length).toBeGreaterThan(0);
+      // rank_last (the default): every listing that meets its requirements comes first
+      const firstUnmet = shown.findIndex((s) => s.unmet !== null);
+      expect(shown.slice(firstUnmet).every((s) => s.unmet !== null)).toBe(true);
+      expect(out.text).toMatch(/^\d+ listings? (\(.*\) )?would leave a requirement unmet once worn, flagged UNMET REQUIREMENTS and ranked after the rest \(unmet_requirements "rank_last"\)\.$/m);
+    }, TIMEOUT);
+
+    it('exclude leaves the robe out and says so; flag keeps it in score order', async () => {
+      serve([searchSequence([SESSION_SEARCH]), robeRoute()]);
+      const excluded = await call({ slot: 'Body Armour', include_non_upgrades: true, limit: 20, unmet_requirements: 'exclude' });
+      expect(excluded.isError).toBe(false);
+      expect(listings(excluded.text).some(isRobe)).toBe(false);
+      expect(listings(excluded.text).every((s) => s.unmet === null)).toBe(true);
+      expect(excluded.text).toMatch(/^\d+ listings? (\(.*\) )?left out: wearing (it|them) would leave a requirement unmet \(unmet_requirements "exclude"\)\.$/m);
+
+      serve([searchSequence([SESSION_SEARCH]), robeRoute()]);
+      const flagged = await call({ slot: 'Body Armour', include_non_upgrades: true, limit: 20, unmet_requirements: 'flag' });
+      expect(flagged.isError).toBe(false);
+      const shown = listings(flagged.text);
+      expect(shown.find(isRobe)?.unmet).toMatch(/^Requires \d+ Int, you'd have \d+$/);
+      const scores = shown.map((s) => s.score);
+      expect(scores).toEqual([...scores].sort((a, b) => b - a));
     }, TIMEOUT);
   });
 
