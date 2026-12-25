@@ -117,8 +117,8 @@ local PG106 = {
 -- PG-114 (D-512, amendment 16 §8): a granted skill gets quality 0. PoB makes a granted skill's group with quality 0
 -- and never gives it one (Modules/CalcSetup.lua:2028-2038); a group a file saved keeps its saved value. The game's rule
 -- (the user's, 2026-11-08): a granted skill gains base quality only on a wand, a staff or a sceptre, and it is the
--- item's own quality (raised with Arcanist's Etchers). A quarterstaff passes none: PoB's staff bases with subType
--- "Warstaff" (Data/Bases/staff.lua:162-164). A skill another item or a passive grants has no quality of its own; quality
+-- item's own quality (raised with Arcanist's Etchers). A quarterstaff passes none: PoB's "Quarterstaff" bases (until
+-- 0.27, staff bases with subType "Warstaff"). A skill another item or a passive grants has no quality of its own; quality
 -- modifiers (PoB's GemProperty) apply on top as PoB applies them.
 --
 -- M.gives_quality(item): whether `item`'s base passes its quality to the skills it grants (a wand, a staff that isn't a
@@ -126,7 +126,7 @@ local PG106 = {
 function M.gives_quality(item)
   local base = type(item) == 'table' and item.base or nil
   if type(base) ~= 'table' then return false end
-  return base.type == 'Wand' or base.type == 'Sceptre' or (base.type == 'Staff' and base.subType ~= 'Warstaff')
+  return base.type == 'Wand' or base.type == 'Sceptre' or base.type == 'Staff'
 end
 
 -- The wrap: PoB's calculation setup calls ProcessSocketGroup on every granted group right after it makes or updates it,
@@ -144,7 +144,7 @@ local PG114 = {
     { file = 'Modules/CalcSetup.lua',
       from = '-- Process extra skills granted by items or tree nodes',
       to = 'build.skillsTab:ProcessSocketGroup(group)',
-      sha1 = '3b6046c8a41eb349ed3b7e1033505ee96d4b4759' },
+      sha1 = '2efe4663eb26b4e5863c3ba110936288a860783a' },
   },
   test = { file = 'tests/integration/pg114.test.ts',
     case = "with the wrap reverted, PoB's own quality of the quality 20 Shrine Sceptre's Purity of Ice is 0 (if this fails, PoB gives a granted skill its item's quality: remove PG-114's entry from pob-api/API/Patches.lua)" },
@@ -201,7 +201,113 @@ local PG117 = {
   end,
 }
 
-M.PATCHES = { PG106, PG114, PG117 }
+-- PG-119: PoB 0.28 gave shields and quarterstaves base types of their own (PoB PR 2844), but the names its trade query
+-- generator looks bases up by didn't follow (`tradeCategoryNames`, Classes/TradeQueryGenerator.lua: "Targe" where
+-- data.itemBaseLists has "Targe: Armour/Evasion", "Staff: Warstaff" where it has "Quarterstaff"). So the shipped
+-- Data/QueryMods.lua holds only runes for every shield and 13 of 56 explicit mods for a quarterstaff, and a trade query
+-- for one finds nothing to weigh. Reported as PoB issue 3102. The wrap adds the missing entries (API/ShieldMods.lua)
+-- each time PoB loads the file. PoB also searches a targe under "armour.focus"; the trade site has "armour.targe".
+--
+-- M.fix_trade_category(helpers): corrects the targe's category on one instance of Classes/TradeHelpers.lua, which every
+-- LoadModule makes afresh: the generator's own (its upvalue) and API/Trade.lua's. Returns the function that undoes it.
+function M.fix_trade_category(helpers)
+  local pob = helpers.getTradeCategory
+  local function fixed(slotName, item)
+    local query, category = pob(slotName, item)
+    if category == 'Targe' then query = 'armour.targe' end
+    return query, category
+  end
+  helpers.getTradeCategory = fixed
+  return function()
+    if helpers.getTradeCategory == fixed then helpers.getTradeCategory = pob end
+  end
+end
+
+local function upvalue(f, name)
+  for i = 1, 255 do
+    local n, v = debug.getupvalue(f, i)
+    if not n then return nil end
+    if n == name then return v end
+  end
+end
+
+local function add_missing_mods(modData)
+  for section, entries in pairs(require('API.ShieldMods')) do
+    local mods = modData[section]
+    for id, add in pairs(entries) do
+      local entry = mods[id]
+      if not entry then
+        entry = {}
+        mods[id] = entry
+      end
+      for key, value in pairs(add) do entry[key] = type(value) == 'table' and copyTable(value) or value end
+    end
+  end
+end
+
+local restorePG119
+local PG119 = {
+  pg = 'PG-119',
+  fingerprints = {
+    { file = 'Classes/TradeQueryGenerator.lua', line = '["Targe"] = {', sha1 = 'ea338a6a2907eeef53369adb6f866855d63a6663' },
+    { file = 'Classes/TradeQueryGenerator.lua', line = '["Quarterstaff"] = {', sha1 = 'fc4cf5a88b8e0599b79132ae66d9f56b2926cac1' },
+    { file = 'Classes/TradeQueryGenerator.lua', func = 'function TradeQueryGeneratorClass:InitMods()', sha1 = '0712fa56723eb6fed4a917864da22089edf8b868' },
+    { file = 'Classes/TradeHelpers.lua', line = 'elseif itemType == "Targe"', sha1 = 'bef964c9b7156204998d8b6cdf545f83f729ab4d' },
+  },
+  test = { file = 'tests/integration/pg119.test.ts',
+    case = "with the patch reverted, PoB's own data has no explicit mods for a shield (if this fails, PoB regenerated QueryMods.lua: remove PG-119's entry from pob-api/API/Patches.lua and API/ShieldMods.lua)" },
+  apply = function()
+    local generator = class('TradeQueryGenerator')
+    local helpers = upvalue(generator.StartQuery, 'tradeHelpers')
+    if type(helpers) ~= 'table' or type(helpers.getTradeCategory) ~= 'function' then
+      error("TradeQueryGenerator's trade helpers are missing", 0)
+    end
+    local restoreMods = M.wrap('TradeQueryGenerator', 'InitMods', function(pob)
+      return function(self, ...)
+        pob(self, ...)
+        add_missing_mods(self.modData)
+      end
+    end)
+    local restoreCategory = M.fix_trade_category(helpers)
+    restorePG119 = function()
+      restoreCategory()
+      restoreMods()
+    end
+  end,
+  revert = function()
+    if restorePG119 then restorePG119() end
+    restorePG119 = nil
+  end,
+}
+
+-- PG-120: PoB's comparison of a sceptre for the main hand drops the off-hand item. Its calculation setup unequips the off
+-- hand when the replacement isn't marked one-handed in data.weaponTypeInfo (Modules/CalcSetup.lua, `overrideTwoHand`),
+-- and the table has no "Sceptre". So every sceptre listing is scored without the shield or focus the character keeps.
+-- Reported as PoB issue 3101; 0.27 has it too. The patch adds the entry. A sceptre base has no `weapon` data, so no
+-- other calculation looks its type up in the table.
+local addedSceptre
+local PG120 = {
+  pg = 'PG-120',
+  fingerprints = {
+    { file = 'Modules/Data.lua', from = 'data.weaponTypeInfo = {', to = '}', sha1 = '66aa0c138e90f90bf19f95410cee5e29d234d7c2' },
+    { file = 'Modules/CalcSetup.lua', line = 'local overrideTwoHand = ', sha1 = '8b9dde3d8d48fd30992c72a6bce240f1e7b29feb' },
+  },
+  test = { file = 'tests/integration/pg120.test.ts',
+    case = "with the patch reverted, comparing a sceptre drops the off-hand shield (if this fails, PoB knows a sceptre is one-handed: remove PG-120's entry from pob-api/API/Patches.lua)" },
+  apply = function()
+    if type(data.weaponTypeInfo) ~= 'table' then error('PoB data.weaponTypeInfo is missing', 0) end
+    if data.weaponTypeInfo.Sceptre == nil then
+      addedSceptre = { oneHand = true, melee = false, flag = 'Sceptre' }
+      data.weaponTypeInfo.Sceptre = addedSceptre
+    end
+  end,
+  revert = function()
+    if addedSceptre and data.weaponTypeInfo.Sceptre == addedSceptre then data.weaponTypeInfo.Sceptre = nil end
+    addedSceptre = nil
+  end,
+}
+
+M.PATCHES = { PG106, PG114, PG117, PG119, PG120 }
 
 local applied = {}
 

@@ -2646,7 +2646,7 @@ end
 local function essence_keys(base)
   local keys = { tostring(base.type) }
   if base.tags and base.tags.buckler then keys[#keys + 1] = 'Buckler' end
-  if base.subType == 'Warstaff' then keys[#keys + 1] = 'Warstaff' end
+  if base.type == 'Quarterstaff' then keys[#keys + 1] = 'Warstaff' end
   return keys
 end
 

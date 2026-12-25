@@ -212,7 +212,10 @@ end
 
 local tradeHelpersModule
 local function tradeHelpers()
-  if not tradeHelpersModule then tradeHelpersModule = LoadModule('Classes/TradeHelpers') end
+  if not tradeHelpersModule then
+    tradeHelpersModule = LoadModule('Classes/TradeHelpers')
+    require('API.Patches').fix_trade_category(tradeHelpersModule) -- PG-119: a targe's category
+  end
   return tradeHelpersModule
 end
 

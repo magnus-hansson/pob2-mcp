@@ -16,9 +16,9 @@ describe('PoB pin (C-6)', () => {
     const pin = JSON.parse(fs.readFileSync(path.join(REPO, 'pob-pin.json'), 'utf8'));
     expect(pin).toEqual({
       repo: 'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git',
-      tag: 'v0.27.0',
-      commit: 'fe64d19f40608af7595d4a737441c7651aa33e2f',
-      version: '0.27.0',
+      tag: 'v0.28.1',
+      commit: '60e8e7c4b761f12421c6b883e17cf6fa7a94ab65',
+      version: '0.28.1',
       headlessWrapperSha1: '68c13a90112808610640f6d56c35229d127e6da8',
     });
   });

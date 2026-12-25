@@ -4,7 +4,7 @@
  *
  * PoB makes a granted skill's group with quality 0 and never gives it one (`Modules/CalcSetup.lua`:1525-1530); a group a
  * file saved keeps its saved value. The game's rule (the user, 2026-11-08): a granted skill gains base quality only on a
- * wand, a staff or a sceptre, and it is the item's own quality; a quarterstaff (PoB's Staff base with subType "Warstaff",
+ * wand, a staff or a sceptre, and it is the item's own quality; a quarterstaff (PoB's Quarterstaff base; until 0.27, Staff with subType "Warstaff",
  * `Data/Bases/staff.lua`:162-164) passes none, and a skill another item grants has no quality of its own.
  * `pob-api/API/Patches.lua`'s PG-114 entry wraps `SkillsTabClass:ProcessSocketGroup`, which the calculation setup calls on
  * every granted group (`CalcSetup.lua`:1542), to give such a group its item's quality.
@@ -167,7 +167,7 @@ engineDescribe("AC-W137 (WU-154): a granted skill's quality from its wand, staff
 
   it("a quality 20 quarterstaff passes none: its granted skill keeps PoB's 0; so does another base's (a quality 20 spear's Spear Throw, a default attack at PoB 0.25)", async () => {
     const quarterstaff = granted(await measure('pg114-quarterstaff.xml'));
-    expect(quarterstaff.group).toEqual({ source: 'Item:1:Storm Pole, Long Quarterstaff', base: 'Staff/Warstaff', gem: 'Firebolt', quality: 0 });
+    expect(quarterstaff.group).toEqual({ source: 'Item:1:Storm Pole, Long Quarterstaff', base: 'Quarterstaff', gem: 'Firebolt', quality: 0 });
     expect(quarterstaff.skill.quality).toBe(0);
     // PoB 0.25 gives a spear Spear Throw as a default attack beside Spear Stab (source "Default Attack"), not as the
     // item's granted skill; it still carries no quality.

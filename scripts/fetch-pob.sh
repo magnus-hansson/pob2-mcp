@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fetch the pinned PathOfBuilding-PoE2 checkout (pob-pin.json, C-6) into vendor/.
-# Sparse + blob-less + depth-1 clone of the pinned tag (spike S-2): ~5 MiB download, ~50 MB on disk.
+# Sparse + blob-less + depth-1 clone of the pinned commit (spike S-2): ~5 MiB download, ~50 MB on disk.
 #
 #   bash scripts/fetch-pob.sh                         the pin into vendor/PathOfBuilding-PoE2
 #   bash scripts/fetch-pob.sh <tag> <commit> <dest>   another tag of the pin's repository into <dest>
@@ -23,7 +23,13 @@ URL=$(pin repo)
 # TAG_IS_COMMIT=1 the tag itself must point at <commit>: a partial clone fetches any other commit on demand, so the
 # checkout alone would succeed on a commit that isn't the tag's.
 clone_tag() {
-  GIT_TERMINAL_PROMPT=0 git -c advice.detachedHead=false clone --quiet --filter=blob:none --no-checkout --depth 1 --branch "$1" "$URL" "$3"
+  if [ "${TAG_IS_COMMIT:-0}" = 1 ]; then
+    GIT_TERMINAL_PROMPT=0 git -c advice.detachedHead=false clone --quiet --filter=blob:none --no-checkout --depth 1 --branch "$1" "$URL" "$3"
+  else
+    # The pin is fetched by commit: PoB released 0.28.1 on master without a tag.
+    GIT_TERMINAL_PROMPT=0 git clone --quiet --filter=blob:none --no-checkout --depth 1 "$URL" "$3"
+    GIT_TERMINAL_PROMPT=0 git -C "$3" fetch --quiet --filter=blob:none --depth 1 origin "$2"
+  fi
   if [ "${TAG_IS_COMMIT:-0}" = 1 ] && [ "$(git -C "$3" rev-parse HEAD)" != "$2" ]; then
     echo "fetch-pob: $1 is at $(git -C "$3" rev-parse HEAD), not $2" >&2
     return 1
